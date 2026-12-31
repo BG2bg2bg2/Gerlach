@@ -1,51 +1,45 @@
-# Dino Space Game
+# The Ultimate Game
 
-A new game in Godot. You wake up on a prehistoric island and work your way up to a spaceship, then explore endless worlds.
+Built from Brett's and James's ideas. Nothing is decided yet.
 
-## Ideas board
+## The game in one sentence
 
-- ✅ **Yes**: the brother in that column said yes
-- 🔨 **In use**: being built into the first playable beach right now
-- 🕒 **Later**: wanted, but not started
-- 🅿️ **Parked**: put aside for now
-- ❌ **Dropped**
-- ❓ **Decide**: the two of us need to pick
+_To be decided._
 
-An idea is **approved** only when both of us have said yes.
-
-| James's ideas | Brett's ideas | Shared ideas (both of us wrote it down) |
-|---|---|---|
-| 🔨 Wake up nearly naked on a beach | ✅🔨 Starting world feels like ARK | 🔨 Dig into the ground |
-| 🔨 Hunger, thirst and temperature, without being a chore | ✅🔨 New game, made in Godot (James: first candidate, not final) | 🔨 Craft tools, from caveman upward |
-| 🔨 Drop your items when you die, and get them back | ✅ Use James's plan for the rest of the game | 🔨 Creatures that flee or hunt you |
-| 🔨 Colorful look that runs on a basic PC | ✅ Name: Dino Space Game (James's working title) | 🔨 First and third person camera |
-| 🔨 Q is the only key that turns a piece | ❌ Classes, tiers and class powers | 🕒 Build your own base |
-| 🕒 Knock out, tame, ride and breed dinosaurs | 🕒 Clothes for heat and cold | 🕒 Tame and ride animals |
-| 🕒 Every generation gets a sure +1 | 🕒 Gear you can see, that wears out | 🕒 Build vehicles and spaceships |
-| 🕒 Boss lairs; bosses unlock technology | 🕒 Factories and machines | 🕒 Endless planets, each one different |
-| 🕒 Every planet is a different prehistoric era | 🕒 Space stations, trading and pirates | 🕒 Danger zones in space |
-| 🕒 A mystery told through ruins and recordings | 🕒 Sky castles and quest caves | 🕒 Play with friends |
-| 🕒 Tribes, then PvP last | 🕒 Villagers who talk and trade | |
-| | 🕒 Races, arcade and table games | |
-| | 🅿️ Thousands of players in one world | |
-| | 🅿️ Real-money ships | |
-
-## Approved by both of us
+## Ideas we both agreed on
 
 | Idea | Came from | Brett OK | James OK | Safety check |
 |---|---|---|---|---|
 
 ## Still deciding
 
-| Question | Brett | James |
+Put ideas here that need more talking about, or that don't fit together yet.
+
+Sources: [Brett's Endless Engine wishlist](ideas/brett/endless-engine-wishlist.md) and
+[James's Dino Space Game plan](ideas/james/dino-space-game/DESIGN.md).
+The comparison below was written by the AI helper. Neither brother has agreed to it yet.
+
+### Where the ideas already match
+
+| Topic | Brett | James |
 |---|---|---|
-| Godot for good? | Yes | Yes for now; decides after the first tests |
-| The look | Asked for realistic before; not answered for this game | Colorful and stylized |
-| Name | Dino Space Game | His working title; wants an original name before release |
-| Which of Brett's "Later" ideas belong in this game? | | |
+| World | Endless planets, each one unique | Endless planets, each a different prehistoric era |
+| Progress | Caveman to spaceship | Naked on a beach to spaceship |
+| Digging and building | Dig and build anywhere | Diggable ground, snap-together bases |
+| Creatures | Tame and ride animals | Hunt, tame, ride and breed dinosaurs |
+| Space | Fly to real planets, pirates, space monsters | Mostly peaceful, with marked danger zones |
+| Camera | First, second or third person | First and third person (proposed) |
+
+### Where you need to choose
+
+| Topic | Brett | James |
+|---|---|---|
+| Look | Realistic, Red Dead Redemption 2 quality | Colorful and stylized, runs on a Ryzen 5600G |
+| Main hook | 258 classes with tiers and powers | Dinosaurs, bosses and the +1 breeding rule |
+| Players | Thousands in one world (parked for now) | 2-8 friends first |
+| Starting point | Keep building Endless Engine | New project, Godot is the current candidate |
 
 ## Decisions
 
 | Date | What we decided |
 |---|---|
-| 2026-12-31 | Brett: new game in Godot, ARK-like start, James's plan for the rest, no classes, called Dino Space Game |
