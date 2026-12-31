@@ -1,6 +1,6 @@
 # Gerlach
 
-The private home for Brett and James's shared game ideas.
+The home for Brett and James's shared game ideas. Anyone can read it; only Brett and James can edit it.
 
 | Where | What goes there |
 |---|---|
@@ -21,5 +21,5 @@ The private home for Brett and James's shared game ideas.
 
 - Edit your own ideas. To suggest a change to the other person's idea, add a note at the bottom with your name.
 - An idea goes into `ULTIMATE_GAME.md` when we both say yes.
-- Keep this repo private unless we both agree to share it.
+- This repo is public: anyone on the internet can read it. Keep anything secret somewhere else.
 - Never put passwords, keys, addresses or other personal information here.
