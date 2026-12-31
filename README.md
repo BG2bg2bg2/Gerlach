@@ -6,6 +6,8 @@ The home for Brett and James's shared game ideas. Anyone can read it; only Brett
 |---|---|
 | [`ideas/brett/`](ideas/brett/) | Brett's ideas, in his own words |
 | [`ideas/james/`](ideas/james/) | James's ideas, in his own words |
+| [`structures/`](structures/) | Things to build or find: bases, camps, lairs, ruins |
+| [`Items/`](Items/) | Things to carry: materials, food, tools, weapons, armor |
 | [`ULTIMATE_GAME.md`](ULTIMATE_GAME.md) | The combined game plan, built from ideas we both agree on |
 | [`SAFETY_CHECK.md`](SAFETY_CHECK.md) | What to check before an idea is used or shared |
 
