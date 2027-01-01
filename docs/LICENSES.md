@@ -13,4 +13,5 @@ Everything used in the game is listed here before it is kept. If it cannot be so
 | Feather pictures (`art/feathers/`) | Painted with Z-Image Turbo, cut out by `tools/characters/make_feathers.py` | Apache-2.0 model | Yes | 2026-12-31 |
 | Sculpting tools: numpy, scipy, numba, scikit-image, xatlas, fast-simplification, Pillow | Only used to make the models, not in the game | BSD and MIT style | Yes | 2026-12-30 |
 | Z-Image Turbo (Tongyi-MAI) | Concept pictures for choosing the art style, not in the game | Apache-2.0 | Yes | 2026-12-30 |
+| Krea 2 Turbo (Krea.ai) | Pictures of the timeline in `ideas/james/timeline-of-life/`, not in the game | [Krea 2 Community License](https://www.krea.ai/krea-2-licensing) | Only while yearly revenue is under $1,000,000; above that a paid license is needed | 2026-12-31 |
 | Other ComfyUI image and music models | Art and audio | To check for each model | | |
