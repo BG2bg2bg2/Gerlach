@@ -13,5 +13,11 @@
   "suchomimus_fall": {"files": ["suchomimus_fall"], "volume": 2, "size": 16, "far": 180, "pitch": 0.03},
   "suchomimus_death": {"files": ["suchomimus_death"], "volume": 2, "size": 22, "far": 250, "pitch": 0.02},
   "suchomimus_breath": {"files": ["suchomimus_breath_1", "suchomimus_breath_2"], "volume": -4, "size": 9, "far": 60, "pitch": 0.05},
-  "suchomimus_hurt": {"files": ["suchomimus_hurt_1", "suchomimus_hurt_2", "suchomimus_hurt_3"], "volume": -3, "size": 12, "far": 110, "pitch": 0.06}
+  "suchomimus_hurt": {"files": ["suchomimus_hurt_1", "suchomimus_hurt_2", "suchomimus_hurt_3"], "volume": -3, "size": 12, "far": 110, "pitch": 0.06},
+  "raptor_call": {"files": ["raptor_call_1", "raptor_call_2", "raptor_call_3"], "volume": -4, "size": 9, "far": 110, "pitch": 0.07},
+  "raptor_alert": {"files": ["raptor_alert_1", "raptor_alert_2"], "volume": -1, "size": 9, "far": 100, "pitch": 0.06},
+  "raptor_bite": {"files": ["raptor_bite_1", "raptor_bite_2"], "volume": 0, "size": 6, "far": 50, "pitch": 0.06},
+  "raptor_hurt": {"files": ["raptor_hurt_1", "raptor_hurt_2"], "volume": -4, "size": 7, "far": 70, "pitch": 0.07},
+  "raptor_death": {"files": ["raptor_death"], "volume": -2, "size": 9, "far": 100, "pitch": 0.04},
+  "raptor_step": {"files": ["raptor_step_1", "raptor_step_2", "raptor_step_3", "raptor_step_4"], "volume": -12, "size": 4, "far": 28, "pitch": 0.08}
 }

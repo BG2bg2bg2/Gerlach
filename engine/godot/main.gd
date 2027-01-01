@@ -36,6 +36,7 @@ var presets: Dictionary
 var preset: String = "medium"
 var args: Dictionary = {}
 var avatars: Dictionary = {}
+var outdoor_sounds: OutdoorSounds
 var frames: PackedFloat32Array = PackedFloat32Array()
 var hosting: String = ""
 var _hud_timer: float = 0.0
@@ -272,6 +273,9 @@ func _on_world_ready() -> void:
 	var lair_sounds: LairSounds = LairSounds.new()
 	add_child(lair_sounds)
 	lair_sounds.setup(sounds, creature_views)
+	outdoor_sounds = OutdoorSounds.new()
+	add_child(outdoor_sounds)
+	outdoor_sounds.setup(sounds, session, player, creature_views, avatars)
 	scanner = Scanner.new()
 	add_child(scanner)
 	scanner.setup(session, player)
