@@ -149,7 +149,7 @@ func _initialize() -> void:
 		var beasts: Dictionary = WorldPack.read("creatures", p.id)
 		for beast: String in beasts:
 			var boss: bool = beasts[beast].has("attacks")
-			for key: String in ["name", "health", "walk", "run", "turn", "sight", "loot", "body_s"] + (["health_per_friend", "stages", "haste", "roar_s", "patience_s", "arena", "forget_s", "miss_rest", "worn_out_s", "worn_out_damage", "parts", "returns_s", "wade_slow"] if boss else ["bite_damage", "near_player", "spawn_near", "spawn_far", "spawn_every_s", "leave_beyond", "most"]):
+			for key: String in ["name", "health", "walk", "run", "turn", "loot", "body_s"] + (["health_per_friend", "stages", "haste", "roar_s", "patience_s", "arena", "forget_s", "miss_rest", "worn_out_s", "worn_out_damage", "parts", "returns_s", "wade_slow", "sight"] if boss else ["herd", "scare", "scare_crouched", "scare_lying", "scare_hunter", "notice", "alert_s", "run_s", "tail", "roam", "apart", "most_herds", "spawn_near", "spawn_far", "spawn_every_s", "leave_beyond", "safe_start"] if beasts[beast].has("herd") else ["sight", "bite_damage", "near_player", "spawn_near", "spawn_far", "spawn_every_s", "leave_beyond", "most"]):
 				ok(beasts[beast].has(key), "%s: creature %s has %s" % [p.id, beast, key])
 			ok(CreatureViews.RIGS.has(beasts[beast].get("rig", beast)), "%s: %s has a body" % [p.id, beast])
 			for attack: String in beasts[beast].get("attacks", {}):

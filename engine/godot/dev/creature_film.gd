@@ -66,14 +66,14 @@ func run(main: Node, at: Vector3, away: Vector3, to: String) -> void:
 		var speed: float = how[0]
 		var spot: Vector3 = at + side * how[2]
 		for i: int in 100:
-			rig.animate(1.0 / FPS, speed, A.NONE)
+			rig.move(1.0 / FPS, speed, A.NONE)
 		var soft: Vector3 = _ground(spot)
 		for i: int in int(how[1] * FPS):
 			spot -= side * speed / FPS
 			var ground: Vector3 = _ground(spot)
 			soft = ground if i == 0 else Vector3(spot + up * lerpf((soft - spot).dot(up), (ground - spot).dot(up), 0.35))
 			rig.global_transform = Transform3D(Basis.looking_at(-side, up), soft)
-			rig.animate(1.0 / FPS, speed, A.NONE)
+			rig.move(1.0 / FPS, speed, A.NONE)
 			await _shot(tree, soft - away * 7.0 - side * lerpf(2.6, -0.6, i / (how[1] * FPS)) + up * 1.9, soft - side * 0.1 + up * 0.95, 48.0)
 	# 5. The tail as a weapon
 	look = side.rotated(up, -0.6)
@@ -91,7 +91,7 @@ func _ground(at: Vector3) -> Vector3:
 
 func _stand(place: Vector3, look: Vector3, act: int) -> void:
 	rig.global_transform = Transform3D(Basis.looking_at(look, w.up_at(place)), place)
-	rig.animate(1.0 / FPS, 0.0, act)
+	rig.move(1.0 / FPS, 0.0, act)
 
 
 func _settle(place: Vector3, look: Vector3, act: int, steps: int) -> void:
