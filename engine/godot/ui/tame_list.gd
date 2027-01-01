@@ -116,6 +116,7 @@ func _button(text: String, pressed: Callable) -> Button:
 	var b: Button = Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.65))  # the normal grey is hard to read here
 	b.custom_minimum_size.y = 34
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(pressed)
