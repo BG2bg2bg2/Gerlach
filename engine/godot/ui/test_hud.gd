@@ -30,6 +30,8 @@ var bars: SurvivalBars
 var hotbar: Hotbar
 var bag: InventoryWindow
 var wheel: ScanWheel
+var boss_bar: BossBar
+var fade: ColorRect                # black while a gate takes you somewhere
 var icons: ItemIcons
 var gains: GainList
 var prompt: Label
@@ -37,6 +39,10 @@ var water_tint: ColorRect
 var red: ColorRect
 var death_box: PanelContainer
 var death_text: Label
+var travelling: bool = false
+var settings: SettingsBox
+var settings_panel: PanelContainer
+var _from_pause: bool = false
 var _message_left: float = 0.0
 var _update_text: Label
 var _update_button: Button
@@ -50,11 +56,11 @@ func _ready() -> void:
 	stats.position = Vector2(14, 10)
 	help = _label(15)
 	help.position = Vector2(14, 128)
-	help.text = "H   hide this list\nWASD   move\nShift   run\nSpace   jump, swim up\nC   crouch, dive\nX   lie down, stand up\nLeft mouse   use what you hold\nRight mouse   fill with sand, dirt or stone\n   with a spear: hold to aim, let go to throw\n1 to 8   switch items\nTab   inventory and crafting\nE   pick up, gather, drink\nWheel   zoom, first or third person\nShift + wheel   hole size\nR   with the scanner: hold to choose an ore\nEsc   menu\n\nTest keys\nF fly   U unstuck   T to friend"
+	help.text = "H   hide this list\nWASD   move\nShift   run\nSpace   jump, swim up\nC   crouch, dive\nX   lie down, stand up\nLeft mouse   use what you hold\nRight mouse   fill with sand, dirt or stone\n   with a spear: hold to aim, let go to throw\n1 to 8   switch items\nTab   inventory and crafting\nE   pick up, gather, drink\nWheel   zoom, first or third person\nShift + wheel   hole size\nR   with the scanner: hold to choose an ore\nEsc   menu\n\nTest keys\nF fly   U unstuck   T to friend" + ("\nB   go to the boss with spears" if Life.test_build() else "")
 	message = _label(20)
 	message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	message.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	message.position.y = 90
+	message.position.y = 118
 	cross = _label(22)
 	cross.text = "+"
 	cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -86,6 +92,13 @@ func _ready() -> void:
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt.position.y += 74
+	boss_bar = BossBar.new()
+	add_child(boss_bar)
+	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	boss_bar.position.y = 22
+	fade = _screen(Color(0.0, 0.02, 0.03, 0.0))
+	fade.show()
 	wheel = ScanWheel.new()
 	add_child(wheel)
 	icons = ItemIcons.new()
@@ -135,16 +148,36 @@ func _ready() -> void:
 	address.placeholder_text = "Host's address, for example 192.168.1.20"
 	box.add_child(address)
 	_button(box, "Join", func() -> void: chosen.emit("join", "", address.text.strip_edges()))
+	_button(box, "Settings", open_settings.bind(false))
 	pause_box = _panel()
 	var box2: VBoxContainer = pause_box.get_child(0).get_child(0)
 	box2.add_child(_label(26, "Paused"))
 	_button(box2, "Keep playing", func() -> void: resume.emit())
-	for p: String in ["low", "medium", "high"]:
-		_button(box2, "Graphics: " + p, func() -> void: preset_picked.emit(p))
+	_button(box2, "Settings", open_settings.bind(true))
 	_button(box2, "Save and go to the menu", func() -> void: leave.emit(false))
 	_button(box2, "Save and quit", func() -> void: leave.emit(true))
 	pause_box.hide()
+	settings_panel = _panel()
+	settings = SettingsBox.new()
+	settings_panel.get_child(0).get_child(0).add_child(settings)
+	settings.preset_picked.connect(func(p: String) -> void: preset_picked.emit(p))
+	settings.closed.connect(close_settings)
+	settings_panel.hide()
+	Sounds.use_volume(DisplaySettings.volume)
 	in_game(false)
+
+
+func open_settings(from_pause: bool) -> void:
+	_from_pause = from_pause
+	(pause_box if from_pause else menu).hide()
+	settings.refresh()
+	settings_panel.show()
+
+
+func close_settings() -> void:
+	if settings_panel.visible:
+		settings_panel.hide()
+		(pause_box if _from_pause else menu).show()
 
 
 ## News about a newer version, in the start menu.
@@ -159,6 +192,7 @@ func in_game(on: bool) -> void:
 	for l: Control in [stats, help, cross, bars, prompt, ground, hotbar]:
 		l.visible = on
 	menu.visible = not on
+	settings_panel.hide()
 
 
 func setup_items(life: Life, hands: Hands) -> void:
@@ -177,7 +211,8 @@ func show_life(life: Life) -> void:
 
 
 func show_death(cause: String) -> void:
-	death_text.text = DEATHS.get(cause, "You died.")
+	var killer: String = str(WorldPack.read("creatures").get(cause, {}).get("name", ""))
+	death_text.text = DEATHS.get(cause, "%s got you." % killer if killer != "" else "You died.")
 	death_box.show()
 
 
@@ -206,6 +241,7 @@ func say(text: String, seconds: float = 3.0) -> void:
 
 func _process(delta: float) -> void:
 	red.color.a = move_toward(red.color.a, 0.0, delta * 0.7)
+	fade.color.a = move_toward(fade.color.a, 1.0 if travelling else 0.0, delta * (4.0 if travelling else 1.1))
 	if _message_left > 0.0:
 		_message_left -= delta
 		if _message_left <= 0.0:

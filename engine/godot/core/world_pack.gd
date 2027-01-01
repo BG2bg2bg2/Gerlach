@@ -36,6 +36,11 @@ static func use(id: String) -> bool:
 	return true
 
 
+## The creature that waits at the center of the Earth in this period, or "" while there is none yet.
+static func boss(id: String = "") -> String:
+	return str(about(id if id != "" else current).get("lair", ""))
+
+
 ## A content file such as "creatures", the shared one combined with the one of this period.
 static func read(file: String, id: String = "") -> Dictionary:
 	return combine(_json(SHARED + file + ".json"), _json(FOLDER + (id if id != "" else current) + "/data/" + file + ".json"))

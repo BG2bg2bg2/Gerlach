@@ -8,5 +8,21 @@
     "loot": {"raw_meat": 4, "hide": 3, "claw": 2}, "body_s": 180,
     "near_player": 3, "spawn_near": 45, "spawn_far": 80, "smell": 120, "spawn_every_s": 15, "leave_beyond": 230,
     "safe_start": 60, "most": 16
+  },
+  "suchomimus": {
+    "name": "Suchomimus", "health": 1600, "health_per_friend": 0.6, "heal": 0.0,
+    "walk": 2.4, "run": 7.6, "turn": 1.7, "hop": 2.5, "wade": 4.5, "wade_slow": 0.75,
+    "sight": 62, "patience_s": 9, "roar_s": 2.2, "arena": 104, "forget_s": 10,
+    "stages": [0.66, 0.33], "haste": 0.86,
+    "miss_rest": 1.7, "worn_out_s": 3.6, "worn_out_damage": 2.0,
+    "parts": [[0.1, 2.35, 0.95], [1.5, 2.35, 0.90], [2.6, 2.9, 0.65], [3.6, 3.2, 0.60], [4.7, 3.1, 0.45], [-1.2, 2.4, 0.60], [-2.6, 2.4, 0.42], [0.0, 1.1, 0.75]],
+    "attacks": {
+      "bite":   {"damage": 20, "windup": 0.90, "rest": 1.0, "every": 2.5, "reach": 7.2, "ahead": 0.80, "turn": 0.7},
+      "claw":   {"damage": 16, "windup": 0.80, "rest": 0.9, "every": 3.0, "reach": 5.4, "ahead": 0.10, "turn": 0.4},
+      "tail":   {"damage": 15, "windup": 0.85, "rest": 0.9, "every": 3.5, "reach": 7.0, "not_ahead": -0.15, "turn": 0.5},
+      "charge": {"damage": 30, "windup": 1.30, "rest": 1.2, "every": 9.0, "near": 11.0, "reach": 34.0, "ahead": 0.90, "turn": 1.0, "speed": 15.0, "seconds": 2.2},
+      "stomp":  {"damage": 20, "windup": 1.25, "rest": 1.1, "every": 8.0, "reach": 10.0, "turn": 0.0, "jump": true, "from_stage": 2}
+    },
+    "loot": {"raw_meat": 40, "hide": 24, "thumb_claw": 1}, "body_s": 900, "body_size": 3.5, "returns_s": 1200
   }
 }

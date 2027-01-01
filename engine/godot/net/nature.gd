@@ -33,7 +33,7 @@ func setup() -> void:
 # --- Cells ---
 
 func cells_near(pos: Vector3, distance: float) -> Array:
-	return _grid.near(pos, distance) if session.world.kind == "round" else []
+	return _grid.near(pos, distance) if session.world.kind == "round" and not session.world.in_lair(pos) else []
 
 
 ## The middle of a cell at sea level. Much quicker than working out what stands there.

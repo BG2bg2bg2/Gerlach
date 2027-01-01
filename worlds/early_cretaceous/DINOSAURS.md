@@ -7,7 +7,7 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | | Chosen | Scale card | Model in the game |
 |---|---|---|---|
 | Deinonychus | yes | no | yes |
-| Suchomimus, the boss | yes | yes | no |
+| Suchomimus, the boss | yes | yes | yes |
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
 | Tenontosaurus | yes, design 3 (River) | yes | model and movements done, not living in the world yet |
@@ -36,9 +36,13 @@ Named Deinonychus by James on 31 December 2026, because our raptor has its size.
 |---|---|---|
 | 9.5-11 m long. Weight estimates run from 2.5 to 5.3 tonnes, the highest from Dempsey and others 2025. | Wikipedia summary of the studies | Real size for the scale card. A boss may be larger only if James agrees |
 | Long, low, narrow snout like a crocodile, with a wider tip | Sereno and others 1998 | Yes |
-| Strong arms with a huge curved thumb claw | Sereno and others 1998 | Yes. The claw on the scale card is too small |
-| Low sail, highest over the hips, running on to the middle of the tail | Sereno and others 1998 | Yes |
+| Strong arms with a huge curved thumb claw | Sereno and others 1998 | Yes, about 30 cm with its horn |
+| Long spines over the hips and the front of the tail: a low ridge, nothing like the sail of Spinosaurus | Sereno and others 1998 | A smooth back with a slight ridge. James: "a spinosaurus without a sail" |
 | Hunted in shallow water; its bones were not suited to diving | 2022 bone density study; debated since | Fights at the water's edge, wades, does not dive |
+
+**Voice:** nobody knows how it sounded. Likely are deep booms, hisses and crocodile-like calls (Riede and others 2016, Evolution 70:1734). Ours is made of real alligator bellows and hisses, about an octave lower for its size. Booms were probably made with a closed mouth; that it opens its jaws for the big call is our choice.
+
+**In the game:** 10.8 m long, balanced over its hips. The glowing fissures are our own idea for a guardian at the center of the Earth and have nothing to do with the real animal.
 
 Colors are our choice.
 
