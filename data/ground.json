@@ -6,5 +6,6 @@
   "copper": {"index": 4, "name": "Copper ore", "hardness": 3.0, "level": 1, "gives": "copper_ore"},
   "iron":   {"index": 5, "name": "Iron ore",   "hardness": 4.0, "level": 2, "gives": "iron_ore"},
   "silica": {"index": 6, "name": "Silica",     "hardness": 2.5, "level": 1, "gives": "silica"},
-  "gold":   {"index": 7, "name": "Gold ore",   "hardness": 4.0, "level": 2, "gives": "gold_ore"}
+  "gold":   {"index": 7, "name": "Gold ore",   "hardness": 4.0, "level": 2, "gives": "gold_ore"},
+  "heart":  {"index": 8, "name": "Heart rock", "hardness": 9.0, "level": 9, "gives": "stone"}
 }

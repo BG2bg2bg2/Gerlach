@@ -203,7 +203,7 @@ func _physics_process(delta: float) -> void:
 			_swim(delta, up, keys)
 		else:
 			_walk(delta, up, keys)
-		if altitude() > 3000.0 or altitude() < (-220.0 if session.world.kind == "flat" else -1500.0):
+		if altitude() > 3000.0 or altitude() < (-220.0 if session.world.kind == "flat" else -1500.0) and not session.world.in_lair(global_position):
 			rescue()
 		_check_buried()
 	_check_cover(delta, up)
@@ -334,7 +334,7 @@ func _hold_on_ground(up: Vector3) -> void:
 
 
 func _swim(delta: float, up: Vector3, keys: Dictionary) -> void:
-	var high: float = altitude()
+	var high: float = session.world.sea_height(global_position)
 	var at_surface: bool = high > FLOAT_AT - 0.35
 	var wish: Vector3 = Basis(global_basis.x, pitch) * global_basis * Vector3(keys.dir.x, 0, keys.dir.y)
 	if at_surface and pitch > -0.5 and not keys.low:

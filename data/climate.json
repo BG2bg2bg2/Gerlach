@@ -4,5 +4,6 @@
   "height_drop": 0.08,
   "water_drop": 8.0,
   "underground": 14.0,
+  "lair": 26.0,
   "underground_depth": 4.0
 }
