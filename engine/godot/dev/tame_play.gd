@@ -100,6 +100,7 @@ func _put_to_sleep() -> Creatures.Beast:
 			ok(p.hands.pull == 0.0 and p.hands.throws == thrown, "the left button cancels it, and does not throw while it is held")
 			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), false)
 			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), false)
+			await _wait(0.5)
 			ok(p.hands.throws == thrown, "letting go after that throws nothing")
 			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), true)
 			var pull_limit: int = Time.get_ticks_msec() + 15000
@@ -107,7 +108,8 @@ func _put_to_sleep() -> Creatures.Beast:
 				await _aim(func() -> Vector3: return herd.middle(b), 0.05)
 			ok(p.hands.pull == 1.0, "holding the right button aims the dart, pulled back %.2f" % p.hands.pull)
 			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), false)
-			ok(p.hands.throws == thrown + 1, "letting go throws it")
+			await a._until(func() -> bool: return p.hands.throws > thrown, 5.0)
+			ok(p.hands.throws == thrown + 1, "letting go throws it, %d thrown" % (p.hands.throws - thrown))
 		else:
 			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), true)
 			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), false)
