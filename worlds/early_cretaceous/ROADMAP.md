@@ -20,7 +20,11 @@
 - [ ] James and Brett find it well paced
 
 ## Step 4. The smaller bosses
-- [ ] Choose three, and what each unlocks
+- [x] Choose three, and what each unlocks: Borealopelta (metal tools), Sarcosuchus (engines and a boat), Tropeognathus (electricity). James chose them on 1 January 2027
+- [ ] A lair, a model and a fight for each, one at a time
+
+**Done when**
+- [ ] A new player can beat all three on the way to Suchomimus
 
 ## Step 5. Suchomimus
 - [x] 3D model: long low snout, huge thumb claw, no sail
