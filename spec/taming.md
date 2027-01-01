@@ -21,7 +21,9 @@ Young animals need half of everything. Taming a boss counts as beating it, so it
 - It can be summoned to any place with ground beside the player and called back at any time. It comes back healthy.
 - When the body dies, the tame is in the inventory again at once. When the owner dies, all go back to the inventory.
 - After loading a world, those that were out step out again beside their owner.
-- They follow, are brought along when more than 60 m away, and attack what hunts their owner or what their owner strikes. They never touch an animal with torpor, so they do not spoil a taming.
+- They follow, and attack what hunts their owner or what their owner strikes. They never touch an animal with torpor, so they do not spoil a taming.
+- Following: a tame that meets an obstacle picks a side and walks along its edge until the way is free. While its owner is above ground, cave mouths and deep holes count as obstacles, so it does not walk into them; it follows an owner who goes into a cave.
+- It is brought along when it is more than 60 m away, or when it came no closer for 3 seconds (5 seconds within 22 m). It then appears behind its owner's back, 11 m away or more and out of view, and walks up. Only if there is no such place does it appear right beside its owner.
 - Players cannot hurt them. Wild animals and bosses can.
 
 Test: `tests/tame_test.gd`, and `tools/net_tame_test.sh` for two players.

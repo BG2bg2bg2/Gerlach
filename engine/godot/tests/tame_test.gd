@@ -11,6 +11,7 @@ var w: PlanetWorld
 var bad: int = 0
 var said: Array = []
 var home: Vector3
+var crack: Array = []                # a walk from home over a long, narrow cave mouth
 
 
 func ok(good: bool, what: String) -> void:
@@ -48,6 +49,7 @@ func _initialize() -> void:
 	_defaults()
 	_food()
 	_pack()
+	_routes()
 	_helping()
 	_boss_hits()
 	await _again()
@@ -228,6 +230,7 @@ func _pack() -> void:
 		if low > most:
 			most = low
 			best = d
+	crack = [home, best, 17.0]
 	var far: Array = [0.0]
 	_run(15.0, func() -> void:
 		far[0] += 5.0 * DT
@@ -248,6 +251,84 @@ func _pack() -> void:
 	s.life.ask("wake")
 	s.life.ask("summon_all")
 	ok(t.bodies(1).size() == 10 and t.bodies(1).filter(func(b: Creatures.Beast) -> bool: return b.saddle).size() == 9, "and come out again with their saddles")
+
+
+## Walking and running through all kinds of land, with fixed seeds: nobody may be left behind.
+## The owner goes in a straight line over everything, also over cave mouths, so this is harder than real play.
+## The last route crosses a cave mouth too long to walk around in time, so there some have to be brought along.
+func _routes() -> void:
+	var worst: float = 0.0
+	var brought: int = 0
+	var seen: int = 0
+	var travelled: float = 0.0
+	for i: int in 17:
+		var line: Array = _route(100 + i, i % 2 == 1) if i < 16 else crack
+		c._rng.seed = 100 + i
+		_fresh({})
+		_stand(line[0])
+		var pack: Array = ["raptor", "raptor", "raptor", "raptor", "raptor", "raptor"] + (["tenontosaurus", "suchomimus"] if i % 4 > 1 else ["raptor", "raptor"])
+		for kind: String in pack:
+			t.give(c.beasts[c.spawn(kind, line[0])], 1, 0.0)
+		s.life.ask("call_back_all")
+		s.life.ask("summon_all")
+		var all: Array = t.bodies(1)
+		var speed: float = 9.0 if i % 4 in [1, 2] else 5.0
+		var far: Array = [0.0]
+		var jumps: Array = [0, 0]
+		var was: Dictionary = {}
+		var step: Callable = func(moving: bool) -> void:
+			for b: Creatures.Beast in all:
+				if was.has(b.id) and was[b.id].distance_to(b.pos) > 4.5:
+					jumps[0] += 1
+					jumps[1] += int(_in_view(b.pos))
+				was[b.id] = b.pos
+			if moving:
+				far[0] += speed * DT
+				_stand(w.surface_near(line[0] + line[1] * far[0]))
+				_look(line[1])
+		_run(15.0, step.bind(true))
+		_run(3.0, step.bind(false))
+		var away: Array = all.map(func(b: Creatures.Beast) -> float: return b.pos.distance_to(s.poses[1].origin))
+		ok(all.size() == pack.size() and away.max() < 20.0, "route %d, %s, %.0f m at %.0f m/s: the last one is %.1f m away, %d brought along" % [i + 1, "%.0f m up and down" % line[2], far[0], speed, away.max(), jumps[0]])
+		if i == 16:
+			ok(jumps[0] > 0, "those that cannot get across are brought along")
+		worst = maxf(worst, away.max())
+		brought += jumps[0]
+		seen += jumps[1]
+		travelled += far[0] * all.size() / 1000.0
+	c._rng.randomize()
+	ok(seen == 0, "routes: worst distance %.1f m, brought along %d times in %.1f km of walking, %d times in view of the owner" % [worst, brought, travelled, seen])
+
+
+## A dry line of 140 m somewhere on the planet: [start, direction, how hilly]. Of several, the hilliest or the flattest.
+func _route(number: int, hilly: bool) -> Array:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = number
+	var found: Array = []
+	while found.size() < 12:
+		var up: Vector3 = Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
+		var way: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized().rotated(up, rng.randf() * TAU)
+		var heights: Array = range(0, 150, 10).map(func(f: int) -> float: return w.natural_height(up * PlanetWorld.ROUND_RADIUS + way * f))
+		if heights.min() > 2.5:
+			found.append([w.surface_near(up * PlanetWorld.ROUND_RADIUS), way, heights.max() - heights.min()])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
+	return found[0 if hilly else -1]
+
+
+func _look(way: Vector3) -> void:
+	var pose: Transform3D = s.poses[1]
+	s.poses[1].basis = Basis.looking_at(way - pose.basis.y * way.dot(pose.basis.y), pose.basis.y)
+
+
+## Would the owner see something appear here? In first person, and with the camera as far back as it goes.
+func _in_view(at: Vector3) -> bool:
+	var pose: Transform3D = s.poses[1]
+	for back: float in [0.0, Player.FURTHEST]:
+		var eye: Vector3 = pose.origin + pose.basis.y * 0.7 + pose.basis.z * back
+		var to: Vector3 = at + pose.basis.y - eye
+		if (-pose.basis.z).angle_to(to) < deg_to_rad(60.0) and w.clear_line(eye, at + pose.basis.y):
+			return true
+	return false
 
 
 ## They defend their owner, but leave animals alone that are being put to sleep.
