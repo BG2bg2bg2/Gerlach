@@ -11,13 +11,31 @@ The home for Brett and James's shared game ideas. Anyone can read it; only Brett
 | [`ULTIMATE_GAME.md`](ULTIMATE_GAME.md) | The combined game plan, built from ideas we both agree on |
 | [`SAFETY_CHECK.md`](SAFETY_CHECK.md) | What to check before an idea is used or shared |
 
-## Add an idea on the GitHub website
+## Branches: where to work
 
-1. Open your folder: `ideas/brett` or `ideas/james`.
-2. Click **Add file**, then **Create new file**.
-3. Give it a name ending in `.md`, like `space-pirates.md`.
-4. Write the idea. Rough notes are fine. You can copy the questions from [`ideas/TEMPLATE.md`](ideas/TEMPLATE.md).
-5. Click **Commit changes** to save.
+A branch is your own copy of everything here. You can change it without touching the other person's work.
+
+| Branch | Who uses it |
+|---|---|
+| [`brett`](https://github.com/BG2bg2bg2/Gerlach/tree/brett) | Brett |
+| [`james`](https://github.com/BG2bg2bg2/Gerlach/tree/james) | James |
+| [`main`](https://github.com/BG2bg2bg2/Gerlach/tree/main) | Nobody works here. It only receives finished work from the other two. |
+
+## Add something on the GitHub website
+
+1. Open **your** branch with the link above. Check that its name shows in the box at the top left.
+2. Open the right folder, such as `ideas/james`, `structures` or `Items`.
+3. Click **Add file**, then **Create new file** or **Upload files**.
+4. Click **Commit changes** to save it to your branch.
+
+## Move finished work to main
+
+1. Click **Pull requests**, then **New pull request**.
+2. Set **base** to `main` and **compare** to your branch, then click **Create pull request**.
+3. If GitHub says there are no conflicts, click **Merge pull request**.
+4. If it says there are conflicts, stop. You both changed the same lines, so choose together which version to keep.
+
+Afterwards, the other person should bring `main` into their own branch, so both stay up to date. Do not delete your branch after merging.
 
 ## House rules
 
