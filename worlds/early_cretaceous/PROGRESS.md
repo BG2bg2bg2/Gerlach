@@ -10,6 +10,7 @@
 
 | Version | What |
 |---|---|
+| 1.1 | Players always keep all their items when they die. More room for the name of a new world |
 | **1.0** | **First major version.** On GitHub, automatic updates, a choice of time periods. Everything below was a test version |
 | 17 | Feathered Deinonychus after current science, open eyes, smooth movement |
 | 16 | Hands no longer stuck to the pockets |

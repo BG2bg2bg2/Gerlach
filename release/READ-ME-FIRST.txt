@@ -1,5 +1,11 @@
-DINO SPACE GAME 1.0
+DINO SPACE GAME 1.1
 ===================
+New in version 1.1:
+- You always keep everything you carry when you die. No more bag to get back.
+  Bags that still lie around in older worlds go back to their owners.
+- More room for the name of a new world in the start menu.
+- Versions have names now, such as 1.1. To play together, you both need 1.1.
+
 New in version 1.0:
 - The game keeps itself up to date: it gets new stable versions by itself.
 - Choose a time period when you make a new world. "The first dinosaurs" is still
@@ -40,8 +46,7 @@ New in test version 12:
 - Too slow? Press Esc and pick Graphics: low.
 
 New in test version 11:
-- The test drill is part of your starting kit, like the scanner. It never drops
-  when you die, and you have it again when you wake up.
+- The test drill is part of your starting kit, like the scanner.
 
 New in test version 10:
 - The scanner reaches 200 m, and you choose the ore: hold R with the scanner in
@@ -51,7 +56,7 @@ New in test version 10:
 
 New in test version 9:
 - A RESOURCE SCANNER that everyone starts with. Hold it and left click to mark
-  ore for a minute. It never drops when you die.
+  ore for a minute.
 
 New in test version 8:
 - TREES. Chop them with a stone hatchet to get wood. No more wood on the ground.

@@ -2,7 +2,7 @@
 
 *Last updated: 31 December 2026. This is the shared work: the engine and the rules that every world uses. Each world has its own list in `worlds/ID/ROADMAP.md`.*
 
-**Newest version for playing: 1.0** (build 18), the first major version. What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
+**Newest version for playing: 1.1** (build 19). What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
 
 ## Now and next
 
