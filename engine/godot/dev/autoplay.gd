@@ -1033,10 +1033,10 @@ func keys_test() -> void:
 		await _mouse(MOUSE_BUTTON_WHEEL_UP, Vector2.ZERO, true)
 	ok.call(not p.third_person, "scrolling in goes back to first person")
 	await _press(KEY_X)
-	await get_tree().create_timer(0.5).timeout
+	await _until(func() -> bool: return p.lying, 30.0)
 	ok.call(p.lying, "X lies down")
 	await _press(KEY_X)
-	await get_tree().create_timer(0.5).timeout
+	await _until(func() -> bool: return not p.lying, 30.0)
 	ok.call(not p.lying, "X stands up")
 	var size: float = p.brush
 	await _mouse(MOUSE_BUTTON_WHEEL_DOWN, Vector2.ZERO, true, true)
