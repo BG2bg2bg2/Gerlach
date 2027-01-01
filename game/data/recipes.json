@@ -1,0 +1,20 @@
+{
+ "pick": {
+  "wood": 2,
+  "stone": 2,
+  "fiber": 3
+ },
+ "spear": {
+  "wood": 3,
+  "stone": 1,
+  "fiber": 2
+ },
+ "campfire": {
+  "wood": 5,
+  "stone": 6
+ },
+ "bed": {
+  "wood": 4,
+  "fiber": 14
+ }
+}

@@ -1,0 +1,205 @@
+{
+ "about": "Rules written as examples. Any engine's version of the game must pass the same cases.",
+ "crafting": [
+  {
+   "bag": {
+    "wood": 2,
+    "stone": 2,
+    "fiber": 3
+   },
+   "make": "pick",
+   "ok": true,
+   "left": {
+    "pick": 1
+   }
+  },
+  {
+   "bag": {
+    "wood": 2,
+    "stone": 1,
+    "fiber": 3
+   },
+   "make": "pick",
+   "ok": false,
+   "left": {
+    "wood": 2,
+    "stone": 1,
+    "fiber": 3
+   }
+  },
+  {
+   "bag": {
+    "wood": 9,
+    "stone": 6
+   },
+   "make": "campfire",
+   "ok": true,
+   "left": {
+    "wood": 4,
+    "campfire": 1
+   }
+  },
+  {
+   "bag": {},
+   "make": "bed",
+   "ok": false,
+   "left": {}
+  }
+ ],
+ "ground": [
+  {
+   "surface": 1.5,
+   "depth": 0.5,
+   "is": "sand"
+  },
+  {
+   "surface": 20,
+   "depth": 0.5,
+   "is": "dirt"
+  },
+  {
+   "surface": 20,
+   "depth": 4,
+   "is": "stone"
+  },
+  {
+   "surface": 1.5,
+   "depth": 6,
+   "is": "stone"
+  },
+  {
+   "surface": 20,
+   "depth": 12,
+   "vein": 0.9,
+   "is": "ore"
+  },
+  {
+   "surface": 20,
+   "depth": 4,
+   "vein": 0.9,
+   "is": "stone"
+  },
+  {
+   "surface": 70,
+   "depth": 0.2,
+   "is": "stone"
+  }
+ ],
+ "vitals": [
+  {
+   "why": "food lasts 25 minutes, water 18",
+   "seconds": 60,
+   "air": 22,
+   "expect": {
+    "food": 96.0,
+    "water": 94.444,
+    "health": 100
+   }
+  },
+  {
+   "why": "a cold night hurts slowly",
+   "seconds": 10,
+   "air": 4,
+   "expect": {
+    "health": 96.0
+   }
+  },
+  {
+   "why": "a fire keeps you safe from the cold",
+   "seconds": 10,
+   "air": 4,
+   "fire": true,
+   "expect": {
+    "health": 100
+   }
+  },
+  {
+   "why": "starving hurts",
+   "start": {
+    "food": 0
+   },
+   "seconds": 10,
+   "air": 22,
+   "expect": {
+    "health": 92.0
+   }
+  },
+  {
+   "why": "fed and watered, you heal",
+   "start": {
+    "health": 50
+   },
+   "seconds": 10,
+   "air": 22,
+   "expect": {
+    "health": 55.0
+   }
+  }
+ ],
+ "climate": [
+  {
+   "why": "warm afternoon on the beach",
+   "clock": 14,
+   "height": 2,
+   "air": 27,
+   "night": false
+  },
+  {
+   "why": "cold in the small hours",
+   "clock": 2,
+   "height": 2,
+   "air": 5,
+   "night": true
+  },
+  {
+   "why": "evening is cool, not yet cold",
+   "clock": 20,
+   "height": 2,
+   "air": 16,
+   "night": true
+  },
+  {
+   "why": "the mountain is colder",
+   "clock": 14,
+   "height": 60,
+   "air": 21,
+   "night": false
+  }
+ ],
+ "sleep": [
+  {
+   "clock": 22.5,
+   "start": {
+    "health": 40
+   },
+   "expect": {
+    "health": 100,
+    "food": 73.333,
+    "water": 62.963
+   }
+  },
+  {
+   "clock": 22.5,
+   "start": {
+    "food": 3,
+    "water": 10,
+    "health": 1
+   },
+   "expect": {
+    "food": 3,
+    "water": 5,
+    "health": 100
+   }
+  }
+ ],
+ "dig_gives": [
+  {
+   "radius": 0.75,
+   "pieces": 1
+  },
+  {
+   "radius": 1.15,
+   "pieces": 3
+  }
+ ]
+}

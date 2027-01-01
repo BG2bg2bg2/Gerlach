@@ -1,0 +1,75 @@
+{
+ "wood": {
+  "name": "Wood",
+  "about": "Snapped from trees and palms. Burns, builds and makes handles."
+ },
+ "stone": {
+  "name": "Stone",
+  "about": "Loose beach stones, or rock broken with a pick."
+ },
+ "fiber": {
+  "name": "Fiber",
+  "about": "Tough plant strands pulled from bushes. Ties everything together."
+ },
+ "berry": {
+  "name": "Berries",
+  "about": "Sweet and a little watery.",
+  "food": 9,
+  "water": 6
+ },
+ "raw_meat": {
+  "name": "Raw Meat",
+  "about": "Cook it on a campfire. Raw, it hurts you.",
+  "food": 8,
+  "hurt": 6
+ },
+ "cooked_meat": {
+  "name": "Cooked Meat",
+  "about": "A proper meal.",
+  "food": 38,
+  "heal": 8
+ },
+ "hide": {
+  "name": "Hide",
+  "about": "Dinosaur skin. Saved for the first clothes."
+ },
+ "sand": {
+  "name": "Sand",
+  "about": "Dug from the beach. Right click puts it back."
+ },
+ "dirt": {
+  "name": "Dirt",
+  "about": "Dug from the grassland. Right click puts it back."
+ },
+ "ore": {
+  "name": "Raw Ore",
+  "about": "Glints deep in the rock. Metal tools come after the first boss."
+ },
+ "pick": {
+  "name": "Stone Pick",
+  "about": "A split beach stone lashed to a driftwood handle. Digs through rock, and gets far more from trees and boulders than bare hands.",
+  "tool": true,
+  "damage": 9,
+  "gather": 3,
+  "dig": 1.15,
+  "hard": true
+ },
+ "spear": {
+  "name": "Wooden Spear",
+  "about": "A long shaft with a sharp stone tip. Its reach lets you hit a hunting dinosaur before its claws reach you.",
+  "tool": true,
+  "damage": 24,
+  "gather": 1,
+  "reach": 4.2
+ },
+ "campfire": {
+  "name": "Campfire",
+  "about": "A ring of stones around burning logs. Cooks meat, keeps you warm at night, and hunters will not come close to it.",
+  "place": true
+ },
+ "bed": {
+  "name": "Leaf Bed",
+  "about": "Palm leaves on a wooden frame. You wake up here if you die, and you can sleep through the night on it.",
+  "place": true
+ }
+}

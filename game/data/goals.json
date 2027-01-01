@@ -1,0 +1,32 @@
+[
+ {
+  "id": "gather",
+  "name": "Gather wood, stone and fiber",
+  "how": "Hit trees with the left mouse button. Press E at bushes and loose stones."
+ },
+ {
+  "id": "pick",
+  "name": "Make a Stone Pick",
+  "how": "Press Tab to open your bag, then craft it."
+ },
+ {
+  "id": "spear",
+  "name": "Make a Wooden Spear",
+  "how": "Press Tab to craft it. Hold it with 3."
+ },
+ {
+  "id": "campfire",
+  "name": "Build a campfire",
+  "how": "Craft one, hold it with 4, turn it with Q and left click to place it."
+ },
+ {
+  "id": "cook",
+  "name": "Cook some meat",
+  "how": "Hunt a dinosaur, press E to cut meat, then press E at your fire."
+ },
+ {
+  "id": "bed",
+  "name": "Make a Leaf Bed",
+  "how": "Place it with 5. You wake up there if you die."
+ }
+]

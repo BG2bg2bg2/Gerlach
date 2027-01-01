@@ -1,0 +1,43 @@
+{
+ "palm": {
+  "name": "Palm",
+  "hits": 6,
+  "gives": {
+   "wood": 1,
+   "fiber": 1
+  },
+  "radius": 0.28
+ },
+ "tree": {
+  "name": "Tree",
+  "hits": 8,
+  "gives": {
+   "wood": 1
+  },
+  "radius": 0.42
+ },
+ "bush": {
+  "name": "Bush",
+  "hits": 2,
+  "gives": {
+   "fiber": 2,
+   "berry": 2
+  }
+ },
+ "boulder": {
+  "name": "Boulder",
+  "hits": 8,
+  "gives": {
+   "stone": 1
+  },
+  "needs_pick": true,
+  "radius": 1.0
+ },
+ "pebble": {
+  "name": "Loose stone",
+  "hits": 1,
+  "gives": {
+   "stone": 1
+  }
+ }
+}

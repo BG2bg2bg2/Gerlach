@@ -1,0 +1,34 @@
+{
+ "deinonychus": {
+  "name": "Deinonychus",
+  "about": "A quick hunter about as tall as your chest.",
+  "hunts": true,
+  "health": 70,
+  "damage": 13,
+  "walk": 2.2,
+  "run": 7.0,
+  "sight": 26,
+  "reach": 2.3,
+  "count": 6,
+  "drops": {
+   "raw_meat": 3,
+   "hide": 2
+  }
+ },
+ "protoceratops": {
+  "name": "Protoceratops",
+  "about": "A gentle, frilled plant eater the size of a sheep. Runs when hurt.",
+  "hunts": false,
+  "health": 45,
+  "damage": 0,
+  "walk": 1.3,
+  "run": 5.4,
+  "sight": 9,
+  "reach": 0,
+  "count": 14,
+  "drops": {
+   "raw_meat": 4,
+   "hide": 1
+  }
+ }
+}
