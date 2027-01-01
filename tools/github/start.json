@@ -1,0 +1,178 @@
+{
+ "labels": [
+  [
+   "bug",
+   "d73a4a",
+   "Something is broken"
+  ],
+  [
+   "idea",
+   "a2eeef",
+   "Maybe later"
+  ],
+  [
+   "task",
+   "0e8a16",
+   "Decided, to be done"
+  ],
+  [
+   "question",
+   "d876e3",
+   "A decision is needed"
+  ],
+  [
+   "world 1",
+   "1d76db",
+   "Time of Deinonychus, James"
+  ],
+  [
+   "world 2",
+   "f9a03f",
+   "The first dinosaurs, Brett"
+  ],
+  [
+   "shared",
+   "5319e7",
+   "The game itself, tell the other first"
+  ],
+  [
+   "breaks the game",
+   "b60205",
+   ""
+  ],
+  [
+   "annoying",
+   "fbca04",
+   ""
+  ],
+  [
+   "small",
+   "c2e0c6",
+   ""
+  ]
+ ],
+ "issues": [
+  [
+   "The game can show other animals than Deinonychus",
+   [
+    "task",
+    "shared"
+   ],
+   "Every creature is drawn and moved as the raptor today (`CreatureViews` always makes a `RaptorRig`), and the text when one kills you is written for the raptor only.\n\n**World 2 needs this before its first animal can appear.**\n\nDone when:\n- [ ] A creature in `creatures.json` names its model and its way of moving\n- [ ] Two different animals live in one world at the same time, also with two players"
+  ],
+  [
+   "Decide: what do players keep when they jump through time?",
+   [
+    "question",
+    "shared"
+   ],
+   "A. What fits in the ship: items and a few tamed dinosaurs. The old base stays and can be visited later. (Claude's pick)\nB. Only what they learned, such as recipes\nC. Everything"
+  ],
+  [
+   "Decide: may a boss be an animal that is not a dinosaur?",
+   [
+    "question",
+    "world 2"
+   ],
+   "The first dinosaurs were small. The biggest hunter of their time was Saurosuchus, a relative of crocodiles. See `worlds/late_triassic/DESIGN.md`."
+  ],
+  [
+   "First sounds",
+   [
+    "task",
+    "shared"
+   ],
+   "A sound system, footsteps, chopping, wind and sea. About 520 free recordings are collected on James's server (`tools/sound/fetch_sounds.py`).\n\nThe calls of Deinonychus follow current research: booms and hisses, no movie roars. Three alligator bellows and a hiss are there; a recording of a large bird is still missing."
+  ],
+  [
+   "Choose the 10 dinosaurs of world 1",
+   [
+    "task",
+    "world 1"
+   ],
+   "With scale cards, one at a time. Next: Tenontosaurus. See `worlds/early_cretaceous/DINOSAURS.md`."
+  ],
+  [
+   "The cave to the center of the Earth",
+   [
+    "task",
+    "shared"
+   ],
+   "A way down, the hollow center with something to stand on, and rock too hard to dig straight through.\n\n**This changes the ground, so older saved worlds stop working.** Both must agree on the moment."
+  ],
+  [
+   "Suchomimus: model and boss fight",
+   [
+    "task",
+    "world 1"
+   ],
+   "Needs \"The cave to the center of the Earth\" and \"The game can show other animals than Deinonychus\"."
+  ],
+  [
+   "The jump through time",
+   [
+    "task",
+    "shared"
+   ],
+   "The ship takes off, flies around the world and everybody arrives in the next world. Needs the decision about what players keep."
+  ],
+  [
+   "World 2: choose the animals and the boss",
+   [
+    "task",
+    "world 2"
+   ],
+   "Start at step 1 in `worlds/late_triassic/ROADMAP.md`."
+  ],
+  [
+   "Getting stuck in a very narrow hole",
+   [
+    "bug",
+    "shared",
+    "small"
+   ],
+   "Rare: about 1 in 50 automatic players got stuck when it was last measured (version 9). Pressing U frees you."
+  ],
+  [
+   "Hands do not close around tools",
+   [
+    "bug",
+    "shared",
+    "small"
+   ],
+   "The hands of the man and the woman are relaxed, so fingers do not wrap around the spear or the hatchet."
+  ],
+  [
+   "Measure the speed with feathers",
+   [
+    "task",
+    "shared"
+   ],
+   "Version 17 has not been measured on a real graphics card. Stand near a few Deinonychus and write down the FPS and your graphics card here."
+  ],
+  [
+   "Test on a Ryzen 5600G or a similar weak PC",
+   [
+    "task",
+    "shared"
+   ],
+   "Goal: 720p, 30 FPS, low graphics. Left over from Part 1."
+  ],
+  [
+   "Play together over the internet",
+   [
+    "task",
+    "shared"
+   ],
+   "Tested on one computer and at home only. Write down here what worked: address, port, VPN."
+  ],
+  [
+   "A real name for the game",
+   [
+    "question",
+    "shared"
+   ],
+   "\"Dino Space Game\" is a placeholder. We need an original name before anything becomes public."
+  ]
+ ]
+}

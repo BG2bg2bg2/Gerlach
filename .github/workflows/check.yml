@@ -1,0 +1,52 @@
+name: Check
+on:
+  pull_request:
+    branches: ["James's-world", "Brett's-world"]
+  push:
+    branches: ["James's-world"]
+  workflow_dispatch:
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  check:
+    name: Does everything still work?
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Project files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/check_project.py $BASE
+      - name: Keep the engine between runs
+        uses: actions/cache@v4
+        with:
+          path: .engine
+          key: engine-${{ hashFiles('tools/setup.sh') }}
+      - name: Engine, rules and content
+        run: tools/setup.sh
+      - name: Every world starts, and several players stay equal
+        run: tools/check.sh
+  windows:
+    name: Does it work on Windows?
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep the engine between runs
+        uses: actions/cache@v4
+        with:
+          path: .engine
+          key: engine-windows-${{ hashFiles('tools/setup.sh') }}
+      - name: Setup, rules and content
+        run: tools/setup.sh
+      - name: The game updates itself
+        run: tools/update_test.sh

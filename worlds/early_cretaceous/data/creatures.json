@@ -1,0 +1,12 @@
+{
+  "raptor": {
+    "name": "Deinonychus", "health": 160, "heal": 1.0,
+    "walk": 1.8, "run": 7.8, "turn": 5.0, "hop": 3.2,
+    "sight": 26, "sight_crouched": 11, "sight_lying": 6, "give_up": 48, "lose_sight_s": 6,
+    "alert_s": 0.8, "bite_damage": 12, "bite_reach": 1.7, "bite_windup_s": 0.4, "bite_rest_s": 1.0,
+    "flee_below": 0.2, "flee_s": 7, "limp": 0.7, "roam": 32,
+    "loot": {"raw_meat": 4, "hide": 3, "claw": 2}, "body_s": 180,
+    "near_player": 3, "spawn_near": 45, "spawn_far": 80, "smell": 120, "spawn_every_s": 15, "leave_beyond": 230,
+    "safe_start": 60, "most": 16
+  }
+}

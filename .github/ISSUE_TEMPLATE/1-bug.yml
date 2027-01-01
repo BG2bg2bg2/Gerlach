@@ -1,0 +1,29 @@
+name: Bug
+description: Something is broken or looks wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: "What happened?", placeholder: "The raptor walked through a rock"}
+    validations: {required: true}
+  - type: textarea
+    id: how
+    attributes: {label: "How can we make it happen again?", placeholder: "1. Start world ... 2. Go to ... 3. ..."}
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it belong?
+      options: ["World 1 (Deinonychus, James)", "World 2 (first dinosaurs, Brett)", "Shared (the game itself)", "I do not know"]
+    validations: {required: true}
+  - type: dropdown
+    id: bad
+    attributes:
+      label: How bad is it?
+      options: ["Breaks the game", "Annoying", "Small"]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "Version", placeholder: "17, or the name of your branch"}
+  - type: textarea
+    id: pictures
+    attributes: {label: "Screenshots (drag them in here)"}

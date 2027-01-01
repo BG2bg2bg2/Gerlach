@@ -1,0 +1,537 @@
+class_name Creatures
+extends Node
+## All creatures. The server thinks for them (spec/creatures.md); everyone else gets the results.
+## They walk on the terrain values instead of physics, so they work far away from the host too.
+
+signal appeared(id: int)
+signal left(id: int)
+signal hit(id: int)
+
+enum { IDLE, ROAM, ALERT, CHASE, WINDUP, REST, FLEE, FLINCH, DEAD }
+
+const TICK: float = 0.05
+const BODY: float = 0.9            # height of the middle of the body
+const RADIUS: float = 0.75         # how close to the middle counts as a hit
+const LAG_ROOM: float = 2.0        # extra reach the server allows for network delay
+const ACTIVE_RANGE: float = 130.0
+
+class Beast:
+	var id: int
+	var kind: String
+	var pos: Vector3
+	var dir: Vector3
+	var state: int = IDLE
+	var time: float = 1.0          # seconds left in this state
+	var health: float
+	var home: Vector3
+	var goal: Vector3
+	var target: int = 0            # peer id
+	var unseen: float = 0.0
+	var fled: bool = false
+	var fall: float = 0.0
+	var side: float = 1.0
+	var flinched_at: int = -100000
+	var look_in: float = 0.0
+	var clock: float = 0.0
+	# On every computer
+	var max_health: float
+
+var session: Session
+var kinds: Dictionary
+var weapons: Dictionary
+var beasts: Dictionary = {}        # id -> Beast
+var enabled: bool = true
+var frozen: bool = false           # paused, only when playing alone
+var bites: int = 0                 # counters for tests
+var _next: int = 1
+var _send_timer: float = 0.0
+var _spawn_timer: float = 6.0
+var _last_attack: Dictionary = {}  # peer id -> time in ms
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _start: Vector3
+
+
+func setup() -> void:
+	kinds = WorldPack.read("creatures")
+	weapons = WorldPack.read("weapons")
+	_start = session.world.find_spawn()
+
+
+func send_all_to(id: int) -> void:
+	for b: Beast in beasts.values():
+		_appear.rpc_id(id, b.id, b.kind, b.pos, b.dir, b.state, b.health)
+
+
+func middle(b: Beast) -> Vector3:
+	return b.pos + session.world.up_at(b.pos) * (BODY if b.state != DEAD else 0.35)
+
+
+# --- Server clock ---
+
+func _process(delta: float) -> void:
+	if session == null or not session.synced or not enabled or frozen or not session._online() or not multiplayer.is_server():
+		return
+	_spawn_timer -= delta
+	if _spawn_timer <= 0.0:
+		_populate()
+	# Each creature has its own clock, so that they do not all think in the same frame.
+	for b: Beast in beasts.values():
+		b.clock = minf(b.clock + delta, TICK * 3.0)
+		while b.clock >= TICK:
+			b.clock -= TICK
+			_think(b, TICK)
+	_send_timer += delta
+	if _send_timer >= 0.066:
+		_send_timer = 0.0
+		_send_moves()
+
+
+## Players a creature can hunt. Flying is a test mode, so nobody hunts a flying player.
+func _living(with_flying: bool = false) -> Array:
+	var out: Array = []
+	for id: int in session.poses:
+		if session.life.is_alive(id) and (with_flying or not int(session.flags.get(id, 0)) & Player.FLAG_FLYING):
+			out.append(id)
+	return out
+
+
+func _nearest_player(at: Vector3) -> float:
+	var best: float = INF
+	for id: int in session.poses:
+		best = minf(best, at.distance_to(session.poses[id].origin))
+	return best
+
+
+func _populate() -> void:
+	var living: Array = _living(true)
+	for kind: String in kinds:
+		var rules: Dictionary = kinds[kind]
+		_spawn_timer = float(rules.spawn_every_s)
+		for b: Beast in beasts.values():
+			if b.kind == kind and _nearest_player(b.pos) > float(rules.leave_beyond):
+				_leave.rpc(b.id)
+		for id: int in living:
+			var around: int = 0
+			var total: int = 0
+			for b: Beast in beasts.values():
+				if b.kind == kind and b.state != DEAD:
+					total += 1
+					around += int(b.pos.distance_to(session.poses[id].origin) < float(rules.spawn_far) + 30.0)
+			if around < int(rules.near_player) and total < int(rules.most):
+				var spot: Vector3 = _spawn_spot(session.poses[id].origin, rules)
+				if spot != Vector3.INF:
+					spawn(kind, spot)
+
+
+func _spawn_spot(near: Vector3, rules: Dictionary) -> Vector3:
+	var world: PlanetWorld = session.world
+	var up: Vector3 = world.up_at(near)
+	var side: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
+	for i: int in 14:
+		var away: float = _rng.randf_range(float(rules.spawn_near), float(rules.spawn_far))
+		var guess: Vector3 = near + side.rotated(up, _rng.randf() * TAU) * away
+		if world.natural_height(guess) < 1.5:
+			continue
+		var at: Vector3 = world.surface_near(guess)
+		var ground: Vector3 = world.ground_under(at, 2.0, 4.0)
+		if ground == Vector3.INF or ground.distance_to(_start) < float(rules.safe_start) or _nearest_player(ground) < float(rules.spawn_near) * 0.8:
+			continue
+		if absf(world.altitude(ground) - world.natural_height(ground)) < 3.0 and _room_at(ground):
+			# Try to appear out of sight first.
+			if i > 9 or not world.clear_line(ground + up * 1.2, near + up * 0.7):
+				return ground
+	return Vector3.INF
+
+
+func spawn(kind: String, at: Vector3) -> int:
+	if not at.is_finite():
+		push_error("A creature needs a real place to appear")
+		return 0
+	var up: Vector3 = session.world.up_at(at)
+	var ahead: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized().rotated(up, _rng.randf() * TAU)
+	_appear.rpc(_next, kind, at, ahead, IDLE, float(kinds[kind].health))
+	var b: Beast = beasts[_next]
+	b.home = at
+	b.clock = _rng.randf() * TICK
+	b.side = 1.0 if _rng.randf() < 0.5 else -1.0
+	_next += 1
+	return b.id
+
+
+# --- Thinking ---
+
+func _set_state(b: Beast, state: int, seconds: float = 0.0) -> void:
+	b.state = state
+	b.time = seconds
+
+
+func _think(b: Beast, dt: float) -> void:
+	var rules: Dictionary = kinds[b.kind]
+	b.time -= dt
+	if b.state == DEAD:
+		_stay_on_ground(b, dt)
+		if b.time <= 0.0:
+			_leave.rpc(b.id)
+		return
+	if _nearest_player(b.pos) > ACTIVE_RANGE:
+		return
+	if not _stay_on_ground(b, dt):
+		return
+	b.look_in -= dt
+	var pose: Variant = session.poses.get(b.target) if b.target != 0 else null
+	if b.target != 0 and (pose == null or not _living().has(b.target)):
+		b.target = 0
+		if b.state in [ALERT, CHASE, WINDUP, REST]:
+			_set_state(b, IDLE, 2.0)
+	match b.state:
+		IDLE, ROAM:
+			b.health = minf(b.health + float(rules.heal) * dt, b.max_health)
+			if b.look_in <= 0.0:
+				b.look_in = 0.25
+				_look_around(b, rules)
+				if b.state == ALERT:
+					return
+			if b.state == IDLE and b.time <= 0.0:
+				b.goal = _roam_goal(b, rules)
+				_set_state(b, ROAM, _rng.randf_range(4.0, 10.0))
+			elif b.state == ROAM:
+				var stuck: bool = not _walk(b, b.goal - b.pos, float(rules.walk), float(rules.turn), dt, 1.2)
+				if stuck or b.time <= 0.0 or b.pos.distance_to(b.goal) < 1.5:
+					_set_state(b, IDLE, _rng.randf_range(1.0, 5.0))
+		ALERT:
+			_turn(b, pose.origin - b.pos, float(rules.turn) * 1.5, dt)
+			if b.time <= 0.0:
+				_set_state(b, CHASE)
+				b.unseen = 0.0
+		CHASE:
+			_chase(b, pose, rules, dt)
+		WINDUP:
+			_turn(b, pose.origin - b.pos, float(rules.turn), dt)
+			if b.time <= 0.0:
+				if _mouth_distance(b, pose) <= float(rules.bite_reach) + 0.5:
+					bites += 1
+					session.life.hurt_player(b.target, float(rules.bite_damage), b.kind)
+				_set_state(b, REST, float(rules.bite_rest_s))
+		REST:
+			# Step back and sideways a little, so a fight has a rhythm to it.
+			var away: Vector3 = b.pos - pose.origin
+			var up: Vector3 = session.world.up_at(b.pos)
+			if away.length() < 3.2:
+				_step(b, (away.normalized() + up.cross(away).normalized() * b.side).normalized(), float(rules.walk) * 1.3, dt, 1.2)
+			_turn(b, -away, float(rules.turn), dt)
+			if b.time <= 0.0:
+				_set_state(b, CHASE)
+		FLINCH:
+			if b.time <= 0.0:
+				_set_state(b, CHASE if b.target != 0 else IDLE, 1.0)
+		FLEE:
+			var from: Vector3 = b.pos - pose.origin if pose != null else b.dir
+			_walk(b, from, float(rules.run) * float(rules.limp), float(rules.turn), dt, 3.0)
+			if b.time <= 0.0:
+				b.target = 0
+				b.home = b.pos
+				_set_state(b, IDLE, 4.0)
+
+
+func _chase(b: Beast, pose: Transform3D, rules: Dictionary, dt: float) -> void:
+	var away: float = b.pos.distance_to(pose.origin)
+	if b.look_in <= 0.0:
+		b.look_in = 0.25
+		b.unseen = maxf(0.0, b.unseen - 0.1) if _sees(b, pose) else b.unseen + 0.25
+	if away > float(rules.give_up) or b.unseen > float(rules.lose_sight_s):
+		b.target = 0
+		b.home = b.pos
+		_set_state(b, IDLE, 3.0)
+		return
+	if _mouth_distance(b, pose) <= float(rules.bite_reach):
+		_set_state(b, WINDUP, float(rules.bite_windup_s))
+		return
+	if not _walk(b, pose.origin - b.pos, float(rules.run), float(rules.turn), dt, 3.0):
+		# Cannot get closer: watch from the edge, and lose interest after a while.
+		b.unseen += dt * 0.6
+
+
+func _mouth_distance(b: Beast, pose: Transform3D) -> float:
+	return (b.pos + session.world.up_at(b.pos) * 1.1 + b.dir * 0.9).distance_to(pose.origin)
+
+
+func _sees(b: Beast, pose: Transform3D) -> bool:
+	return session.world.clear_line(b.pos + session.world.up_at(b.pos) * 1.6, pose.origin + pose.basis.y * 0.6)
+
+
+func _look_around(b: Beast, rules: Dictionary) -> void:
+	var best: float = INF
+	for id: int in _living():
+		var pose: Transform3D = session.poses[id]
+		var away: float = b.pos.distance_to(pose.origin)
+		var doing: int = int(session.flags.get(id, 0))
+		var far: float = float(rules.sight)
+		if doing & Player.FLAG_LIE:
+			far = float(rules.sight_lying)
+		elif doing & Player.FLAG_CROUCH:
+			far = float(rules.sight_crouched)
+		if away < best and away < far and not session.world.is_water(pose.origin) and (away < 4.0 or _sees(b, pose)):
+			best = away
+			b.target = id
+	if best < INF:
+		_set_state(b, ALERT, float(rules.alert_s))
+
+
+## Somewhere to walk to. More often than not it follows the smell of a player, so raptors come to you.
+## They leave the starting beach alone, so there is always a safe place to craft.
+func _roam_goal(b: Beast, rules: Dictionary) -> Vector3:
+	for id: int in _living():
+		var to: Vector3 = session.poses[id].origin - b.pos
+		if to.length() < float(rules.smell) and _rng.randf() < 0.65:
+			var goal: Vector3 = b.pos + to.normalized() * minf(20.0, to.length())
+			if goal.distance_to(_start) > float(rules.safe_start):
+				b.home = b.pos
+				return goal
+	var far: float = float(rules.roam)
+	var up: Vector3 = session.world.up_at(b.home)
+	var side: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
+	return b.home + side.rotated(up, _rng.randf() * TAU) * _rng.randf_range(4.0, far)
+
+
+# --- Moving ---
+
+## Keeps the feet on the ground, falling if someone dug it away. False while falling.
+func _stay_on_ground(b: Beast, dt: float) -> bool:
+	var world: PlanetWorld = session.world
+	var up: Vector3 = world.up_at(b.pos)
+	var ground: Vector3 = world.ground_under(b.pos, 1.0, 40.0)
+	if ground == Vector3.INF:
+		# Someone filled the ground in here, or there is nothing below.
+		b.pos = world.surface_near(b.pos)
+		return true
+	var gap: float = (b.pos - ground).dot(up)
+	if gap > 0.35:
+		b.fall += 18.0 * dt
+		b.pos -= up * minf(b.fall * dt, gap)
+		return false
+	b.fall = 0.0
+	b.pos = ground
+	b.dir = (b.dir - up * b.dir.dot(up)).normalized()
+	return true
+
+
+func _turn(b: Beast, toward: Vector3, speed: float, dt: float) -> float:
+	var up: Vector3 = session.world.up_at(b.pos)
+	var flat: Vector3 = toward - up * toward.dot(up)
+	if flat.length() < 0.05:
+		return 0.0
+	var angle: float = b.dir.signed_angle_to(flat.normalized(), up)
+	b.dir = b.dir.rotated(up, clampf(angle, -speed * dt, speed * dt)).normalized()
+	return absf(angle)
+
+
+func _room_at(ground: Vector3) -> bool:
+	var world: PlanetWorld = session.world
+	var up: Vector3 = world.up_at(ground)
+	return world.tool.get_voxel_f_interpolated(ground + up * 0.9) > 0.12 and not world.is_water(ground + up * 0.7) and not session.nature.blocked(ground + up * 0.9, 0.35)
+
+
+## The ground one step away. While chasing, it can also hop onto ledges.
+func _footing(b: Beast, at: Vector3, drop: float) -> Vector3:
+	var ground: Vector3 = session.world.ground_under(at, 1.3, drop)
+	if ground == Vector3.INF and b.state in [CHASE, FLEE]:
+		ground = session.world.ground_under(at, float(kinds[b.kind].hop), 0.0)
+	return ground
+
+
+func _can_go(b: Beast, way: Vector3, drop: float) -> bool:
+	var ground: Vector3 = _footing(b, b.pos + way, drop)
+	return ground != Vector3.INF and _room_at(ground)
+
+
+## Walks toward something, going around obstacles. False if every way is blocked.
+func _walk(b: Beast, toward: Vector3, speed: float, turn: float, dt: float, drop: float) -> bool:
+	var up: Vector3 = session.world.up_at(b.pos)
+	var flat: Vector3 = toward - up * toward.dot(up)
+	if flat.length() < 0.2:
+		return false
+	flat = flat.normalized()
+	# Keep a little distance from the others.
+	for other: Beast in beasts.values():
+		if other != b and other.state != DEAD and other.pos.distance_to(b.pos) < 2.0:
+			var apart: Vector3 = b.pos - other.pos
+			flat = (flat + (apart - up * apart.dot(up)).normalized() * 0.7).normalized()
+	for angle: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
+		var way: Vector3 = flat.rotated(up, angle * b.side)
+		if _can_go(b, way, drop):
+			if angle < 0.0:
+				b.side = -b.side  # That side worked, so try it first next time.
+			var off: float = _turn(b, way, turn, dt)
+			# Slow down in sharp turns.
+			return _step(b, b.dir, speed * clampf(1.4 - off, 0.15, 1.0), dt, drop) or off > 0.3
+	return false
+
+
+func _step(b: Beast, way: Vector3, speed: float, dt: float, drop: float) -> bool:
+	var next: Vector3 = _footing(b, b.pos + way * speed * dt, drop)
+	if next == Vector3.INF or not _room_at(next):
+		# Right against a steep bank there is no footing halfway up, so hop over it in one go.
+		next = _footing(b, b.pos + way, drop) if b.state in [CHASE, FLEE] else Vector3.INF
+		if next == Vector3.INF or not _room_at(next):
+			return false
+		b.pos = next
+		return true
+	var up: Vector3 = session.world.up_at(b.pos)
+	b.pos = next if (b.pos - next).dot(up) < 0.35 else b.pos + way * speed * dt
+	return true
+
+
+# --- Fighting ---
+
+## The creature a player would hit when looking along this line, or 0.
+func aimed_at(from: Vector3, ahead: Vector3, reach: float) -> int:
+	var best: float = INF
+	var found: int = 0
+	for b: Beast in beasts.values():
+		if b.state == DEAD:
+			continue
+		var to: Vector3 = middle(b) - from
+		var along: float = to.dot(ahead)
+		if along < -0.3 or to.length() > reach + RADIUS or to.length() > best:
+			continue
+		if (to - ahead * maxf(along, 0.0)).length() < RADIUS + 0.2:
+			best = to.length()
+			found = b.id
+	return found
+
+
+func ask_attack(id: int) -> void:
+	if session.synced and session._online():
+		_attack.rpc_id(1, id)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _attack(id: int) -> void:
+	var peer: int = multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or not beasts.has(id) or not session.life.is_alive(peer) or not session.poses.has(peer):
+		return
+	var b: Beast = beasts[id]
+	var weapon: Dictionary = weapons.get(session.life.held_by(peer), weapons.hands)
+	if b.state == DEAD:
+		return
+	var eye: Vector3 = session.poses[peer].origin + session.poses[peer].basis.y * 0.5
+	if eye.distance_to(middle(b)) > float(weapon.range) + RADIUS + LAG_ROOM or not session.world.clear_line(eye, middle(b)):
+		return
+	if may_swing(peer, weapon):
+		hurt_beast(b, float(weapon.damage), peer)
+
+
+## Server: has enough time passed since this player's last swing or throw? Counts as a swing if so.
+func may_swing(peer: int, weapon: Dictionary) -> bool:
+	var now: int = Time.get_ticks_msec()
+	if now - int(_last_attack.get(peer, -100000)) < float(weapon.seconds) * 1000.0 * DigRules.COOLDOWN_SHARE:
+		return false
+	_last_attack[peer] = now
+	return true
+
+
+## The living creature at this place, or null.
+func touching(pos: Vector3) -> Beast:
+	for b: Beast in beasts.values():
+		if b.state != DEAD and b.pos.distance_to(pos) < 4.0:
+			var up: Vector3 = session.world.up_at(b.pos)
+			# The body, and the neck and head in front of it.
+			if pos.distance_to(middle(b)) < RADIUS or pos.distance_to(b.pos + up * 1.55 + b.dir * 0.85) < 0.42:
+				return b
+	return null
+
+
+func hurt_beast(b: Beast, damage: float, by: int) -> void:
+	var rules: Dictionary = kinds[b.kind]
+	var left_over: float = maxf(0.0, b.health - damage)
+	_was_hit.rpc(b.id, left_over)
+	if left_over <= 0.0:
+		_set_state(b, DEAD, float(rules.body_s))
+		_died.rpc(b.id)
+		return
+	b.target = by
+	b.unseen = 0.0
+	if left_over < b.max_health * float(rules.flee_below) and not b.fled:
+		b.fled = true
+		_set_state(b, FLEE, float(rules.flee_s))
+	elif b.state != FLEE:
+		var now: int = Time.get_ticks_msec()
+		if now - b.flinched_at > 2500:
+			b.flinched_at = now
+			_set_state(b, FLINCH, 0.35)
+		elif b.state in [IDLE, ROAM, ALERT]:
+			_set_state(b, CHASE)
+
+
+## Server: what gathering this body gives, or {} if that is not possible.
+func gather(id: int, from: Vector3) -> Dictionary:
+	if not beasts.has(id) or beasts[id].state != DEAD or beasts[id].pos.distance_to(from) > Life.REACH:
+		return {}
+	var loot: Dictionary = kinds[beasts[id].kind].loot
+	_leave.rpc(id)
+	return loot
+
+
+# --- News from the server ---
+
+func _send_moves() -> void:
+	var ids: PackedInt32Array = PackedInt32Array()
+	var places: PackedVector3Array = PackedVector3Array()
+	var states: PackedByteArray = PackedByteArray()
+	var healths: PackedByteArray = PackedByteArray()
+	for b: Beast in beasts.values():
+		if _nearest_player(b.pos) < ACTIVE_RANGE + 10.0:
+			ids.append(b.id)
+			places.append(b.pos)
+			places.append(b.dir)
+			states.append(b.state)
+			healths.append(ceili(b.health / b.max_health * 255.0))
+	if not ids.is_empty():
+		_moves.rpc(ids, places, states, healths)
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _moves(ids: PackedInt32Array, places: PackedVector3Array, states: PackedByteArray, healths: PackedByteArray) -> void:
+	for i: int in ids.size():
+		if beasts.has(ids[i]):
+			var b: Beast = beasts[ids[i]]
+			b.pos = places[i * 2]
+			b.dir = places[i * 2 + 1]
+			if b.state != DEAD:
+				b.state = states[i]
+				b.health = b.max_health * healths[i] / 255.0
+
+
+@rpc("authority", "call_local", "reliable")
+func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, health: float) -> void:
+	if beasts.has(id):
+		return
+	var b: Beast = Beast.new()
+	b.id = id
+	b.kind = kind
+	b.pos = pos
+	b.dir = dir
+	b.state = state
+	b.health = health
+	b.max_health = float(kinds[kind].health) if kinds.has(kind) else health
+	beasts[id] = b
+	appeared.emit(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _leave(id: int) -> void:
+	if beasts.erase(id):
+		left.emit(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _was_hit(id: int, health: float) -> void:
+	if beasts.has(id):
+		beasts[id].health = health
+		hit.emit(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _died(id: int) -> void:
+	if beasts.has(id):
+		beasts[id].state = DEAD

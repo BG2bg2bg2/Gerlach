@@ -1,0 +1,145 @@
+[
+ {
+  "own": {},
+  "recipe": "spear",
+  "expect": "missing",
+  "after": {}
+ },
+ {
+  "own": {
+   "wood": 3,
+   "stone": 2
+  },
+  "recipe": "spear",
+  "expect": "ok",
+  "after": {
+   "spear": 1
+  }
+ },
+ {
+  "own": {
+   "wood": 3,
+   "stone": 1
+  },
+  "recipe": "spear",
+  "expect": "missing",
+  "after": {
+   "wood": 3,
+   "stone": 1
+  }
+ },
+ {
+  "own": {
+   "wood": 10,
+   "stone": 10,
+   "berry": 4
+  },
+  "recipe": "stone_pick",
+  "expect": "ok",
+  "after": {
+   "wood": 8,
+   "stone": 7,
+   "berry": 4,
+   "stone_pick": 1
+  }
+ },
+ {
+  "own": {
+   "wood": 9,
+   "stone": 9,
+   "spear": 3
+  },
+  "recipe": "spear",
+  "expect": "full",
+  "after": {
+   "wood": 9,
+   "stone": 9,
+   "spear": 3
+  }
+ },
+ {
+  "own": {
+   "wood": 9,
+   "stone": 9,
+   "spear": 2
+  },
+  "recipe": "spear",
+  "expect": "ok",
+  "after": {
+   "wood": 6,
+   "stone": 7,
+   "spear": 3
+  }
+ },
+ {
+  "own": {
+   "wood": 1,
+   "spear": 1
+  },
+  "recipe": "spear",
+  "expect": "missing",
+  "after": {
+   "wood": 1,
+   "spear": 1
+  }
+ },
+ {
+  "own": {
+   "wood": 3,
+   "claw": 2
+  },
+  "recipe": "claw_spear",
+  "expect": "missing",
+  "after": {
+   "wood": 3,
+   "claw": 2
+  }
+ },
+ {
+  "own": {
+   "wood": 3,
+   "claw": 2,
+   "hide": 1
+  },
+  "recipe": "claw_spear",
+  "expect": "ok",
+  "after": {
+   "claw_spear": 1
+  }
+ },
+ {
+  "own": {
+   "wood": 50
+  },
+  "recipe": "laser",
+  "expect": "unknown",
+  "after": {
+   "wood": 50
+  }
+ },
+ {
+  "own": {
+   "stone": 3,
+   "fiber": 4
+  },
+  "recipe": "hatchet",
+  "expect": "ok",
+  "after": {
+   "hatchet": 1
+  }
+ },
+ {
+  "own": {
+   "stone": 9,
+   "fiber": 9,
+   "hatchet": 1
+  },
+  "recipe": "hatchet",
+  "expect": "full",
+  "after": {
+   "stone": 9,
+   "fiber": 9,
+   "hatchet": 1
+  }
+ }
+]

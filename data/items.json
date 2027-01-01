@@ -1,0 +1,21 @@
+{
+  "berry":      {"name": "Berries",     "color": "c0304f", "stack": 50,  "pick": 3, "with": {"fiber": 2}, "eat": {"food": 12, "water": 6}},
+  "raw_meat":   {"name": "Raw meat",    "color": "b8433f", "stack": 50,  "pick": 1, "eat": {"food": 22}},
+  "fiber":      {"name": "Plant fiber", "color": "a8b368", "stack": 999, "pick": 1},
+  "hide":       {"name": "Hide",        "color": "96683f", "stack": 999, "pick": 1},
+  "wood":       {"name": "Wood",        "color": "8a5a33", "stack": 999, "pick": 2},
+  "stone":      {"name": "Stone",       "color": "8b8d91", "stack": 999, "pick": 2},
+  "sand":       {"name": "Sand",        "color": "dbb875", "stack": 999, "pick": 1},
+  "dirt":       {"name": "Dirt",        "color": "6b4a2f", "stack": 999, "pick": 1},
+  "copper_ore": {"name": "Copper ore",  "color": "c9783f", "stack": 999, "pick": 1},
+  "iron_ore":   {"name": "Iron ore",    "color": "9c4a3a", "stack": 999, "pick": 1},
+  "silica":     {"name": "Silica",      "color": "dfe6ea", "stack": 999, "pick": 1},
+  "gold_ore":   {"name": "Gold ore",    "color": "e2b22c", "stack": 999, "pick": 1},
+  "claw":       {"name": "Deinonychus claw", "color": "2e2a28", "stack": 99,  "pick": 1},
+  "spear":      {"name": "Stone spear", "color": "8b8d91", "stack": 3,   "pick": 1},
+  "claw_spear": {"name": "Claw spear",  "color": "2e2a28", "stack": 3,   "pick": 1},
+  "hatchet":    {"name": "Stone hatchet", "color": "8b8d91", "stack": 1, "pick": 1},
+  "scanner":    {"name": "Resource scanner", "color": "3fb6c9", "stack": 1, "pick": 1, "kit": true, "scan": 200},
+  "stone_pick": {"name": "Stone pick",  "color": "8b8d91", "stack": 1,   "pick": 1},
+  "drill":      {"name": "Test drill",  "color": "e0a030", "stack": 1,   "pick": 1, "kit": true}
+}

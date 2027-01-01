@@ -1,0 +1,10 @@
+{
+  "food_per_s": 0.04, "water_per_s": 0.06, "run_drain": 1.5,
+  "run_stamina": 7.0, "swim_stamina": 3.0, "stamina_regen": 14.0, "rest_delay": 1.0,
+  "breath_loss": 4.0, "breath_gain": 30.0,
+  "warmth_speed": 0.2, "start_warmth": 24.0, "cold": 8.0, "freezing": -4.0, "hot": 36.0, "burning": 46.0,
+  "cold_food": 2.0, "hot_water": 2.0,
+  "hunger_harm": 0.5, "thirst_harm": 0.5, "drown_harm": 10.0, "cold_harm": 0.6, "heat_harm": 0.6,
+  "heal": 0.5, "heal_min": 30.0,
+  "fall_safe_speed": 14.0, "fall_harm": 7.0
+}

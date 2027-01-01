@@ -1,46 +1,44 @@
-# Gerlach
+# Dino Space Game (Brett's world)
 
-The home for Brett and James's shared game ideas. Anyone can read it; only Brett and James can edit it.
+Wake up nearly naked on a prehistoric beach, grow strong, follow a cave to the center of the Earth and beat the boss there. Then a spaceship throws you through time, to a new age with new dinosaurs, and it starts again. *(Working title, early test version. The cave, the boss and the time jump are planned, not built yet.)*
 
-| Where | What goes there |
-|---|---|
-| [`ideas/brett/`](ideas/brett/) | Brett's ideas, in his own words |
-| [`ideas/james/`](ideas/james/) | James's ideas, in his own words |
-| [`structures/`](structures/) | Things to build or find: bases, camps, lairs, ruins |
-| [`Items/`](Items/) | Things to carry: materials, food, tools, weapons, armor |
-| [`IDEAS_BOARD.md`](IDEAS_BOARD.md) | Every idea side by side: used, later, parked or dropped |
-| [`ULTIMATE_GAME.md`](ULTIMATE_GAME.md) | The combined game plan, built from ideas we both agree on |
-| [`SAFETY_CHECK.md`](SAFETY_CHECK.md) | What to check before an idea is used or shared |
+![Man, woman and Deinonychus](docs/pictures/cast.png)
 
-## Branches: where to work
+> **This is Brett's branch.** It holds James's game plus Brett's work on World 2, the sci-fi world. Players get their versions from [James's-world](https://github.com/BG2bg2bg2/Gerlach/tree/James%27s-world).
 
-A branch is your own copy of everything here. You can change it without touching the other person's work.
+## Play it
 
-| Branch | Who uses it |
-|---|---|
-| [`Brett's-world`](https://github.com/BG2bg2bg2/Gerlach/tree/Brett%27s-world) | Brett |
-| [`James's-world`](https://github.com/BG2bg2bg2/Gerlach/tree/James%27s-world) | James |
-| [`main`](https://github.com/BG2bg2bg2/Gerlach/tree/main) | Nobody works here. It only receives finished work from the other two. |
+**[Download the game for Windows](https://github.com/BG2bg2bg2/Gerlach/releases/download/dino-stable/DinoSpaceGame.zip)**, unzip it, and start **DinoSpaceGame.exe**. It keeps itself up to date. Help with each step: **[How to install](docs/INSTALL.md)**.
 
-## Add something on the GitHub website
+## Build it with us
 
-1. Open **your** branch with the link above. Check that its name shows in the box at the top left.
-2. Open the right folder, such as `ideas/james`, `structures` or `Items`.
-3. Click **Add file**, then **Create new file** or **Upload files**.
-4. Click **Commit changes** to save it to your branch.
+1. Install [Git for Windows](https://git-scm.com/download/win) (all standard choices are fine) and [GitHub Desktop](https://desktop.github.com).
+2. In GitHub Desktop: **File > Clone repository**, pick **Gerlach**, and switch to the branch **James's-world**.
+3. In the new folder, double-click **`setup.bat`**. It downloads the right engine and prepares the game.
+4. Double-click **`play.bat`**. `test.bat` checks that nothing is broken.
 
-## Move finished work to main
+On Linux: `tools/setup.sh`, `tools/play.sh` and `tools/test.sh`. **Then read [How we work together](docs/TEAMWORK.md).**
 
-1. Click **Pull requests**, then **New pull request**.
-2. Set **base** to `main` and **compare** to your branch, then click **Create pull request**.
-3. If GitHub says there are no conflicts, click **Merge pull request**.
-4. If it says there are conflicts, stop. You both changed the same lines, so choose together which version to keep.
+## What is where
 
-Afterwards, the other person should bring `main` into their own branch, so both stay up to date. Do not delete your branch after merging.
+| Folder | What | Who |
+|---|---|---|
+| `worlds/early_cretaceous/` | World 1, the time of Deinonychus | James |
+| `worlds/late_triassic/` | World 2, the sci-fi world (the folder keeps its first name for now) | Brett |
+| `data/`, `spec/` | Items, recipes and rules that all worlds share | Both, ask first |
+| `engine/`, `art/`, `tools/` | The game itself | Both, ask first |
+| `docs/` | Plans for the whole game | Both, ask first |
+| `game/` | Brett's first beach test, a separate small game. Kept for its ideas | Brett |
+| [`IDEAS_BOARD.md`](IDEAS_BOARD.md) | Every idea side by side: used, later, parked or dropped | Both |
+| `concept/` | Sketches, scale cards and raw models | Both |
+| `ideas/`, `structures/`, `Items/`, `ULTIMATE_GAME.md`, `SAFETY_CHECK.md` | Our shared ideas, explained on the [main page](https://github.com/BG2bg2bg2/Gerlach/tree/main) | See there |
 
-## House rules
+Each world has the same five files: `DESIGN.md`, `ROADMAP.md`, `ENGINE.md`, `DINOSAURS.md` and `PROGRESS.md`.
 
-- Edit your own ideas. To suggest a change to the other person's idea, add a note at the bottom with your name.
-- An idea goes into `ULTIMATE_GAME.md` when we both say yes.
-- This repo is public: anyone on the internet can read it. Keep anything secret somewhere else.
-- Never put passwords, keys, addresses or other personal information here.
+## The plans
+
+[Design](docs/DESIGN.md) | [Roadmap](docs/ROADMAP.md) | [Engine](docs/ENGINE.md) | [Licenses](docs/LICENSES.md) | [Rules for AI helpers](AGENTS.md) | [Bugs, ideas and tasks](https://github.com/BG2bg2bg2/Gerlach/issues)
+
+## May I use this?
+
+You may download and play the game. The code, models, pictures and plans belong to James and Brett, and no license is given to copy them into other projects or to sell them. Parts made by others keep their own licenses: see `docs/LICENSES.md` and `release/LICENSES.txt`.

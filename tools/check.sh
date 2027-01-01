@@ -1,0 +1,10 @@
+#!/bin/bash
+# Everything GitHub checks, on your own computer: content, rules, every time period starts, and a game between three players.
+cd "$(dirname "$0")/.."; . tools/engine.sh; bad=0
+bash tools/test.sh || bad=1
+limit 280 "$G" --headless --path engine/godot -s tests/start_packs.gd 2>&1 | grep -E 'PACK|SCRIPT ERROR|ERROR: This' || true
+[ "${PIPESTATUS[0]}" = 0 ] || bad=1
+bash tools/net_life_test.sh | tail -2; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
+if command -v python3 >/dev/null 2>&1 && python3 -c 1 2>/dev/null; then bash tools/update_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1; fi
+if [ $bad = 0 ]; then echo "ALL CHECKS PASSED"; else echo "SOMETHING IS BROKEN, see above"; fi
+exit $bad

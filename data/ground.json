@@ -1,0 +1,10 @@
+{
+  "grass":  {"index": 0, "name": "Soil",       "hardness": 1.0, "level": 0, "gives": "dirt"},
+  "sand":   {"index": 1, "name": "Sand",       "hardness": 0.7, "level": 0, "gives": "sand"},
+  "dirt":   {"index": 2, "name": "Dirt",       "hardness": 1.0, "level": 0, "gives": "dirt"},
+  "stone":  {"index": 3, "name": "Stone",      "hardness": 2.5, "level": 0, "gives": "stone"},
+  "copper": {"index": 4, "name": "Copper ore", "hardness": 3.0, "level": 1, "gives": "copper_ore"},
+  "iron":   {"index": 5, "name": "Iron ore",   "hardness": 4.0, "level": 2, "gives": "iron_ore"},
+  "silica": {"index": 6, "name": "Silica",     "hardness": 2.5, "level": 1, "gives": "silica"},
+  "gold":   {"index": 7, "name": "Gold ore",   "hardness": 4.0, "level": 2, "gives": "gold_ore"}
+}
