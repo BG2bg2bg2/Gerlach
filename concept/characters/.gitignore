@@ -2,3 +2,8 @@
 !.gitignore
 !make.py
 !pick_*.png
+!four_*.py
+!tenontosaurus/
+!tenontosaurus/[1-4]_[a-z]*[a-z].png
+!tenontosaurus/choices_sheet.png
+!tenontosaurus/paintings_sheet.png

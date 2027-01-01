@@ -10,8 +10,9 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Suchomimus, the boss | yes | yes | no |
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
+| Tenontosaurus | yes | yes | four designs made, James picks one |
 
-**Next card:** Tenontosaurus.
+**Next card:** Sauropelta.
 
 ## Deinonychus (first dinosaur)
 
@@ -40,3 +41,20 @@ Named Deinonychus by James on 31 December 2026, because our raptor has its size.
 | Hunted in shallow water; its bones were not suited to diving | 2022 bone density study; debated since | Fights at the water's edge, wades, does not dive |
 
 Colors are our choice.
+
+## Tenontosaurus (scale card 2)
+
+Lived 115-108 million years ago in western North America, the same time and place as Deinonychus.
+
+| Finding | Source | For our model |
+|---|---|---|
+| 6-7 m long. Weight estimates run from 600 kg to about 1 tonne; the newest is 971-1,019 kg. | Paul 2016; Campione and Evans 2020 (both as summarized by Wikipedia) | 7 m on the scale card, so that the hips come out at their published height |
+| Hips about 1.6 m high | Open Paleo database | Yes |
+| The tail is about two thirds of the whole length. Bundles of bony tendons stiffen the back and tail. | Forster 1990, J. Vertebrate Paleontology 10(3) | A long, thick, stiff tail held off the ground: 60% of the length on the card |
+| Could stand on two or four legs. Experts still disagree on which was normal. | Forster 1990; Maidment and Barrett 2014; Thomas 2015 | Four legs when calm, two when running: our reading of the evidence |
+| Short broad hand with five fingers and narrow claws. No thumb spike like Iguanodon. | Forster 1990; Hunt and others 2021 | Yes |
+| U-shaped horny beak without teeth at the front, cheek teeth further back | Ostrom 1970; Thomas 2015 | Yes, mouth closed on the card |
+| Grew fast when young, then slowly for years. Females could breed at about 8, before they were fully grown. | Werning 2012, PLOS ONE 7:e33539; Lee and Werning 2008, PNAS | Good background for taming and breeding |
+| Deinonychus teeth and bones are often found with it, mostly with half-grown ones. | Maxwell and Ostrom 1995 | Deinonychus hunts young ones. A pack hunt on adults is debated |
+
+Scaly skin is likely from relatives. Colors are our choice.
