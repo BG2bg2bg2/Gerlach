@@ -16,6 +16,8 @@ const PACK: int = 10
 const PLACE: Vector3 = Vector3(0.507609, 0.481199, 0.714689)
 const AHEAD: Vector3 = Vector3(-0.74616, 0.66027, 0.08540)
 const PLANET_ASIDE: float = 0.10       # how far right of straight ahead the ringed planet stands
+const ROOM: float = 0.85                # metres between the backs of two raptors: they are about 0.6 m wide
+const ROOM_EYE: float = 1.7            # metres between a raptor and the camera
 const SPINE: Array[String] = ["head", "neck", "body", "tail1", "tail3"]
 
 var m: Node
@@ -95,13 +97,14 @@ func run(main: Node, to: String) -> void:
 
 ## Alone on the hill. Then they come running from behind the camera, and gather round him.
 func _arrival() -> Dictionary:
-	return {"seconds": 8.0, "before": 0.0, "calls": [66, 130], "loose": 1.5,
+	return {"seconds": 8.0, "luck": 5, "before": 0.0, "calls": [66, 130], "loose": 1.5,
 		"man": func(t: float) -> Array: return [0.0, 0.0, PI * _ease((t - 2.9) / 1.3) * 0.93],
 		"head": func(t: float) -> float: return 0.75 * _ease((t - 2.2) / 0.5) * (1.0 - _ease((t - 3.1) / 0.9)),
 		"pack": [[-38, -14], [-40, 15], [-43, -18], [-44, 18], [-47, -14], [-49, 15], [-36, -22], [-38, 23], [-51, -19], [-52, 20]],
 		"camera": func(k: float) -> Array:
-			var back: float = _ease((k - 0.56) / 0.44)
-			return [Vector3(lerpf(-7.2 - k, -15.0, back), lerpf(0.3, -1.0, back), lerpf(0.85, 5.0, back)), Vector3(lerpf(0.0, -1.5, back), 0, lerpf(1.75, 0.9, back)), 80.0 if tall else 48.0]}
+			var back: float = _ease((k - 0.52) / 0.44)
+			var down: float = _ease((k - 0.22) / 0.26)  # first the whole planet, then the ground
+			return [Vector3(lerpf(-7.2 - k, -15.0, back), lerpf(0.3, -1.0, back), lerpf(0.85, 5.0, back)), Vector3(lerpf(0.0, -1.5, back), 0, lerpf(lerpf(2.9, 1.75, down), 0.9, back)), 80.0 if tall else lerpf(54.0, 48.0, down)]}
 
 
 ## His hand on the neck of one of them.
@@ -115,7 +118,7 @@ func _friend() -> Dictionary:
 
 ## Slower than life: he walks at us, the pack behind him.
 func _walk() -> Dictionary:
-	return {"seconds": 5.5, "before": 0.8, "slow": 0.6, "lead": 0.8, "calls": [], "loose": 0.9,
+	return {"seconds": 5.5, "luck": 32, "before": 0.8, "slow": 0.6, "lead": 0.8, "calls": [], "loose": 0.9,
 		"man": func(t: float) -> Array: return [-32.0 + 2.7 * t, 0.0, 0.0],
 		"pack": [[-1.4, -3.1], [-1.5, 3.1], [-2.4, -6.0], [-2.5, 6.0], [-4.4, -2.0], [-4.6, 1.8], [-6.0, -5.2], [-6.2, 5.0], [-7.8, -1.9], [-8.2, 1.9]],
 		"camera": func(k: float) -> Array:
@@ -125,22 +128,22 @@ func _walk() -> Dictionary:
 
 ## All of them running, seen from the side.
 func _run() -> Dictionary:
-	return {"seconds": 5.0, "before": 0.6, "slow": 0.85, "lead": 5.0, "calls": [40], "loose": 0.8,
+	return {"seconds": 5.0, "before": 0.6, "luck": 21, "slow": 0.85, "lead": 5.0, "clear": true, "calls": [40], "loose": 0.8,
 		"man": func(t: float) -> Array: return [-26.0 + 6.6 * t, -1.5, 0.0],
 		"pack": [[1.2, 3.4], [-1.8, -2.4], [-1.2, 6.2], [-3.2, 2.2], [-5.4, -3.8], [-4.4, 5.2], [-5.8, -0.4], [-7.0, 3.0], [-8.8, -2.4], [-9.2, 1.0]],
 		"camera": func(k: float) -> Array:
 			var at: float = -26.0 + 6.6 * 0.85 * 5.0 * k
-			return [Vector3(at + lerpf(-5.0, 4.5, k), -10.0, lerpf(1.2, 1.8, k)), Vector3(at - 2.6, -1.0, 1.0), 84.0 if tall else 48.0]}
+			return [Vector3(at + lerpf(-3.4, 4.5, k), -10.0, lerpf(2.3, 2.8, k)), Vector3(at - 2.6, -1.0, 0.9), 84.0 if tall else 48.0]}
 
 
 ## He stops and looks out over his world, and the camera rises.
 func _home() -> Dictionary:
-	return {"seconds": 7.5, "before": 1.0, "lead": 0.0, "calls": [96], "loose": 0.7,
+	return {"seconds": 7.5, "luck": 40, "before": 1.0, "lead": 0.0, "calls": [96], "loose": 0.7,
 		"man": func(t: float) -> Array: return [-3.0 + 3.0 * _ease((t + 1.0) / 3.2), 0.0, 0.0],
 		"pack": [[3.4, -2.6], [3.0, 3.0], [0.6, -4.2], [0.2, 4.4], [6.4, -3.6], [6.0, 4.0], [0.8, -7.4], [0.4, 7.6], [-2.6, -3.4], [-2.8, 3.8]],
 		"camera": func(k: float) -> Array:
 			var high: float = _ease(k)
-			return [Vector3(lerpf(-9.5, -15.0, high), lerpf(1.0, 0.0, high), lerpf(1.5, 7.5, high)), Vector3(0, 0, lerpf(2.2, 5.5, high)), 82.0 if tall else 56.0]}
+			return [Vector3(lerpf(-9.5, -16.5, high), lerpf(1.0, 0.0, high), lerpf(1.5, 5.2, high)), Vector3(0, 0, lerpf(2.2, 8.0, high)), 82.0 if tall else lerpf(56.0, 64.0, high)]}
 
 
 # --- Getting ready ---
@@ -244,7 +247,7 @@ func _begin(plan: Dictionary) -> void:
 	if pack.size() != PACK:
 		push_error("Only %d raptors came" % pack.size())
 	var luck: RandomNumberGenerator = RandomNumberGenerator.new()
-	luck.seed = int(m.args.get("luck", plan.get("luck", 1)))
+	luck.seed = int(m.args.get("luck_run" if plan.has("clear") else "luck", m.args.get("luck", plan.get("luck", 1))))
 	for i: int in pack.size():
 		var b: Creatures.Beast = c.beasts[pack[i]]
 		var start: Array = plan.pack[i]
@@ -286,6 +289,7 @@ func _play(plan: Dictionary, t: float, delta: float) -> void:
 	_stand_at(place + ahead * float(plan.get("lead", 0.0)))
 	c._process(delta)
 	views._process(delta)
+	_make_room(delta, t, plan.has("clear"))
 	for id: int in pack:
 		_look_at_him(id, delta)
 		views.bars[id].hide()
@@ -293,6 +297,49 @@ func _play(plan: Dictionary, t: float, delta: float) -> void:
 		_lay_hand()
 	if t >= 0.0:
 		_steps(speed)
+
+
+## In the game tames may brush against each other. Here they step aside a little, so that no body goes through another
+## one or through the camera. This only shifts where they walk; where they go is still decided by net/tames.gd.
+func _make_room(delta: float, t: float, clear: bool) -> void:
+	var spines: Array = pack.map(_spine)
+	var push: Array[Vector3] = []
+	push.resize(pack.size())
+	for i: int in spines.size():
+		for j: int in i:
+			if spines[i][2].distance_to(spines[j][2]) > 5.0:
+				continue
+			for part: Array in [[0, 1, 0, 1], [1, 3, 1, 3], [0, 1, 1, 3], [1, 3, 0, 1], [0, 1, 3, 4], [3, 4, 0, 1], [1, 3, 3, 4], [3, 4, 1, 3]]:
+				var two: PackedVector3Array = Geometry3D.get_closest_points_between_segments(spines[i][part[0]], spines[i][part[1]], spines[j][part[2]], spines[j][part[3]])
+				var gap: float = two[0].distance_to(two[1])
+				var room: float = ROOM if 4 not in part else ROOM * 0.6
+				if gap < room:
+					var way: Vector3 = _aside(two[0] - two[1], spines[i][2] - spines[j][2])
+					push[i] += way * (room - gap)
+					push[j] -= way * (room - gap)
+		if clear:
+			var feet: Vector3 = man.global_position - up * 0.9
+			for k: int in 4:
+				var two: PackedVector3Array = Geometry3D.get_closest_points_between_segments(spines[i][k], spines[i][k + 1], feet, feet + up * 1.7)
+				var gap: float = two[0].distance_to(two[1])
+				if gap < 1.1:
+					push[i] += _aside(two[0] - two[1], spines[i][2] - feet) * (1.1 - gap) * 2.0
+		if t > 0.0:
+			var eye: Vector3 = camera.global_position
+			var near: Vector3 = Geometry3D.get_closest_point_to_segment(eye, spines[i][0], spines[i][4])
+			if near.distance_to(eye) < ROOM_EYE:
+				push[i] += _aside(near - eye, spines[i][2] - eye) * (ROOM_EYE - near.distance_to(eye)) * 2.0
+	for i: int in pack.size():
+		if push[i] != Vector3.ZERO:
+			var b: Creatures.Beast = c.beasts[pack[i]]
+			b.pos = _ground(b.pos + (push[i] * 4.0).limit_length(3.2) * delta)
+
+
+func _aside(way: Vector3, other: Vector3) -> Vector3:
+	way -= up * way.dot(up)
+	if way.length() < 0.15:
+		way = other - up * other.dot(up)
+	return way.normalized() if way.length() > 0.01 else right
 
 
 ## A standing raptor watches him.
@@ -437,11 +484,11 @@ func _measure() -> void:
 	if m.args.has("who"):
 		for i: int in spines.size():
 			for j: int in i:
-				if _gap(spines[i][1], spines[i][3], spines[j][1], spines[j][3]) < 0.35:
+				if (_in_view(spines[i][2]) or _in_view(spines[j][2])) and _gap(spines[i][1], spines[i][3], spines[j][1], spines[j][3]) < 0.5:
 					_touch[[j, i]] = int(_touch.get([j, i], 0)) + 1
 			if Geometry3D.get_closest_point_to_segment(eye, spines[i][0], spines[i][4]).distance_to(eye) < 1.3:
 				_touch[["camera", i]] = int(_touch.get(["camera", i], 0)) + 1
-			if absf(_sole(views.rigs[pack[i]])) > 0.3:
+			if _in_view(spines[i][2]) and absf(_sole(views.rigs[pack[i]])) > 0.2:
 				_touch[["feet", i]] = int(_touch.get(["feet", i], 0)) + 1
 	_seen.append([seen, near_eye, near_man, near_other, feet, int(_in_view(man.global_position)), (eye - _ground(eye)).dot(up), int(m.session.nature.blocked(eye, 0.6)), eye.distance_to(man.global_position), clear])
 
@@ -479,10 +526,12 @@ func _report(shot: int, first: int) -> void:
 		for k: Array in _touch:
 			bad += float(_touch[k])
 		for v: Array in _seen:
-			bad += 2.0 * float(v[2] < 0.75) + (0.0 if v[1] > 1.2 else 3.0) - float(v[9]) * 0.1
+			bad += 2.0 * float(v[2] < 0.75) + 2.0 * float(v[7]) + (0.0 if v[1] > 1.2 else 3.0) - float(v[9]) * 0.1
 		print("FILM   shot %d score %.1f luck %s" % [shot, bad, m.args.get("luck", "-")])
 		print("FILM   too close: ", _touch)
 		_touch.clear()
+		var trees: Array = range(_seen.size()).filter(func(i: int) -> bool: return _seen[i][7] > 0)
+		print("FILM   camera in a tree in pictures ", trees, " near a raptor in ", range(_seen.size()).filter(func(i: int) -> bool: return _seen[i][1] < 1.2))
 	var column: Callable = func(i: int) -> Array: return _seen.map(func(s: Array) -> float: return s[i])
 	var count: Array = column.call(0)
 	var line: String = ""
