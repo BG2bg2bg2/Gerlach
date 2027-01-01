@@ -2,19 +2,19 @@
 
 *Last updated: 31 December 2026. This is the shared work: the engine and the rules that every world uses. Each world has its own list in `worlds/ID/ROADMAP.md`.*
 
-**Newest version for playing: 17.** What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
+**Newest version for playing: 18.** What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
 
 ## Now and next
 
 | | What | Who |
 |---|---|---|
-| Now | Moving to GitHub, two worlds side by side | James's side |
+| Done | On GitHub, two worlds side by side, automatic updates (version 18) | James's side |
 | Next | First sounds (Part 4b) | James's side |
 | Next | The game can show more animals than Deinonychus (Part 7) | Shared: world 2 needs it |
 | Then | Snap-together building (Part 6) | open |
 
 **Rules**
-- Two people may work on different parts, but never on the same one. Say so on the GitHub board first.
+- Two people may work on different parts, but never on the same one. Assign yourself to the GitHub issue first.
 - A part is finished only when every "Done when" box is ticked, and it ends with something you can play or see.
 - Every part from 2 onward also needs: a two-player test, a save and reload test, and a frame rate check.
 - New ideas become GitHub issues with the label "idea", not extra work in the current part.

@@ -46,7 +46,8 @@ func _ready() -> void:
 	_name_edit.max_length = 30
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.text_submitted.connect(_on_name_submitted)
-	row.add_child(_name_edit)
+	add_child(_name_edit)
+	move_child(_name_edit, row.get_index())  # its own line, so that the name has room
 
 	_period = OptionButton.new()
 	for info: Dictionary in WorldPack.list():
@@ -55,11 +56,13 @@ func _ready() -> void:
 		if info.id == WorldPack.current:
 			_period.select(_period.item_count - 1)
 	_period.visible = _period.item_count > 1
+	_period.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_period)
 
 	var create_button: Button = Button.new()
 	create_button.text = "New world"
 	create_button.pressed.connect(_on_create_pressed)
+	create_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(create_button)
 
 	_delete_button = Button.new()
