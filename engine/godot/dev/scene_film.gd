@@ -15,9 +15,7 @@ func run(m: Node, folder: String) -> void:
 		await tree.process_frame
 	for i: int in 24:
 		await tree.process_frame
-	_stand_in_sight(m, s.creatures.the_boss())
-	for i: int in 12:
-		await tree.process_frame
+	_stand_in_sight(m, s.creatures.the_boss())  # it wakes as soon as it sees the player
 	s.creatures.the_boss().clock_awake = 1000.0
 	var limit: int = Time.get_ticks_msec() + 30000
 	while not m.movie.playing and Time.get_ticks_msec() < limit:
