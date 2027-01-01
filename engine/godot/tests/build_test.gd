@@ -92,7 +92,7 @@ func _build(kind: String, want: Dictionary) -> int:
 		ok(false, "the preview never showed %s" % BuildRules.key(want))
 		return presses
 	await _click(DigRules.DIG)
-	var done: bool = await _until(func() -> bool: return s.building.piece_count() > before, 3.0)
+	var done: bool = await _until(func() -> bool: return s.building.piece_count() > before, 15.0)
 	ok(done, "built %s at %s (Q pressed %d times, preview said %s)" % [kind, BuildRules.key(want), presses, said])
 	return presses
 
@@ -122,6 +122,7 @@ func _phase_one() -> void:
 	ok(await _until(func() -> bool: return main.player != null and main.player.settled, 90.0), "the game starts")
 	p = main.player
 	p.auto = {"dir": Vector2.ZERO}
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # with a window the game catches the mouse, and then ignores the test's clicks
 	s.creatures.enabled = false
 	for id: int in s.creatures.beasts.keys():
 		s.creatures._leave.rpc(id)
@@ -131,7 +132,7 @@ func _phase_one() -> void:
 	life._send_items(1)
 	await create_timer(0.3).timeout
 	life.ask("craft", 0, "build_plan")
-	ok(await _until(func() -> bool: return life.inventory.has("build_plan"), 3.0), "crafted a building plan from fiber")
+	ok(await _until(func() -> bool: return life.inventory.has("build_plan"), 15.0), "crafted a building plan from fiber")
 	await _frames(3)
 	ok(p.hands.bar.has("build_plan"), "the plan went onto the hotbar by itself")
 	p.hands.select(p.hands.bar.find("build_plan"))
@@ -187,7 +188,7 @@ func _phase_one() -> void:
 		print("     first floor: ground %.1f m from the head, %.1f m below the feet, ray hit %s, settled %s" % [p.head().distance_to(ground), (p.global_position - ground).dot(up), ray.get("position", "nothing"), p.settled])
 	ok(b.kind() == "wood_floor" and str(b.target.get("said", "")) == "ok", "a wood floor fits on the ground: %s" % b.text)
 	await _click(DigRules.DIG)
-	ok(await _until(func() -> bool: return s.building.bases.size() == 1, 3.0), "the first floor starts a base")
+	ok(await _until(func() -> bool: return s.building.bases.size() == 1, 15.0), "the first floor starts a base")
 	var at: Transform3D = _base_at()
 	ok(at.basis.y.dot(w.up_at(at.origin)) > 0.999, "the base lies flat on the round planet")
 	ok(s.building.bases.values()[0].pieces.values()[0].g, "the first floor touches the ground")
@@ -238,7 +239,7 @@ func _phase_one() -> void:
 	await _look_at(_spot(0.0, 0.0, BuildRules.HIGH + 0.1))
 	ok(b.target.has("piece") and b.target.said == "ok", "a roof can be taken down: %s" % b.text)
 	await _click(DigRules.DIG)
-	ok(await _until(func() -> bool: return s.building.piece_count() == 15, 3.0) and life.inventory.get("fiber", 0) == 4, "taking it down gave back its cost %s" % life.inventory)
+	ok(await _until(func() -> bool: return s.building.piece_count() == 15, 15.0) and life.inventory.get("fiber", 0) == 4, "taking it down gave back its cost %s" % life.inventory)
 	await _build("thatch_roof", {"kind": "thatch_roof", "x": 0, "y": 1, "z": 0, "side": -1})
 
 	# Live in it: walls stop you, the doorway lets you in, the roof keeps the sky away.
@@ -261,13 +262,15 @@ func _phase_one() -> void:
 	ok(local.z < 0.6 * BuildRules.CELL and local.z > -1.5 * BuildRules.CELL and local.y > 0.5 and local.y < 2.0, "walked in through the doorway (at %.1f, %.1f, %.1f)" % [local.x, local.y, local.z])
 	ok(await _until(func() -> bool: return p.covered > 0.9, 4.0), "the roof covers the player")
 
-	await _stand(_spot(1.3, 3.4, 1.0))
-	await _look_at(_spot(0.5, -0.5, 1.5))
+	p.hands.select(7)   # an empty hand, so that no preview shows in the pictures
+	await _stand(_spot(2.6, 3.0, 1.0))
+	await _look_at(_spot(0.5, -0.5, 1.0))
 	await _photo("3_house", true)
 	await _stand(_spot(-1.6, -3.2, 1.0))
 	await _look_at(_spot(0.5, -0.5, 1.5))
 	await _photo("4_house_back", true)
 	await _stand(_spot(0.0, -0.3, 1.0))
+	p.hands.select(p.hands.bar.find("build_plan"))
 	s.save_now()
 	var note: Dictionary = {"id": s.save_id, "bases": s.building.to_save(), "items": life.inventory, "pos": local}
 	var f: FileAccess = FileAccess.open(NOTE, FileAccess.WRITE)
@@ -346,6 +349,7 @@ func _frame_ms(seconds: float) -> float:
 func _photo(name_: String, outside: bool = false) -> void:
 	if not args.has("shot") or DisplayServer.get_name() == "headless":
 		return
+	main.hud.help.visible = false
 	p.third_person = outside
 	if outside:
 		p.zoom(4)

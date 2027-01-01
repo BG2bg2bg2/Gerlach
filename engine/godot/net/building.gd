@@ -22,6 +22,25 @@ func setup() -> void:
 	parts = WorldPack.read("parts")
 
 
+## Is this point on the ground under a floor of the lowest level? Grass does not grow there.
+func covers(pos: Vector3) -> bool:
+	for b: Dictionary in bases.values():
+		var local: Vector3 = b.at.affine_inverse() * pos
+		if local.y < -BuildRules.SKIRT - 0.5 or local.y > 0.6 or local.length() > BuildRules.CELL * (BuildRules.CELLS + 1):
+			continue
+		if b.get("floors", {}).has(Vector2i(roundi(local.x / BuildRules.CELL), roundi(local.z / BuildRules.CELL))):
+			return true
+	return false
+
+
+func _note_floors(base: int) -> void:
+	var floors: Dictionary = {}
+	for p: Dictionary in bases[base].pieces.values():
+		if int(p.y) == 0 and int(p.side) < 0:
+			floors[Vector2i(int(p.x), int(p.z))] = true
+	bases[base]["floors"] = floors
+
+
 func piece_count() -> int:
 	var n: int = 0
 	for b: Dictionary in bases.values():
@@ -236,6 +255,7 @@ func _placed(base: int, at: Transform3D, piece: int, p: Dictionary) -> void:
 	if not bases.has(base):
 		bases[base] = {"at": at, "pieces": {}}
 	bases[base].pieces[piece] = p
+	_note_floors(base)
 	_next_piece = maxi(_next_piece, piece + 1)
 	_next_base = maxi(_next_base, base + 1)
 	changed.emit(base)
@@ -248,6 +268,8 @@ func _gone(base: int, piece: int) -> void:
 	bases[base].pieces.erase(piece)
 	if bases[base].pieces.is_empty():
 		bases.erase(base)
+	else:
+		_note_floors(base)
 	changed.emit(base)
 
 
@@ -290,4 +312,5 @@ func restore(saved: Array) -> void:
 		if bases[b].pieces.is_empty():
 			bases.erase(b)
 		else:
+			_note_floors(b)
 			changed.emit(b)

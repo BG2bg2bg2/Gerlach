@@ -265,6 +265,7 @@ func _on_world_ready() -> void:
 	grass_views.name = "GrassViews"
 	add_child(grass_views)
 	grass_views.setup(session.world, player)
+	grass_views.watch(session.building)
 	grass_views.use(float(presets[preset].grass_distance), float(presets[preset].grass_density))
 	lair_views = LairViews.new()
 	lair_views.name = "LairViews"
