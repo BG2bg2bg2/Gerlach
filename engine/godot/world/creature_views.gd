@@ -38,6 +38,7 @@ func rig_of(kind: String) -> GDScript:
 
 func _exit_tree() -> void:
 	BoneRig.clear()
+	Saddle.clear()
 
 
 func _add(id: int) -> void:
