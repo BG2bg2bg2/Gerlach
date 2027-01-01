@@ -1,5 +1,15 @@
-DINO SPACE GAME 1.1
+DINO SPACE GAME 2.0
 ===================
+New in version 2.0:
+- THE FIRST BOSS: Suchomimus, almost 11 m long, waits at the center of the
+  Earth. Follow the pillar of light to a cave, walk down and press E at the gate.
+- Every attack has its own warning. Step aside when it charges, and it is worn
+  out for a moment and takes double damage.
+- SOUND for the boss fight. The rest of the game is still silent.
+- SETTINGS in the start menu and the Esc menu: windowed, windowed fullscreen or
+  fullscreen, resolution, graphics and sound.
+- Your worlds from 1.0 and 1.1 still open. To play together, you both need 2.0.
+
 New in version 1.1:
 - You always keep everything you carry when you die. No more bag to get back.
   Bags that still lie around in older worlds go back to their owners.
@@ -112,6 +122,12 @@ The address above only works inside one home. First connect both computers with 
 private network app such as Tailscale (free for personal use), then join using the
 host's Tailscale address, which starts with 100.
 
+THE BOSS
+1. Craft claw spears first, and bring food.
+2. The top left corner shows how far away the pillar of light is, and where.
+3. Bite, claw: step back. Tail: stay in front. Charge: step aside. Stomp: jump.
+4. If you die you keep everything and wake up on the beach.
+
 CONTROLS
 WASD move          Shift run        Space jump, or swim up
 C crouch, or dive  X lie down or stand up
@@ -123,12 +139,12 @@ E            pick up, gather, or drink at the sea
 R            with the scanner: hold to choose an ore
 Mouse wheel  zoom, first or third person
 Shift + mouse wheel     hole size
-Esc          menu, graphics and saving     H hide the list of keys
+Esc          menu, settings and saving     H hide the list of keys
 Test keys: F fly   U unstuck   T jump to friend
 
 PLEASE TELL US
-1. Is Deinonychus the right difficulty now?
-2. Does throwing the spear feel good?
-3. Are there enough trees and rocks? Too many?
-4. Is the scanner useful? Are 10 marks too many, or too few?
+1. Is Suchomimus too easy, too hard, or just right?
+2. How many FPS do you get in the arena? It is in the top left corner.
+3. How does it sound?
+4. Do the window modes and resolutions work on your screen?
 5. Did anything break?
