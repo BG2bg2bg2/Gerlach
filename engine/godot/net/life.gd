@@ -1,6 +1,7 @@
 class_name Life
 extends Node
-## Health, food, items, death and bags. The server decides; players ask and display.
+## Health, food, items and death. The server decides; players ask and display.
+## Players always keep everything they carry when they die (James, 31 December 2026).
 
 signal changed                       # my stats or items changed
 signal died(cause: String)
@@ -25,7 +26,6 @@ var recipes: Dictionary
 var held: Dictionary = {}            # peer id -> item in their hand
 var pickups: Array[Dictionary] = []  # {item, pos}; the same list on every computer
 var taken: Dictionary = {}           # pickup number -> true (server: time taken)
-var bags: Dictionary = {}            # bag number -> {pos, owner, owner_key}
 var stats: Dictionary = {}           # mine
 var inventory: Dictionary = {}       # mine: item -> count
 var alive: bool = true               # me
@@ -37,9 +37,7 @@ var start_pose: Dictionary = {}      # where the server says I was
 
 # Server only
 var players: Dictionary = {}         # peer id -> {stats, items, alive, pos, drank}
-var bag_items: Dictionary = {}       # bag number -> {item: count}
 var away: Dictionary = {}            # player key -> saved player who is not here now
-var _next_bag: int = 1
 var _timer: float = 0.0
 
 
@@ -101,17 +99,18 @@ func introduce(id: int, key: String, player_name: String) -> void:
 		players[id].bar = old.bar
 		players[id].slot = clampi(int(old.get("slot", 0)), 0, Hands.SLOTS - 1)
 	var pose: Dictionary = {}
+	# Items stay with the player, also for someone who left while dead.
+	for item: String in old.get("items", {}):
+		if items.has(item):
+			players[id].items[item] = int(old.items[item])
 	if not old.is_empty() and bool(old.alive):
 		players[id].stats.merge(old.stats, true)
-		for item: String in old.items:
-			if items.has(item):
-				players[id].items[item] = int(old.items[item])
 		if old.pos.size() == 3:
 			pose = {"pos": Vector3(old.pos[0], old.pos[1], old.pos[2]), "low": bool(old.get("low", false)), "flat": bool(old.get("flat", false))}
 			players[id].pos = pose.pos
 			players[id].last = pose
 	_give_kit(id)
-	_sync.rpc_id(id, PackedInt32Array(taken.keys()), bags, key)
+	_sync.rpc_id(id, PackedInt32Array(taken.keys()), key)
 	_vitals.rpc_id(id, players[id].stats)
 	_bar.rpc_id(id, players[id].bar, players[id].slot)
 	_send_items(id)
@@ -140,15 +139,11 @@ func to_save() -> Dictionary:
 	var all: Dictionary = away.duplicate()
 	for id: int in players:
 		all[players[id].key] = _pack(id)
-	var saved_bags: Array = []
-	for n: int in bags:
-		var at: Vector3 = bags[n].pos
-		saved_bags.append({"number": n, "pos": [at.x, at.y, at.z], "owner": bags[n].owner, "owner_key": bags[n].owner_key, "items": bag_items[n]})
 	var now: int = Time.get_ticks_msec()
 	var saved_taken: Array = []
 	for i: int in taken:
 		saved_taken.append({"number": i, "back_in_s": maxf(0.0, (REGROW_MS - (now - int(taken[i]))) / 1000.0)})
-	return {"players": all, "bags": saved_bags, "taken": saved_taken, "nature": session.nature.to_save(), "drops": session.drops.to_save()}
+	return {"players": all, "taken": saved_taken, "nature": session.nature.to_save(), "drops": session.drops.to_save()}
 
 
 func restore(save: Dictionary) -> void:
@@ -156,12 +151,10 @@ func restore(save: Dictionary) -> void:
 	session.nature.restore(save.get("nature", []))
 	session.drops.restore(save.get("drops", []))
 	for b: Dictionary in save.get("bags", []):
-		var n: int = int(b.number)
-		bags[n] = {"pos": Vector3(b.pos[0], b.pos[1], b.pos[2]), "owner": b.owner, "owner_key": b.owner_key}
-		bag_items[n] = {}
+		# Until version 1.0 players dropped a bag when they died. Whoever lost it gets it back.
+		var owner: Dictionary = away.get_or_add(str(b.owner_key), {"name": b.owner, "alive": false, "items": {}})
 		for item: String in b.items:
-			bag_items[n][item] = int(b.items[item])
-		_next_bag = maxi(_next_bag, n + 1)
+			owner.items[item] = int(owner.items.get(item, 0)) + int(b.items[item])
 	var now: int = Time.get_ticks_msec()
 	for t: Dictionary in save.get("taken", []):
 		if int(t.number) < pickups.size():
@@ -290,14 +283,13 @@ func _start_at(pose: Dictionary) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _sync(gone: PackedInt32Array, all_bags: Dictionary, key: String) -> void:
+func _sync(gone: PackedInt32Array, key: String) -> void:
 	my_key = key
 	if multiplayer.is_server():
 		return  # The host already has the real lists.
 	taken.clear()
 	for i: int in gone:
 		taken[i] = true
-	bags = all_bags
 	world_items_changed.emit()
 
 
@@ -354,25 +346,8 @@ func _die(id: int, cause: String) -> void:
 	var p: Dictionary = players[id]
 	p.alive = false
 	p.stats.health = 0.0
-	_drop_bag(id, session.poses[id].origin)
-	p.items = {}
 	_vitals.rpc_id(id, p.stats)
-	_send_items(id)
 	_you_died.rpc_id(id, cause)
-
-
-func _drop_bag(id: int, at: Vector3) -> void:
-	var inside: Dictionary = players[id].items.duplicate()
-	for item: String in inside.keys():
-		if bool(items[item].get("kit", false)):
-			inside.erase(item)
-	if inside.is_empty():
-		return
-	var spot: Vector3 = session.world.resting_place(at)
-	var owner_name: String = session.my_name if id == 1 else str(session.names.get(id, "Player"))
-	bag_items[_next_bag] = inside
-	_set_bag.rpc(_next_bag, {"pos": spot, "owner": owner_name, "owner_key": players[id].key})
-	_next_bag += 1
 
 
 # --- Asking the server ---
@@ -411,13 +386,6 @@ func _request(what: String, number: int, item: String) -> void:
 			var bundle: Dictionary = {found: int(items[found].pick)}
 			bundle.merge(items[found].get("with", {}))
 			_give(id, bundle)
-		"bag":
-			if not bags.has(number) or at.distance_to(bags[number].pos) > REACH:
-				return
-			var inside: Dictionary = bag_items[number]
-			bag_items.erase(number)
-			_remove_bag.rpc(number)
-			_give(id, inside)
 		"drink":
 			var now: int = Time.get_ticks_msec()
 			if now - int(p.drank) > 700 and session.world.near_water(at):
@@ -526,16 +494,4 @@ func _set_taken(number: int, gone: bool) -> void:
 		taken[number] = Time.get_ticks_msec()
 	else:
 		taken.erase(number)
-	world_items_changed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
-func _set_bag(number: int, bag: Dictionary) -> void:
-	bags[number] = bag
-	world_items_changed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
-func _remove_bag(number: int) -> void:
-	bags.erase(number)
 	world_items_changed.emit()

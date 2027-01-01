@@ -7,7 +7,7 @@ extends Node3D
 ##   --hunt --shot=FOLDER   from empty hands to hunting a raptor and crafting the claw spear
 ##   --marathon=SECONDS [--seed=N] [--at=X,Y,Z]   plays at random, looking for falls through the ground
 ##   --save_test=1|2 [--shot=FOLDER]   makes and saves a world, then (2) checks it after a restart
-##   --life --shot=FOLDER   plays through eating, swimming, drowning, falling and bags
+##   --life --shot=FOLDER   plays through eating, swimming, drowning and falling
 ##   --walk=flat|round --shot=FOLDER [--at=X,Y,Z]   automatic player with photos
 ##   --bench=flat|round  --preset=low|medium|high  --out=FILE  --shot=FILE  --seconds=N
 
@@ -421,7 +421,6 @@ func _process(delta: float) -> void:
 	_update_sky()
 	target = find_target()
 	hud.prompt.text = str(target.get("text", ""))
-	world_items.update_labels(player.global_position, session.life.my_key)
 	env.ambient_light_energy = lerpf(0.42, 0.1, player.covered)
 	# Underground, the sky should not light or reflect on the rock.
 	env.ambient_light_sky_contribution = 1.0 - player.covered
@@ -474,7 +473,7 @@ func _doing_text() -> String:
 	return "lying down" if player.lying else ("crouching" if player.crouching else "walking")
 
 
-## The bag, pickup or water that E would use: the closest one in front of the player.
+## The thing or water that E would use: the closest one in front of the player.
 func find_target() -> Dictionary:
 	var life: Life = session.life
 	if player.dead or player.flying:
@@ -483,11 +482,6 @@ func find_target() -> Dictionary:
 	var ahead: Vector3 = -player.camera.global_basis.z
 	var best: Dictionary = {}
 	var best_score: float = 1000.0
-	for n: int in life.bags:
-		var score: float = _reach_score(here, ahead, life.bags[n].pos)
-		if score < best_score:
-			best_score = score
-			best = {"what": "bag", "number": n, "text": "E   Pick up %s bag" % ("your" if str(life.bags[n].owner_key) == life.my_key else life.bags[n].owner + "'s")}
 	for b: Creatures.Beast in session.creatures.beasts.values():
 		if b.state == Creatures.DEAD:
 			var near: float = _reach_score(here, ahead, b.pos)
@@ -529,7 +523,7 @@ func _on_died(cause: String) -> void:
 	_show_bag(false)
 	player.dead = true
 	player.flying = false
-	hud.show_death(cause, not session.life.bags.is_empty())
+	hud.show_death(cause)
 
 
 func _on_woke(at: Vector3) -> void:

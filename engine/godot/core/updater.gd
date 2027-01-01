@@ -9,11 +9,16 @@ signal news(text: String, button: String)   # something to show in the start men
 const STABLE: String = "https://github.com/BG2bg2bg2/Gerlach/releases/download/dino-stable/stable.json"
 const FOLDER: String = "user://update"
 
-var ready_version: int = 0                # downloaded, checked and waiting to be put in place
+var ready_version: int = 0                # build number, downloaded, checked and waiting to be put in place
 var _asked: Dictionary = {}               # a version that needs the player's permission
 var _http: HTTPRequest
 var _source: String = STABLE
 var _exe: String = OS.get_executable_path()
+
+
+## The name people see, such as 1.0. The number below only decides what is newer.
+static func title() -> String:
+	return str(ProjectSettings.get_setting("application/config/version_name", str(version())))
 
 
 static func version() -> int:
@@ -47,9 +52,13 @@ func _look() -> void:
 		return
 	if int(found.terrain) != PlanetWorld.TERRAIN_VERSION:
 		_asked = found
-		news.emit("Version %d is out, with new ground. Your saved worlds will NOT open in it." % int(found.version), "Get it anyway")
+		news.emit("Version %s is out, with new ground. Your saved worlds will NOT open in it." % _name(found), "Get it anyway")
 		return
 	_download(found)
+
+
+static func _name(found: Dictionary) -> String:
+	return str(found.get("name", int(found.version))).left(20)
 
 
 ## Is this a complete description of a version?
@@ -59,7 +68,7 @@ static func good(found: Variant) -> bool:
 
 
 func _download(found: Dictionary) -> void:
-	news.emit("Getting version %d ..." % int(found.version), "")
+	news.emit("Getting version %s ..." % _name(found), "")
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	var zip: String = FOLDER + "/new.zip"
 	_http.timeout = 0.0
@@ -75,7 +84,7 @@ func _download(found: Dictionary) -> void:
 		_give_up(found)
 		return
 	ready_version = int(found.version)
-	news.emit("Version %d is ready. It is used the next time you start the game." % ready_version, "Restart now")
+	news.emit("Version %s is ready. It is used the next time you start the game." % _name(found), "Restart now")
 
 
 func _unpack(zip: String) -> bool:
@@ -106,7 +115,7 @@ static func _sha(bytes: PackedByteArray) -> String:
 func _give_up(found: Dictionary) -> void:
 	if FileAccess.file_exists(_exe + ".new"):
 		DirAccess.remove_absolute(_exe + ".new")
-	news.emit("Version %d is out, but it could not be installed here. Get it from the download page." % int(found.version), "Open the page")
+	news.emit("Version %s is out, but it could not be installed here. Get it from the download page." % _name(found), "Open the page")
 
 
 ## The button in the start menu. True when the game should close now and start again.

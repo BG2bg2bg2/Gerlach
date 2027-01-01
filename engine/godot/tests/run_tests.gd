@@ -156,11 +156,19 @@ func _initialize() -> void:
 		for made: String in plans:
 			ok(things.has(made) and plans[made].needs.keys().all(func(n: String) -> bool: return things.has(n)), "%s: recipe %s uses real items" % [p.id, made])
 
-	ok(Updater.version() >= 18, "the game knows its version")
+	ok(Updater.version() >= 18 and Updater.title().contains("."), "the game knows its version")
 	var v: Dictionary = {"version": 99.0, "terrain": 2.0, "zip": "https://github.com/a/b/releases/download/c/d.zip", "sha256": "0".repeat(64)}
 	ok(Updater.good(v), "a good update is accepted")
 	for wrong: Dictionary in [{"zip": "https://example.com/d.zip"}, {"zip": "https://github.com.example.com/d.zip"}, {"zip": "http://github.com/d.zip"}, {"sha256": "abc"}, {"version": "99"}, {"terrain": null}]:
 		ok(not Updater.good(v.merged(wrong, true)), "a strange update is refused %s" % wrong)
+
+	var old_world: Session = Session.new()
+	root.add_child(old_world)
+	await process_frame
+	old_world.life.restore({"players": {"k1": {"name": "J", "alive": true, "items": {"wood": 5.0}, "pos": []}}, "bags": [
+		{"number": 1, "pos": [0, 0, 0], "owner": "J", "owner_key": "k1", "items": {"wood": 7.0, "claw": 2.0}}, {"number": 2, "pos": [0, 0, 0], "owner": "B", "owner_key": "k2", "items": {"stone": 4.0}}]})
+	ok(old_world.life.away.k1.items == {"wood": 12, "claw": 2} and old_world.life.away.k1.alive and old_world.life.away.k2.items == {"stone": 4}, "bags from old worlds go back to their owners %s" % old_world.life.away)
+	old_world.queue_free()
 
 	var id: String = WorldSave.create("Test \"quotes\"", 42, "late_triassic")
 	var w1: Dictionary = WorldSave.read(id)

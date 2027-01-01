@@ -107,13 +107,13 @@ func _ready() -> void:
 	var box3: VBoxContainer = death_box.get_child(0).get_child(0)
 	death_text = _label(26, " ", false)
 	box3.add_child(death_text)
-	box3.add_child(_label(16, "Your things are in a bag where you died.\nFollow its label to get them back.", false))
+	box3.add_child(_label(16, "You keep everything you carry.", false))
 	box3.add_child(_label(18, "Press Space to wake up on the beach", false))
 	death_box.hide()
 	menu = _panel()
 	var box: VBoxContainer = menu.get_child(0).get_child(0)
 	box.add_child(_label(26, "Dino Space Game"))
-	box.add_child(_label(13, "Version %d" % Updater.version(), false))
+	box.add_child(_label(13, "Version " + Updater.title(), false))
 	_update_text = _label(15, " ", false)
 	_update_text.hide()
 	box.add_child(_update_text)
@@ -176,7 +176,7 @@ func show_life(life: Life) -> void:
 	bars.show_stats(life.stats)
 
 
-func show_death(cause: String, _has_bag: bool) -> void:
+func show_death(cause: String) -> void:
 	death_text.text = DEATHS.get(cause, "You died.")
 	death_box.show()
 

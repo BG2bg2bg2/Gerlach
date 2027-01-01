@@ -67,9 +67,11 @@ They live in **one place: the Issues tab.** Not in chat, not in a file.
 
 **Only when James says so.** Every new stable version reaches all players automatically, so nothing goes out by accident.
 
-1. Raise `config/version` in `engine/godot/project.godot`, and write the news in `release/READ-ME-FIRST.txt`.
-2. When that is in `James's-world`: `tools/release.sh 19 "What is new" "And this"`. It runs all checks, builds the game, puts it under [Releases](../../../releases), downloads it again to compare, and tells the players last.
-3. Try it first without publishing: `DRY=1 tools/release.sh 19 "..."`.
+1. In `engine/godot/project.godot`, set `version_name` to the new name (see below) and **raise `version` by one**. Write the news in `release/READ-ME-FIRST.txt`.
+2. When that is in `James's-world`: `tools/release.sh 1.1 "What is new" "And this"`. It runs all checks, builds the game, puts it under [Releases](../../../releases), downloads it again to compare, and tells the players last.
+3. Try it first without publishing: `DRY=1 tools/release.sh 1.1 "..."`.
+
+**Names:** 2.0 for a big step such as a boss or a new world, 1.1 for new things, 1.0.1 for repairs only. James decides. `version` is the hidden build number that installed games compare: 1.0 is build 18.
 
 If a version turns out bad, fix it and release the next number. Players never go back to a lower number.
 
