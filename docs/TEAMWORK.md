@@ -57,9 +57,9 @@ GitHub writes at the top of the check which areas a pull request touches. **Neve
 
 They live in **one place: the Issues tab.** Not in chat, not in a file.
 
-- **New issue** offers three forms: Bug, Idea, Task.
+- Give it one of the labels `bug`, `idea`, `task` or `question`.
 - Labels say where it belongs: `world 1`, `world 2`, `shared`, and how bad: `breaks the game`, `annoying`, `small`.
-- The board shows **To do, Doing, Waiting for a look, Done**. Move a card to *Doing* when you start, so the other one knows. **At most two cards each in Doing.**
+- **Starting on something?** Open the issue and click **Assign yourself**, so the other one knows. At most two at a time. To see who does what, look at the faces in the Issues list.
 - Write `Fixes #12` in a pull request, and issue 12 closes by itself.
 - Each world's `PROGRESS.md` tells the story in plain words: finished, working on, next. Only its owner edits it.
 
