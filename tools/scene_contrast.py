@@ -29,5 +29,6 @@ for f in sorted(glob.glob(full + "/f*.jpg"))[::step]:
     y, x = np.where(m); lum = a @ [0.2126, 0.7152, 0.0722]
     ring = nd.binary_dilation(m, iterations=14) & ~nd.binary_dilation(m, iterations=3)
     bar = round(h * 0.115); ring[:bar] = ring[h - bar:] = False
+    if not ring.any(): continue
     p, q = lum[m].mean(), lum[ring].mean()
     print(f"{os.path.basename(f)[1:5]}  {100 * m.mean():5.1f}%  {x.min() / w:5.2f} {x.max() / w:5.2f} {y.min() / h:5.2f} {y.max() / h:6.2f} | {p:6.1f} {q:5.1f}   {(max(p, q) + 5) / (min(p, q) + 5):5.2f}   {np.linalg.norm(lab_of(a[m].mean(0)) - lab_of(a[ring].mean(0))):5.1f} | {m[:, :3].any(1).sum()} {m[:, -3:].any(1).sum()} {m[bar:bar + 3].any(0).sum()} {m[h - bar - 3:h - bar].any(0).sum()}")
