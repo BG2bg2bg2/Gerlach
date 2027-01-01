@@ -143,7 +143,7 @@ func use(delta: float, left: bool, right: bool) -> void:
 		return
 	var fights: bool = foe != 0 or bool(weapon.get("only_attacks", false)) or thing >= 0
 	player.show_marker = not fights and not life.items.get(item, {}).has("eat")
-	ground_text = ""
+	ground_text = "Left click to throw, or hold right click to aim" if weapon.get("quick", false) else ""
 	if thing >= 0:
 		ground_text = session.nature.describe(thing, weapon)
 	if left and life.items.get(item, {}).has("eat"):

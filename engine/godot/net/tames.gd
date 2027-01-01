@@ -319,13 +319,23 @@ func _process(delta: float) -> void:
 			_send(peer)
 
 
+## The drug wears off. Every computer counts this down by itself; the server only tells about changes.
+func wear_off(b: Creatures.Beast, dt: float) -> void:
+	b.torpor = maxf(0.0, b.torpor - need(b, "torpor") / float(rules(b.kind).sleep_s) * dt)
+
+
+## Seconds until a sleeping one wakes up.
+func sleep_left(b: Creatures.Beast) -> float:
+	return b.torpor / need(b, "torpor") * float(rules(b.kind).sleep_s)
+
+
 ## True if this animal needs no other thoughts.
 func think(b: Creatures.Beast, kind: Dictionary, dt: float) -> bool:
 	if b.owner != 0:
 		_serve(b, kind, dt)
 		return true
 	if b.torpor > 0.0:
-		b.torpor = maxf(0.0, b.torpor - need(b, "torpor") / float(rules(b.kind).sleep_s) * dt)
+		wear_off(b, dt)
 	if b.state != Creatures.ASLEEP:
 		return false
 	session.creatures._stay_on_ground(b, dt)

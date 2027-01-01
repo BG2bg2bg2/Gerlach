@@ -96,6 +96,8 @@ func setup() -> void:
 func send_all_to(id: int) -> void:
 	for b: Beast in beasts.values():
 		_appear.rpc_id(id, b.id, b.kind, b.pos, b.dir, b.state, b.health, b.max_health, b.size, b.owner, b.tag, b.saddle)
+		if b.torpor > 0.0 or b.fed > 0 or b.trust > 0:
+			session.tames._progress.rpc_id(id, b.id, b.state, b.torpor, b.fed, b.trust)
 
 
 func middle(b: Beast) -> Vector3:

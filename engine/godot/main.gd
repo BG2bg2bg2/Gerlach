@@ -1,6 +1,7 @@
 extends Node3D
 ## First hunt. Command line options go after "--":
 ##   --boss[=look] --shot=FOLDER   down the cave and through the whole boss fight, or only photos of it
+##   --tame_play[=menu] --shot=FOLDER   tames a raptor and uses the Tames page with real keys, or only the page
 ##   --keys --shot=FOLDER   presses real keys and drags real items
 ##   --scan --shot=FOLDER   tries the scanner at several places
 ##   --look --shot=FOLDER [--seed=N] [--preset=P]   the same views every time, to compare graphics
@@ -53,7 +54,7 @@ func _ready() -> void:
 		push_error("There is no time period called " + args.pack)
 	presets = GraphicsSettings.load_presets("res://shared/data/graphics_presets.json")
 	# Automatic players always run with the same settings, whatever is chosen on this computer.
-	var by_hand: bool = not _automatic() and not args.has("keys") and not args.has("menu_shot") and DisplayServer.get_name() != "headless"
+	var by_hand: bool = not _automatic() and not args.has("keys") and not args.has("tame_play") and not args.has("menu_shot") and DisplayServer.get_name() != "headless"
 	if by_hand:
 		DisplaySettings.load_all()
 		DisplaySettings.apply(get_window())
@@ -144,6 +145,13 @@ func _ready() -> void:
 		play.a = autoplay
 		add_child(play)
 		play.run()
+	elif args.has("tame_play"):
+		session.start_solo("round", int(args.get("seed", "7")))
+		var taming: TamePlay = TamePlay.new()
+		taming.m = self
+		taming.a = autoplay
+		add_child(taming)
+		taming.run()
 	elif args.has("hunt"):
 		session.start_solo("round", int(args.get("seed", "7")))
 		autoplay.hunt_test()
@@ -580,9 +588,9 @@ func _holds_scanner() -> bool:
 func _update_wheel() -> void:
 	if hud.wheel.visible and not (Input.is_physical_key_pressed(KEY_R) and _holds_scanner() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		player.hands.scan_for = scan_choices[hud.wheel.close()]
-	# The wheel covers the middle of the screen.
+	# The wheel or the inventory covers the middle of the screen.
 	for l: Control in [hud.cross, hud.ground, hud.prompt]:
-		l.visible = not hud.wheel.visible
+		l.visible = not hud.wheel.visible and not hud.bag.visible
 
 
 func _doing_text() -> String:
@@ -645,9 +653,11 @@ func _feeding_text(b: Creatures.Beast) -> String:
 	var food: String = t.food_for(b.kind, held, session.life.inventory)
 	var called: String = str(session.creatures.kinds[b.kind].name)
 	if b.state == Creatures.ASLEEP:
+		var left: int = ceili(t.sleep_left(b))
+		var clock: String = "It sleeps for %d:%02d more" % [left / 60, left % 60]
 		if food == "":
-			return "The %s sleeps. It eats %s" % [called, t.food_name(b.kind)]
-		return "E   Feed the %s  (%d of %d)" % [called, b.fed, t.need(b, "food")]
+			return "The %s eats %s  (%d of %d)\n%s" % [called, t.food_name(b.kind), b.fed, t.need(b, "food"), clock]
+		return "E   Feed the %s  (%d of %d)\n%s" % [called, b.fed, t.need(b, "food"), clock]
 	if held != "" and food == held:
 		return "E   Feed the %s by hand  (trust %d of %d)" % [called, b.trust, t.need(b, "trust")]
 	return ""

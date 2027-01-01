@@ -5,6 +5,7 @@ extends VBoxContainer
 var _name: Label
 var _bar: ProgressBar
 var _hint: Label
+var _sleep: ProgressBar            # how sleepy darts have made it
 var _marks: Array[ColorRect] = []
 
 
@@ -32,6 +33,16 @@ func _ready() -> void:
 	_bar.add_theme_stylebox_override("background", back)
 	_bar.add_theme_stylebox_override("fill", fill)
 	add_child(_bar)
+	_sleep = ProgressBar.new()
+	_sleep.show_percentage = false
+	_sleep.max_value = 1.0
+	_sleep.step = 0.0
+	_sleep.custom_minimum_size = Vector2(520, 9)
+	var purple: StyleBoxFlat = fill.duplicate()
+	purple.bg_color = Color(0.66, 0.42, 0.95)
+	_sleep.add_theme_stylebox_override("background", back)
+	_sleep.add_theme_stylebox_override("fill", purple)
+	add_child(_sleep)
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_font_size_override("font_size", 16)
@@ -59,4 +70,6 @@ func show_boss(b: Creatures.Beast, rules: Dictionary, delta: float) -> void:
 			_marks.append(mark)
 	# The bar runs after the real value, so that every hit can be seen.
 	_bar.value = lerpf(_bar.value, b.health / b.max_health, 1.0 - exp(-delta * 7.0))
+	_sleep.visible = b.torpor > 0.0
+	_sleep.value = b.torpor / float(rules.get("tame", {}).get("torpor", Tames.DEFAULTS.torpor))
 	_hint.text = "Worn out: hit it now!" if b.state == Creatures.WORN_OUT else ""
