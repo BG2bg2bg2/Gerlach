@@ -37,6 +37,7 @@ var nature: Nature
 var drops: Drops
 var tames: Tames
 var life: Life
+var scenes: Scenes
 var ops: Array[PackedInt32Array] = []
 var synced: bool = false
 var poses: Dictionary = {}      # peer id -> Transform3D
@@ -80,6 +81,10 @@ func _ready() -> void:
 	tames.name = "Tames"
 	tames.session = self
 	add_child(tames)
+	scenes = Scenes.new()
+	scenes.name = "Scenes"
+	scenes.session = self
+	add_child(scenes)
 	multiplayer.peer_connected.connect(_on_joined)
 	multiplayer.peer_disconnected.connect(_on_left)
 	multiplayer.connected_to_server.connect(func() -> void: status.emit("Connected. Receiving the world..."))

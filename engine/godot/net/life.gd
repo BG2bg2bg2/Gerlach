@@ -330,8 +330,8 @@ func _tick_player(id: int, dt: float) -> void:
 	var speed: float = (moved - up * moved.dot(up)).length() / dt
 	var full_speed: float = moved.length() / dt
 	p.pos = at
-	if int(session.flags.get(id, 0)) & Player.FLAG_FLYING:
-		return  # Flying is a test mode, so the body takes a break.
+	if int(session.flags.get(id, 0)) & Player.FLAG_FLYING or session.scenes.safe(at):
+		return  # Flying is a test mode, so the body takes a break. So it does during a scene.
 	var wet: bool = session.world.is_water(at + up * Player.CHEST)
 	var limit: float = 3.8 if wet else 6.5
 	var doing: int = int(session.flags.get(id, 0))
@@ -448,7 +448,7 @@ static func test_build() -> bool:
 
 ## Server: a creature hurt this player.
 func hurt_player(id: int, damage: float, cause: String) -> void:
-	if not is_alive(id) or not session.poses.has(id):
+	if not is_alive(id) or not session.poses.has(id) or session.scenes.safe(session.poses[id].origin):
 		return
 	var p: Dictionary = players[id]
 	p.stats.health = maxf(0.0, float(p.stats.health) - damage)
@@ -474,7 +474,7 @@ func report_landing(speed: float) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _landed(speed: float) -> void:
 	var id: int = multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or not is_alive(id) or not session.poses.has(id) or not is_finite(speed):
+	if not multiplayer.is_server() or not is_alive(id) or not session.poses.has(id) or not is_finite(speed) or session.scenes.safe(session.poses[id].origin):
 		return
 	var p: Dictionary = players[id]
 	p.stats.health = maxf(0.0, float(p.stats.health) - SurvivalRules.fall_damage(speed, cfg))
