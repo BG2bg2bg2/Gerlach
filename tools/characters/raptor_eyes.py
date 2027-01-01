@@ -5,15 +5,17 @@ from PIL import Image, ImageDraw, ImageFilter
 
 PLACE = (1.666, -1.366)                 # height, and how far forward
 R = .034                                # radius of the eyeball
+TILT = -13                              # how much the brow slopes towards the snout: negative looks fierce, 0 is calm
+PUPIL, INNER, OUTER = (.20, .46), (255, 205, 70.), (224, 132, 22.)  # width and height of the pupil, and the colors around it
 
 
 def iris(size):
     """Bright orange with darker streaks, a black pupil taller than wide, a dark edge and a small highlight."""
     S = size * 4; y, x = np.mgrid[0:S, 0:S]; u, v = (x + .5) / S * 2 - 1, (y + .5) / S * 2 - 1; r = np.hypot(u, v); t = np.arctan2(v, u); rng = np.random.default_rng(4)
     streak = sum(np.sin(t * k + p) * a for k, p, a in zip((23, 37, 61, 90), rng.uniform(0, 6, 4), (.35, .3, .25, .2)))
-    inner, outer = np.array([255, 205, 70.]), np.array([224, 132, 22.]); mix = np.clip((r - .25) / .55, 0, 1)[..., None]; c = inner * (1 - mix) + outer * mix; c = c * (1 + .13 * streak * np.clip(r * 1.6, 0, 1))[..., None]
+    inner, outer = np.array(INNER), np.array(OUTER); mix = np.clip((r - .25) / .55, 0, 1)[..., None]; c = inner * (1 - mix) + outer * mix; c = c * (1 + .13 * streak * np.clip(r * 1.6, 0, 1))[..., None]
     edge = np.clip((r - .74) / .14, 0, 1)[..., None]; c = c * (1 - edge) + np.array([24, 12, 10.]) * edge
-    hole = np.clip((np.hypot(u / .20, v / .46) - 1) / .10, 0, 1)[..., None]; c = c * hole + np.array([6, 4, 5.]) * (1 - hole)
+    hole = np.clip((np.hypot(u / PUPIL[0], v / PUPIL[1]) - 1) / .10, 0, 1)[..., None]; c = c * hole + np.array([6, 4, 5.]) * (1 - hole)
     shine = np.clip((.17 - np.hypot(u + .30, v + .30)) / .04, 0, 1)[..., None]; c = c * (1 - shine) + 255 * shine
     return Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
 
@@ -47,7 +49,7 @@ def build(m, patch, half):
                 F += [(middle, ring[k], ring[l])] if last is None else [(last[k], ring[k], ring[l]), (last[k], ring[l], last[l])]
             last = ring
         # The lids: from the ball, over a soft fold, down into the skin. The brow slopes towards the snout, which looks fierce.
-        tilt = math.radians(-13); N = 26; loops = []
+        tilt = math.radians(TILT); N = 26; loops = []
         for wide, over, under, kind in ((.95, .66, .70, 'rim'), (1.03, .77, .80, 'rim'), (1.03, .77, .80, 'lid'), (1.30, 1.12, 1.04, 'lid'), (1.85, 1.60, 1.45, 'lid')):
             loop = []
             for k in range(N):
