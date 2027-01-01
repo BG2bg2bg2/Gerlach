@@ -43,6 +43,8 @@ var death_text: Label
 var travelling: bool = false
 var settings: SettingsBox
 var settings_panel: PanelContainer
+var bug: BugBox
+var bug_panel: PanelContainer
 var _from_pause: bool = false
 var _message_left: float = 0.0
 var _update_text: Label
@@ -151,11 +153,13 @@ func _ready() -> void:
 	box.add_child(address)
 	_button(box, "Join", func() -> void: chosen.emit("join", "", address.text.strip_edges()))
 	_button(box, "Settings", open_settings.bind(false))
+	_button(box, "Report a bug", open_bug.bind(false))
 	pause_box = _panel()
 	var box2: VBoxContainer = pause_box.get_child(0).get_child(0)
 	box2.add_child(_label(26, "Paused"))
 	_button(box2, "Keep playing", func() -> void: resume.emit())
 	_button(box2, "Settings", open_settings.bind(true))
+	_button(box2, "Report a bug", open_bug.bind(true))
 	_button(box2, "Save and go to the menu", func() -> void: leave.emit(false))
 	_button(box2, "Save and quit", func() -> void: leave.emit(true))
 	pause_box.hide()
@@ -165,6 +169,11 @@ func _ready() -> void:
 	settings.preset_picked.connect(func(p: String) -> void: preset_picked.emit(p))
 	settings.closed.connect(close_settings)
 	settings_panel.hide()
+	bug_panel = _panel()
+	bug = BugBox.new()
+	bug_panel.get_child(0).get_child(0).add_child(bug)
+	bug.closed.connect(close_bug)
+	bug_panel.hide()
 	Sounds.use_volume(DisplaySettings.volume)
 	in_game(false)
 
@@ -182,6 +191,19 @@ func close_settings() -> void:
 		(pause_box if _from_pause else menu).show()
 
 
+func open_bug(from_pause: bool) -> void:
+	_from_pause = from_pause
+	(pause_box if from_pause else menu).hide()
+	bug_panel.show()
+	bug.text.grab_focus()
+
+
+func close_bug() -> void:
+	if bug_panel.visible:
+		bug_panel.hide()
+		(pause_box if _from_pause else menu).show()
+
+
 ## News about a newer version, in the start menu.
 func show_update(text: String, button: String) -> void:
 	_update_text.text = text
@@ -195,6 +217,7 @@ func in_game(on: bool) -> void:
 		l.visible = on
 	menu.visible = not on
 	settings_panel.hide()
+	bug_panel.hide()
 
 
 func setup_items(life: Life, hands: Hands) -> void:

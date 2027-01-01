@@ -83,6 +83,7 @@ func _ready() -> void:
 		DisplaySettings.apply(get_window())
 		_use_sharpness())
 	hud.leave.connect(_leave)
+	_setup_bug_reports()
 	# Only the real program updates itself, never a copy that someone works on.
 	if OS.has_feature("template") and not _automatic() and not args.has("no_update"):
 		updater = Updater.new()
@@ -398,9 +399,31 @@ func _use_sharpness() -> void:
 func _set_paused(on: bool) -> void:
 	_show_bag(false)
 	hud.settings_panel.hide()
+	hud.bug_panel.hide()
 	hud.pause_box.visible = on
 	session.creatures.frozen = on and multiplayer.get_peers().is_empty() and multiplayer.is_server()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
+
+
+## The report window asks what to send; the player decides what goes along. See core/bug_report.gd.
+func _setup_bug_reports() -> void:
+	var sender: BugSender = BugSender.new()
+	sender.name = "BugSender"
+	add_child(sender)
+	hud.bug.context = _bug_context
+	hud.bug.send_requested.connect(sender.send)
+	sender.done.connect(hud.bug.show_result)
+
+
+func _bug_context() -> Dictionary:
+	var names: Array = session.names.values()
+	names.append(hud.player_name.text)
+	names.append(session.my_name)
+	var c: Dictionary = {"pack": WorldPack.current, "graphics": preset, "names": names}
+	if player != null and session.world != null:
+		c["world"] = {"kind": session.world.kind, "seed": session.world.world_seed, "played_s": session.played,
+			"position": player.global_position, "together": not multiplayer.get_peers().is_empty()}
+	return c
 
 
 func _show_bag(on: bool) -> void:
@@ -413,7 +436,7 @@ func _show_bag(on: bool) -> void:
 
 ## Tab normally moves between buttons, so it is caught before the menus see it.
 func _input(e: InputEvent) -> void:
-	if player == null or _automatic() or hud.pause_box.visible or hud.settings_panel.visible or player.dead or not (e is InputEventKey and e.pressed and not e.echo):
+	if player == null or _automatic() or hud.pause_box.visible or hud.settings_panel.visible or hud.bug_panel.visible or player.dead or not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	if e.physical_keycode == KEY_TAB:
 		_show_bag(not hud.bag.visible)
