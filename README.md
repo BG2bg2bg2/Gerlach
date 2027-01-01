@@ -1,5 +1,10 @@
 # Dino Space Game (James's world)
 
+<p align="center">
+  <a href="docs/pictures/tenontosaurus.mp4"><img src="docs/pictures/tenontosaurus.gif" width="800" alt="A Tenontosaurus grazes, walks on four legs, runs on two and whips its tail"></a><br>
+  <b>Coming soon: Tenontosaurus.</b> Filmed in the game world. <a href="docs/pictures/tenontosaurus.mp4">Watch the full film</a>
+</p>
+
 Wake up nearly naked on a prehistoric beach, grow strong, follow a cave to the center of the Earth and beat the boss there. Then a spaceship throws you through time, to a new age with new dinosaurs, and it starts again. *(Working title, early test version. The cave, the boss and the time jump are planned, not built yet.)*
 
 ![Man, woman and Deinonychus](docs/pictures/cast.png)
