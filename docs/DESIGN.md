@@ -86,7 +86,7 @@ The first jump goes back to the first dinosaurs that lived on land. After that, 
 ## 4. Survival: balanced
 
 - Hunger, thirst and temperature matter but are not constant chores.
-- Items drop on death in a bag that anyone can pick up. The owner sees a label with the distance.
+- **You always keep all your items when you die** (James, 31 December 2026; before that they dropped in a bag). Dying costs time and the way back, never your things. Balance the game around this: danger has to come from strong enemies and long ways, not from losing items.
 - (proposed) Food lasts about 40 minutes and water about 30 when not running. Exact rules: `spec/survival.md`.
 - (proposed) The planet is warm in the middle, freezing at two poles, and mild underground.
 - (proposed) Relaxed and hardcore as optional world settings, added late.
@@ -96,7 +96,7 @@ The first jump goes back to the first dinosaurs that lived on land. After that, 
 - Swing, shoot, move. Weapons, armor and tames matter most. No combos.
 - A hotbar of 8 slots, and an inventory with crafting. Players choose what they hold with the number keys: `spec/crafting.md`.
 - Spears can be thrown: hold the right button, let go: `spec/throwing.md`.
-- **Starting kit:** everyone starts with a resource scanner and the drill. They do not drop on death and are back after respawning. The scanner reaches 200 m, and holding R opens a wheel to choose which ore to look for. See `spec/scanner.md`.
+- **Starting kit:** everyone starts with a resource scanner and the drill. The scanner reaches 200 m, and holding R opens a wheel to choose which ore to look for. See `spec/scanner.md`.
 - Players can lie down (X) as well as crouch, and zoom from first to third person with the wheel.
 - Health bars float above creatures.
 - **Gathering:** wood comes only from chopping trees with a craftable hatchet. Large boulders and metal (iron) rocks are mined with a pick or hatchet. Copper (common), silica, iron and gold (rare) are in deposits to dig down to: `spec/nature.md`. (proposed) Small colored rocks on the surface show where deposits are.

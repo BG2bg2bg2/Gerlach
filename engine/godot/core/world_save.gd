@@ -27,7 +27,7 @@ static func create(world_name: String, world_seed: int = -1, pack: String = Worl
 	var id: String = "%d-%04x" % [int(Time.get_unix_time_from_system()), randi() % 65536]
 	var data: Dictionary = {
 		"name": world_name, "pack": pack, "kind": "round", "seed": world_seed if world_seed >= 0 else randi() % 1000000,
-		"terrain": PlanetWorld.TERRAIN_VERSION, "played_s": 0.0, "players": {}, "bags": [], "taken": [],
+		"terrain": PlanetWorld.TERRAIN_VERSION, "played_s": 0.0, "players": {}, "taken": [],
 	}
 	return id if write(id, data, PackedInt32Array()) == OK else ""
 

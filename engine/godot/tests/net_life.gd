@@ -1,5 +1,5 @@
 extends SceneTree
-## Items, death and bags between a host and two joining players. Run through tools/net_life_test.sh
+## Items and death between a host and two joining players. Run through tools/net_life_test.sh
 ## options: role=host|guest|late|back port=N
 
 var s: Session
@@ -59,11 +59,8 @@ func _initialize() -> void:
 			life.ask("pickup", 0)
 			await stand(spot, 0.4)
 			ok(life.inventory == {"scanner": 1, "drill": 1}, "cannot take the same berries again")
-			ok(await until(func() -> bool: return life.bags.size() == 1), "sees the bag of the guest")
-			ok(life.bags.values()[0].owner == "guest", "the bag has the right name")
-			ok(await until(func() -> bool: return life.bags.is_empty()), "sees the bag being taken")
 			ok(await until(func() -> bool: return life.away.size() == 1), "remembers the guest who left")
-			ok(life.away.values()[0].items == {"scanner": 1, "drill": 1, "berry": 3, "fiber": 2}, "with their things: %s" % life.away.values()[0].items)
+			ok(life.away.values()[0].items == {"scanner": 1, "drill": 1, "berry": 6, "fiber": 4} and not life.away.values()[0].alive, "with their things: %s" % life.away.values()[0].items)
 			ok(await until(func() -> bool: return life.away.is_empty() or life.players.size() == 3), "the guest comes back")
 			await create_timer(6.0).timeout
 		"guest":
@@ -78,26 +75,24 @@ func _initialize() -> void:
 			await stand(spot, 1.0)
 			life.report_landing(50.0)
 			ok(await until(func() -> bool: return not life.alive), "died from a fall")
-			ok(life.inventory.is_empty(), "dropped everything")
+			ok(life.inventory == {"scanner": 1, "drill": 1, "berry": 3, "fiber": 2}, "kept everything while dead %s" % life.inventory)
 			await stand(spot, 1.0)
 			life.ask("wake")
 			ok(await until(func() -> bool: return life.alive and float(life.stats.health) > 99.0), "woke up healthy")
+			ok(life.inventory == {"scanner": 1, "drill": 1, "berry": 3, "fiber": 2}, "and with everything %s" % life.inventory)
 			var second: Vector3 = life.pickups[1].pos + s.world.up_at(life.pickups[1].pos)
 			await stand(second, 0.5)
 			life.ask("pickup", 1)
 			await stand(second, 3.0)
-			ok(life.inventory == {"scanner": 1, "drill": 1, "berry": 3, "fiber": 2}, "picked more berries before leaving")
+			ok(life.inventory == {"scanner": 1, "drill": 1, "berry": 6, "fiber": 4}, "picked more berries %s" % life.inventory)
+			life.report_landing(50.0)
+			ok(await until(func() -> bool: return not life.alive), "died again, and leaves while dead")
+			await stand(second, 0.6)
 		"back":
-			ok(await until(func() -> bool: return life.inventory == {"scanner": 1, "drill": 1, "berry": 3, "fiber": 2}), "got my berries back %s" % life.inventory)
-			var second: Vector3 = life.pickups[1].pos + s.world.up_at(life.pickups[1].pos)
-			ok(life.start_pose.has("pos") and life.start_pose.pos.distance_to(second) < 0.1, "and my place in the world")
+			ok(await until(func() -> bool: return life.inventory == {"scanner": 1, "drill": 1, "berry": 6, "fiber": 4}), "left while dead and still has everything %s" % life.inventory)
+			ok(life.alive and float(life.stats.health) > 99.0 and not life.start_pose.has("pos"), "starts on the beach, healthy")
 		"late":
-			ok(life.taken.has(0) and life.bags.size() == 1, "sees what happened before joining")
-			var bag: int = life.bags.keys()[0]
-			await stand(life.bags[bag].pos, 0.5)
-			life.ask("bag", bag)
-			await stand(life.bags.get(bag, {"pos": spot}).pos, 0.6)
-			ok(life.inventory == {"scanner": 1, "drill": 1, "berry": 3, "fiber": 2}, "took the bag %s" % life.inventory)
+			ok(life.taken.has(0), "sees what happened before joining")
 			await stand(spot, 12.0)
 	print("DONE %s %d" % [who, bad])
 	quit(bad)

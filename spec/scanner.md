@@ -1,6 +1,6 @@
 # Resource scanner (any engine)
 
-- Every player has one from the start. It never goes into a bag: it is gone while dead, and given back on waking up. Items marked `kit` in `data/items.json` all work like this.
+- Every player has one from the start. Items marked `kit` in `data/items.json` all work like this.
 - **Choosing:** holding R with the scanner in hand opens a wheel with "All ore" and every ore in `data/ores.json`. Moving the mouse or scrolling picks one, letting go of R confirms. The camera does not turn meanwhile.
 - **Scanning** looks at a ball of `scan` metres (200) around the player, on a grid of 4 m. Touching points (also diagonally) of the same ore are one deposit.
 - For one ore it marks the 6 closest deposits and the 4 biggest others. For all ore it marks the 2 closest of each.
