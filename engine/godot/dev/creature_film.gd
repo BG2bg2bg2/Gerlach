@@ -11,6 +11,9 @@ var rig: TenontosaurusRig
 var camera: Camera3D
 var folder: String
 var frame: int = 0
+var tall: bool = false                 # for phones: the camera looks along the animal instead of from the side
+var events: PackedStringArray = []      # what should be heard, and in which picture
+var _stood: Array[bool] = [true, true, true, true]
 
 
 static func _wait(tree: SceneTree, seconds: float) -> void:
@@ -23,6 +26,7 @@ func run(main: Node, at: Vector3, away: Vector3, to: String) -> void:
 	m = main
 	w = m.session.world
 	folder = to
+	tall = m.args.has("tall")
 	var tree: SceneTree = m.get_tree()
 	RenderingServer.render_loop_enabled = false
 	await _wait(tree, 25.0)
@@ -53,13 +57,18 @@ func run(main: Node, at: Vector3, away: Vector3, to: String) -> void:
 	_settle(place, look, A.GRAZE, 160)
 	for i: int in int(5.0 * FPS):
 		_stand(place, look, A.GRAZE if i < 3.1 * FPS else A.ALERT)
-		await _shot(tree, place - away * (6.6 - i * 0.006) - side * 1.0 + up * 1.7, place - side * 0.5 + up * 1.0, 46.0)
+		if i == int(3.1 * FPS):
+			events.append("%d call" % frame)
+		if tall:
+			await _shot(tree, place + look * (6.4 - i * 0.006) - away * 2.9 + up * 1.6, place + look * 0.5 + up * 1.15, 50.0)
+		else:
+			await _shot(tree, place - away * (6.6 - i * 0.006) - side * 1.0 + up * 1.7, place - side * 0.5 + up * 1.0, 46.0)
 	# 2. Its head from close by, chewing
 	_settle(place, look, A.NONE, 120)
 	for i: int in int(3.5 * FPS):
 		_stand(place, look, A.NONE)
 		var head: Vector3 = rig.global_transform * (rig.model.transform * rig.spot("head", Vector3(0, 0.05, -0.18)))
-		await _shot(tree, place + look * 3.15 - away * 2.0 + up * 1.55, head, 30.0)
+		await _shot(tree, place + look * (4.2 if tall else 3.15) - away * 2.0 + up * 1.55, head, 38.0 if tall else 30.0)
 	man.hide()
 	# 3. Walking and 4. running past, the camera goes along
 	for how: Array in [[1.2, 5.5, 3.6], [6.5, 3.6, 12.0]]:
@@ -74,14 +83,32 @@ func run(main: Node, at: Vector3, away: Vector3, to: String) -> void:
 			soft = ground if i == 0 else Vector3(spot + up * lerpf((soft - spot).dot(up), (ground - spot).dot(up), 0.35))
 			rig.global_transform = Transform3D(Basis.looking_at(-side, up), soft)
 			rig.animate(1.0 / FPS, speed, A.NONE)
-			await _shot(tree, soft - away * 7.0 - side * lerpf(2.6, -0.6, i / (how[1] * FPS)) + up * 1.9, soft - side * 0.1 + up * 0.95, 48.0)
+			_steps(speed)
+			if tall:
+				await _shot(tree, soft - side * lerpf(7.6, 5.6, i / (how[1] * FPS)) - away * 3.6 + up * 1.6, soft - side * 0.8 + up * 1.05, 50.0)
+			else:
+				await _shot(tree, soft - away * 7.0 - side * lerpf(2.6, -0.6, i / (how[1] * FPS)) + up * 1.9, soft - side * 0.1 + up * 0.95, 48.0)
 	# 5. The tail as a weapon
 	look = side.rotated(up, -0.6)
 	_settle(place, look, A.NONE, 120)
 	for i: int in int(2.6 * FPS):
 		_stand(place, look, A.SWIPE if i > 0.4 * FPS else A.NONE)
-		await _shot(tree, place - look * 6.4 - away * 2.6 + up * 3.4, place - look * 1.0 + up * 0.8, 50.0)
+		if i == int(0.4 * FPS) + 8:
+			events.append("%d whoosh" % frame)
+		await _shot(tree, place - look * (7.4 if tall else 6.4) - away * 2.6 + up * 3.4, place - look * 1.0 + up * 0.8, 58.0 if tall else 50.0)
+	var f: FileAccess = FileAccess.open(folder + "/events.txt", FileAccess.WRITE)
+	f.store_string("\n".join(events))
+	f.close()
 	print("FILM %d pictures" % frame)
+
+
+## Notes when a foot comes down.
+func _steps(speed: float) -> void:
+	for i: int in 4:
+		var now: bool = rig.stands(i)
+		if now and not _stood[i]:
+			events.append("%d %s" % [frame, "stomp" if speed > 3.0 else "step"])
+		_stood[i] = now
 
 
 func _ground(at: Vector3) -> Vector3:
@@ -111,5 +138,5 @@ func _shot(tree: SceneTree, from: Vector3, to: Vector3, fov: float) -> void:
 	await tree.process_frame
 	await RenderingServer.frame_post_draw
 	RenderingServer.render_loop_enabled = false
-	m.get_viewport().get_texture().get_image().save_jpg("%s/f%04d.jpg" % [folder, frame], 0.93)
+	m.get_viewport().get_texture().get_image().save_jpg("%s/f%04d.jpg" % [folder, frame], 0.95)
 	frame += 1
