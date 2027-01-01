@@ -83,7 +83,8 @@ func _dress(id: int) -> void:
 		tag.text = b.tag
 		tag.position.y = bars[id].position.y + 0.3
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		tag.pixel_size = 0.004
+		tag.pixel_size = 0.0028
+		tag.visibility_range_begin = 4.0  # up close it would fill the screen
 		tag.outline_size = 10
 		tag.modulate = Color("b8f0c0")
 		tag.visibility_range_end = 25.0

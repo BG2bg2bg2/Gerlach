@@ -11,6 +11,7 @@ signal owned(id: int)                # a creature got an owner or a saddle
 ## Every creature can be tamed, also one whose numbers say nothing about it.
 const DEFAULTS: Dictionary = {"torpor": 120, "sleep_s": 120, "diet": "both", "food": 6, "trust": 8, "trust_every_s": 6, "damage": 18, "reach": 2.2, "stay": 4.0}
 const HAND_BONUS: float = 0.25       # an animal that was won over awake is this much stronger
+const AGAINST_BOSS: float = 0.35      # tames help in a boss fight, but do not win it alone
 const KEEP_NEAR: float = 60.0        # further away than this, a tame is brought along
 const PATIENCE_S: float = 3.0        # a tame that comes no closer for this long is brought along too
 const PATIENCE_NEAR_S: float = 5.0   # the same while it is less than NOT_FAR away, where it mostly finds the way itself
@@ -374,8 +375,6 @@ func _serve(b: Creatures.Beast, kind: Dictionary, dt: float) -> void:
 	var foe: Creatures.Beast = c.beasts.get(b.foe)
 	if foe != null and foe.state != Creatures.DEAD:
 		_fight(b, foe, kind, my, dt)
-		b.mark_s = 0.0
-		b.around = 0.0
 		return
 	b.foe = 0
 	# Stay near, but not in the way. The others keep their distance from each other by themselves.
@@ -474,7 +473,7 @@ func _foothold(b: Creatures.Beast, at: Vector3, way: Vector3, lowest: float) -> 
 	return Vector3.INF
 
 
-## Walks to its owner. When something is in the way it picks a side and keeps to it, along the edge, until the way is free.
+## Walks to its owner, or to its foe. When something is in the way it picks a side and keeps to it, along the edge, until the way is free.
 func _follow(b: Creatures.Beast, master: Vector3, speed: float, turn: float, dt: float) -> void:
 	var c: Creatures = session.creatures
 	var up: Vector3 = session.world.up_at(b.pos)
@@ -493,7 +492,7 @@ func _follow(b: Creatures.Beast, master: Vector3, speed: float, turn: float, dt:
 		var wish: Vector3 = flat
 		var room: float = float(c.kinds[b.kind].get("apart", 2.0)) * b.size
 		for o: Creatures.Beast in c.beasts.values():
-			if o != b and o.state != Creatures.DEAD and o.pos.distance_to(b.pos) < maxf(room, float(c.kinds[o.kind].get("apart", 2.0)) * o.size * 0.8):
+			if o != b and o.id != b.foe and o.state != Creatures.DEAD and o.pos.distance_to(b.pos) < maxf(room, float(c.kinds[o.kind].get("apart", 2.0)) * o.size * 0.8):
 				var apart: Vector3 = b.pos - o.pos
 				wish = (wish + (apart - up * apart.dot(up)).normalized() * 0.7).normalized()
 		for angle: float in [0.0, 0.6, -0.6]:
@@ -585,16 +584,24 @@ func _fight(b: Creatures.Beast, foe: Creatures.Beast, kind: Dictionary, my: Dict
 			if b.time <= 0.0:
 				c._set_state(b, Creatures.REST, 0.8)
 				if gap <= float(my.reach) + 1.0:
-					c.hurt_beast(foe, float(my.damage) * (1.0 + float(line_of(b.owner, b.tame).get("bonus", 0.0))), 0, b.pos, 0.0, b)
+					c.hurt_beast(foe, float(my.damage) * (AGAINST_BOSS if c.kinds[foe.kind].has("attacks") else 1.0) * (1.0 + float(line_of(b.owner, b.tame).get("bonus", 0.0))), 0, b.pos, 0.0, b)
 		Creatures.REST:
 			if b.time <= 0.0:
 				c._set_state(b, Creatures.CHASE)
 		_:
 			if gap <= float(my.reach):
+				b.mark_s = 0.0
+				b.around = 0.0
 				c._set_state(b, Creatures.WINDUP, 0.45)
 			else:
 				c._set_state(b, Creatures.CHASE)
-				c._walk(b, foe.pos - b.pos, maxf(float(kind.run), 7.8), maxf(3.0, float(kind.turn)), dt, 3.0)
+				var master: Vector3 = session.poses[b.owner].origin
+				if _is_stuck(b, foe.pos, b.pos.distance_to(foe.pos), dt) and b.pos.distance_to(master) > 8.0:
+					# It cannot reach its foe from here, so it starts again beside its owner.
+					b.mark_s = 0.0
+					if _bring(b, master, INF):
+						return
+				_follow(b, foe.pos, maxf(float(kind.run), 7.8), maxf(3.0, float(kind.turn)), dt)
 
 
 ## Server: something hurt a tame. Players cannot. When its body dies, the tame is back in the inventory at once.

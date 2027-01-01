@@ -52,6 +52,7 @@ func _initialize() -> void:
 	_routes()
 	_helping()
 	_boss_hits()
+	_reach_it()
 	await _again()
 	print("TAMING %s" % ("ALL GOOD" if bad == 0 else "%d PROBLEMS" % bad))
 	quit(bad)
@@ -359,8 +360,6 @@ func _boss_hits() -> void:
 	var b: Creatures.Beast = c.beasts[c.spawn("suchomimus", w.lair.on_land((Vector3.UP * w.lair.arrival.length() + Vector3(12, 0, 0)).normalized()))]
 	_run(60.0, func() -> void: s.life.players[1].stats.health = 100.0)
 	ok(b.health < b.max_health, "tames fight the boss with you, it has %.0f%% left after a minute" % (100.0 * b.health / b.max_health))
-	var fell: int = t.mine.filter(func(l: Dictionary) -> bool: return not l.out).size()
-	ok(fell > 0 and t.mine.size() == 3, "the boss fights back: %d of 3 fell, all are still yours" % fell)
 
 
 ## Through a real save file and a new session, as after a restart.
@@ -386,3 +385,25 @@ func _again() -> void:
 	kinds.sort()
 	ok(kinds == ["raptor", "suchomimus"], "those that were out step out again: %s" % [kinds])
 	WorldSave.delete(id)
+
+
+## Wherever the boss goes, the tames find a way to it.
+func _reach_it() -> void:
+	var worst: float = 0.0
+	var still: int = 0
+	var fell: int = 0
+	var kept: bool = true
+	for n: int in range(1, 17):
+		_fresh({})
+		c._rng.seed = n
+		_stand(w.lair.on_land(Vector3.UP))
+		for i: int in 3:
+			t.give(c.beasts[c.spawn("raptor", w.lair.on_land(Vector3.UP))], 1, 0.0)
+		var b: Creatures.Beast = c.beasts[c.spawn("suchomimus", w.lair.on_land((Vector3.UP * w.lair.arrival.length() + Vector3(12, 0, 0)).normalized()))]
+		_run(60.0, func() -> void: s.life.players[1].stats.health = 100.0)
+		worst = maxf(worst, b.health / b.max_health)
+		still += int(b.health > b.max_health * 0.95)
+		fell += t.mine.filter(func(l: Dictionary) -> bool: return not l.out).size()
+		kept = kept and t.mine.size() == 3
+	ok(still == 0, "in 16 fights the tames always reach the boss, at most %.0f%% of its health is left" % (100.0 * worst))
+	ok(fell >= 16 and kept, "the boss fights back: %d of 48 tames fell, all are still in the list" % fell)
