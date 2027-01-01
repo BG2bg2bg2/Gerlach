@@ -5,7 +5,7 @@
 **Now:** choosing the 10 dinosaurs, one scale card at a time.
 **Being tried out:** the center of the Earth and the fight against Suchomimus.
 **Next:** first sounds, also for Suchomimus.
-**Waiting for a decision:** the colors of Suchomimus, and what players keep when they jump through time.
+**Waiting for a decision:** what players keep when they jump through time.
 
 ## Finished
 

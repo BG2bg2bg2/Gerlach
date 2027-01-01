@@ -26,7 +26,8 @@
 - [x] 3D model: long low snout, huge thumb claw, no sail
 - [x] The cave down, and the underground sea (first version: a gate covers most of the way)
 - [x] The fight, alone and with two players
-- [ ] James has played it and picked its colors
+- [x] James picked its colors: ember
+- [ ] James has played it
 - [ ] Its voice and the sounds of the fight
 
 **Done when**
