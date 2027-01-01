@@ -10,9 +10,9 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Suchomimus, the boss | yes | yes | no |
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
-| Tenontosaurus | waiting for James | yes | no |
+| Tenontosaurus | yes | yes | four designs made, James picks one |
 
-**Next card:** Tenontosaurus.
+**Next card:** Sauropelta.
 
 ## Deinonychus (first dinosaur)
 

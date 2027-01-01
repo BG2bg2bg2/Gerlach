@@ -4,7 +4,7 @@
 
 ## Step 1. Animals
 - [x] Deinonychus: hunting, feathers, wings, open eyes (version 17)
-- [ ] James picks 10 dinosaurs (scale cards, next: Tenontosaurus)
+- [ ] James picks 10 dinosaurs (scale cards, next: Sauropelta; so far Deinonychus, Suchomimus and Tenontosaurus)
 - [ ] Models and behavior for each of them, one at a time
 - [ ] Which ones can be tamed and ridden
 

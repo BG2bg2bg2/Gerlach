@@ -1,4 +1,4 @@
-"""Cards that show a dinosaur next to an average man, to scale. Pictures: Z-Image Turbo (Apache-2.0) on the ComfyUI server; the size is measured here.
+"""Cards that show a dinosaur next to an average man, to scale. Animals: Krea 2 Turbo through painters.py. Man and land: Z-Image Turbo. The size is measured here.
 usage: scale_card.py paint NAME [seeds]     paints and cuts out the animal, writes cut/NAME_SEED.png and a sheet to choose from
        scale_card.py card NAME [seed]       writes cards/NN-NAME.png
 All facts come from dinos.json. NAME 'man' or 'land' paints the man or the background."""
@@ -90,8 +90,9 @@ if __name__ == '__main__':
     elif name == 'land':
         for s in (1, 2, 3): paint(LAND, 1536, 1152, s, False).save('cut/land_%d.png' % s)
     else:
+        import painters
         d = json.load(open('dinos.json'))[name]; seeds = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [1, 2, 3, 4]; pics = []
-        for s in seeds: im = paint(LOOK.format(side='right', text=d['look']), *d.get('canvas', (1536, 768)), s); im.save('cut/%s_%d.png' % (name, s)); pics.append(im); print('%s seed %d: height is %.2f of the length' % (name, s, im.height / im.width))
+        for s in seeds: im = painters.paint('krea', LOOK.format(side='right', text=d['look']), s, size=d.get('canvas', (2304, 1088)), cut=True)[0]; im.save('cut/%s_%d.png' % (name, s)); pics.append(im); print('%s seed %d:' % (name, s), painters.measure(im))
         sheet = Image.new('RGB', (1500, 20 + 620 * ((len(pics) + 1) // 2)), (225, 228, 228)); dr = ImageDraw.Draw(sheet)
         for i, p in enumerate(pics): p = p.copy(); p.thumbnail((730, 580)); sheet.paste(p, (i % 2 * 750 + 10, i // 2 * 620 + 40), p); dr.text((i % 2 * 750 + 12, i // 2 * 620 + 8), 'Number %d' % seeds[i], font=font(24), fill='black')
         sheet.save('cut/sheet_%s.png' % name)
