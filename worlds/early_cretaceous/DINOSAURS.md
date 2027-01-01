@@ -10,7 +10,7 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Suchomimus, the boss | yes | yes | yes |
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
-| Tenontosaurus | yes, design 3 (River) | yes | model and movements done, not living in the world yet |
+| Tenontosaurus | yes, design 3 (River) | yes | yes, in herds |
 
 **Next card:** Sauropelta.
 

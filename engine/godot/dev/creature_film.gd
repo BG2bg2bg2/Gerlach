@@ -127,27 +127,34 @@ func _herd(tree: SceneTree, at: Vector3, away: Vector3) -> void:
 	var them: Array = c.herds.members(number)
 	print("herd of %d, %d young" % [them.size(), them.filter(func(b: Creatures.Beast) -> bool: return b.size < 1.0).size()])
 	var look: Vector3 = c.herds._average(them)
-	var from: Vector3 = look - away * 15.0 + up * 4.2
+	var from: Vector3 = look - away * 14.0 + up * 4.0
+	var dry: bool = m.args.has("dry")  # only tells what happens
+	var soft: float = 0.06
 	var hunter: int = 0
 	var said: Dictionary = {}
 	for i: int in int(float(m.args.get("seconds", "20")) * FPS):
-		if i == int(4.0 * FPS):
-			hunter = c.spawn("raptor", _ground(look + away.cross(up).normalized() * 24.0 + away * 6.0))
+		if i == int(3.0 * FPS):
+			hunter = c.spawn("raptor", _ground(look + away.cross(up).normalized() * 22.0 + away * 4.0))
 		var goal: Vector3 = c.herds._average(c.herds.members(number))
 		if hunter != 0 and c.beasts.has(hunter):
 			var b: Creatures.Beast = c.beasts[hunter]
 			var p: Creatures.Beast = c.beasts.get(b.prey)
 			if p != null:
-				goal = goal.lerp((b.pos + p.pos) * 0.5, 0.65)
+				goal = (b.pos + p.pos) * 0.5 if b.pos.distance_to(p.pos) < 16.0 else goal.lerp(p.pos, 0.5)
+				soft = lerpf(soft, 0.20, 0.03)
 			for o: Creatures.Beast in [b] + them:
 				if said.get(o.id, -1) != o.state and o.state in [Creatures.WINDUP, Creatures.DEAD, Creatures.FLINCH]:
 					print("  %.1f s: %s %s" % [i / FPS, "hunter" if o == b else ("young" if o.size < 1.0 else "grown"), ["", "", "", "", "attacks", "", "", "is hit", "dies"][o.state]])
 				said[o.id] = o.state
-		look = look.lerp(goal, 0.06)
-		var want: Vector3 = look + (from - look).normalized() * 15.0
-		from = from.lerp(want, 0.10)
-		from += up * ((look + up * 4.2 - from).dot(up)) * 0.1
-		await _shot(tree, from, look + up * 0.8, 48.0)
+		look = look.lerp(goal, soft)
+		# It comes along at the side and never loses them.
+		var flat: Vector3 = from - look
+		flat -= up * flat.dot(up)
+		from = from.lerp(look + flat.normalized() * lerpf(14.0, 10.0, clampf(i / 150.0, 0.0, 1.0)) + up * 3.6, 0.22)
+		if dry:
+			await tree.process_frame
+		else:
+			await _shot(tree, from, look + up * 0.9, 48.0)
 	print("FILM %d pictures" % frame)
 
 

@@ -110,7 +110,11 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 		if b.time <= 0.0:
 			_c._leave.rpc(b.id)
 		return
-	if _c._nearest_player(b.pos) > Creatures.ACTIVE_RANGE or not _c._stay_on_ground(b, dt):
+	if _c._nearest_player(b.pos) > Creatures.ACTIVE_RANGE:
+		return
+	# Somebody who stands still only feels the ground now and then; that is most of the work.
+	var still: bool = b.state in [Creatures.IDLE, Creatures.ALERT] and b.look_in > dt and b.fall == 0.0
+	if not still and not _c._stay_on_ground(b, dt):
 		return
 	if not all.has(b.herd):
 		all[b.herd] = Herd.new()

@@ -9,6 +9,8 @@ var s: Session
 var h: Creatures
 var w: PlanetWorld
 var bad: int = 0
+var cost: Dictionary = {}              # state -> microseconds
+var count: Dictionary = {}
 
 
 func ok(good: bool, what: String) -> void:
@@ -38,6 +40,7 @@ func _initialize() -> void:
 		_people(places[i], i)
 	_hunters(places)
 	_appear()
+	print("  thinking, microseconds: standing %d, walking %d, running %d" % [cost.get(0, 0) / maxi(1, count.get(0, 0)), cost.get(1, 0) / maxi(1, count.get(1, 0)), cost.get(6, 0) / maxi(1, count.get(6, 0))])
 	print("PLANT EATERS %s" % ("ALL GOOD" if bad == 0 else "PROBLEMS"))
 	quit(bad)
 
@@ -70,7 +73,11 @@ func _run(seconds: float, each: Callable = Callable()) -> void:
 	for tick: int in int(seconds / DT):
 		h.herds.tick(DT)
 		for b: Creatures.Beast in h.beasts.values():
+			var t: int = Time.get_ticks_usec()
 			h._think(b, DT)
+			if b.herd != 0:
+				cost[b.state] = cost.get(b.state, 0) + Time.get_ticks_usec() - t
+				count[b.state] = count.get(b.state, 0) + 1
 		if each.is_valid():
 			each.call()
 
