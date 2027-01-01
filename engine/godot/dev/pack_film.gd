@@ -102,8 +102,9 @@ func _arrival() -> Dictionary:
 		"head": func(t: float) -> float: return 0.75 * _ease((t - 2.2) / 0.5) * (1.0 - _ease((t - 3.1) / 0.9)),
 		"pack": [[-38, -14], [-40, 15], [-43, -18], [-44, 18], [-47, -14], [-49, 15], [-36, -22], [-38, 23], [-51, -19], [-52, 20]],
 		"camera": func(k: float) -> Array:
-			var back: float = _ease((k - 0.56) / 0.44)
-			return [Vector3(lerpf(-7.2 - k, -15.0, back), lerpf(0.3, -1.0, back), lerpf(0.85, 5.0, back)), Vector3(lerpf(0.0, -1.5, back), 0, lerpf(1.75, 0.9, back)), 80.0 if tall else 48.0]}
+			var back: float = _ease((k - 0.52) / 0.44)
+			var down: float = _ease((k - 0.22) / 0.26)  # first the whole planet, then the ground
+			return [Vector3(lerpf(-7.2 - k, -15.0, back), lerpf(0.3, -1.0, back), lerpf(0.85, 5.0, back)), Vector3(lerpf(0.0, -1.5, back), 0, lerpf(lerpf(2.9, 1.75, down), 0.9, back)), 80.0 if tall else lerpf(54.0, 48.0, down)]}
 
 
 ## His hand on the neck of one of them.
@@ -127,22 +128,22 @@ func _walk() -> Dictionary:
 
 ## All of them running, seen from the side.
 func _run() -> Dictionary:
-	return {"seconds": 5.0, "before": 0.6, "luck": 27, "slow": 0.85, "lead": 5.0, "calls": [40], "loose": 0.8,
+	return {"seconds": 5.0, "before": 0.6, "luck": 21, "slow": 0.85, "lead": 5.0, "calls": [40], "loose": 0.8,
 		"man": func(t: float) -> Array: return [-26.0 + 6.6 * t, -1.5, 0.0],
 		"pack": [[1.2, 3.4], [-1.8, -2.4], [-1.2, 6.2], [-3.2, 2.2], [-5.4, -3.8], [-4.4, 5.2], [-5.8, -0.4], [-7.0, 3.0], [-8.8, -2.4], [-9.2, 1.0]],
 		"camera": func(k: float) -> Array:
 			var at: float = -26.0 + 6.6 * 0.85 * 5.0 * k
-			return [Vector3(at + lerpf(-3.4, 4.5, k), -10.0, lerpf(1.2, 1.8, k)), Vector3(at - 2.6, -1.0, 1.0), 84.0 if tall else 48.0]}
+			return [Vector3(at + lerpf(-3.4, 4.5, k), -10.0, lerpf(2.3, 2.8, k)), Vector3(at - 2.6, -1.0, 0.9), 84.0 if tall else 48.0]}
 
 
 ## He stops and looks out over his world, and the camera rises.
 func _home() -> Dictionary:
-	return {"seconds": 7.5, "luck": 35, "before": 1.0, "lead": 0.0, "calls": [96], "loose": 0.7,
+	return {"seconds": 7.5, "luck": 40, "before": 1.0, "lead": 0.0, "calls": [96], "loose": 0.7,
 		"man": func(t: float) -> Array: return [-3.0 + 3.0 * _ease((t + 1.0) / 3.2), 0.0, 0.0],
 		"pack": [[3.4, -2.6], [3.0, 3.0], [0.6, -4.2], [0.2, 4.4], [6.4, -3.6], [6.0, 4.0], [0.8, -7.4], [0.4, 7.6], [-2.6, -3.4], [-2.8, 3.8]],
 		"camera": func(k: float) -> Array:
 			var high: float = _ease(k)
-			return [Vector3(lerpf(-9.5, -15.0, high), lerpf(1.0, 0.0, high), lerpf(1.5, 7.5, high)), Vector3(0, 0, lerpf(2.2, 5.5, high)), 82.0 if tall else 56.0]}
+			return [Vector3(lerpf(-9.5, -16.5, high), lerpf(1.0, 0.0, high), lerpf(1.5, 5.2, high)), Vector3(0, 0, lerpf(2.2, 8.0, high)), 82.0 if tall else lerpf(56.0, 64.0, high)]}
 
 
 # --- Getting ready ---
@@ -324,7 +325,7 @@ func _make_room(delta: float, t: float) -> void:
 	for i: int in pack.size():
 		if push[i] != Vector3.ZERO:
 			var b: Creatures.Beast = c.beasts[pack[i]]
-			b.pos = _ground(b.pos + (push[i] * 4.0).limit_length(2.2) * delta)
+			b.pos = _ground(b.pos + (push[i] * 4.0).limit_length(3.2) * delta)
 
 
 func _aside(way: Vector3, other: Vector3) -> Vector3:
