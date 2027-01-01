@@ -10,7 +10,7 @@
 
 | Version | What |
 |---|---|
-| next | Herds of Tenontosaurus: they graze, run away together and whip their tail. Deinonychus hunts the young ones |
+| 2.1 | Outdoor sounds and the voice of Deinonychus. Herds of Tenontosaurus: they graze, run away together and whip their tail. Deinonychus hunts the young ones |
 | 2.0 | Suchomimus, the first boss, with his sounds, his arena at the center of the Earth and the cave that leads there. Settings for window, resolution, graphics and sound |
 | 1.1 | Players always keep all their items when they die. More room for the name of a new world |
 | **1.0** | **First major version.** On GitHub, automatic updates, a choice of time periods. Everything below was a test version |
