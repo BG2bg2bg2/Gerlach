@@ -92,9 +92,22 @@ func _put_to_sleep() -> Creatures.Beast:
 			right_used = true
 			await a._until(func() -> bool: return p.hands._rest <= 0.0, 5.0)
 			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), true)
-			await _aim(func() -> Vector3: return herd.middle(b), 1.0)
-			ok(p.hands.pull == 1.0, "holding the right button aims the dart")
+			# In game time: on a slow computer a second on the clock is much less in the game.
+			var thrown: int = p.hands.throws
+			await a._until(func() -> bool: return p.hands.pull > 0.0, 10.0)
+			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), true)
+			await _wait(1.0)
+			ok(p.hands.pull == 0.0 and p.hands.throws == thrown, "the left button cancels it, and does not throw while it is held")
+			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), false)
 			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), false)
+			ok(p.hands.throws == thrown, "letting go after that throws nothing")
+			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), true)
+			var pull_limit: int = Time.get_ticks_msec() + 15000
+			while p.hands.pull < 1.0 and Time.get_ticks_msec() < pull_limit:
+				await _aim(func() -> Vector3: return herd.middle(b), 0.05)
+			ok(p.hands.pull == 1.0, "holding the right button aims the dart, pulled back %.2f" % p.hands.pull)
+			await a._mouse(MOUSE_BUTTON_RIGHT, _middle(), false)
+			ok(p.hands.throws == thrown + 1, "letting go throws it")
 		else:
 			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), true)
 			await a._mouse(MOUSE_BUTTON_LEFT, _middle(), false)
@@ -372,6 +385,23 @@ func _check_layout() -> void:
 		if r.position.x < box.position.x or r.end.x > box.end.x or (wide > r.size.x + 1.0 and not wraps):
 			cut.append(c.text)
 	ok(cut.is_empty(), "no text is cut off %s" % cut)
+	if not bag.tames.is_visible_in_tree():
+		return
+	var list: TameList = bag.tames
+	var view: Rect2 = list.scroll.get_global_rect()
+	var bar: VScrollBar = list.scroll.get_v_scroll_bar()
+	print("       window %s, list %s, rows %.0f high, scroll bar %s" % [box, view, list._rows.size.y, bar.get_global_rect()])
+	for b: Button in [list.all_out, list.all_back]:
+		print("       button \"%s\" %s %s" % [b.text, b.get_global_rect(), "disabled" if b.disabled else "enabled"])
+		ok(box.encloses(b.get_global_rect()) and b.get_global_rect().end.y <= view.position.y, "\"%s\" is completely inside the window, above the list" % b.text)
+	ok(not list.all_out.get_global_rect().intersects(list.all_back.get_global_rect()), "the two buttons do not overlap")
+	ok(box.encloses(view), "the list is inside the window")
+	if list._rows.size.y > view.size.y:
+		ok(bar.is_visible_in_tree() and bar.size.x >= 6.0 and box.encloses(bar.get_global_rect()), "a long list shows its scroll bar, %.0f wide" % bar.size.x)
+		for row: Node in list._rows.get_children():
+			if row.get_global_rect().end.x > bar.get_global_rect().position.x:
+				ok(false, "the scroll bar covers a row")
+				break
 
 
 func _to_open_place() -> void:
