@@ -1246,7 +1246,9 @@ func look_tour() -> void:
 		await _cast_photo(start, land)
 	if m.args.has("models"):
 		await _choice_photos(start, land, str(m.args.models))
-	if m.args.has("film"):
+	if m.args.has("film") and m.args.has("raptors"):
+		await PackFilm.new().run(m, m.args.shot)
+	elif m.args.has("film"):
 		var open: Vector3 = _open_place(start, land)
 		await _go(open - land * 7.0 + w.up_at(open) * 1.5)
 		await CreatureFilm.new().run(m, open, land, m.args.shot)
