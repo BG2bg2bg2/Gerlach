@@ -10,7 +10,7 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Suchomimus, the boss | yes | yes | no |
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
-| Tenontosaurus | yes | yes | four designs made, James picks one |
+| Tenontosaurus | yes, design 3 (River) | yes | model and movements done, not living in the world yet |
 
 **Next card:** Sauropelta.
 
@@ -58,3 +58,5 @@ Lived 115-108 million years ago in western North America, the same time and plac
 | Deinonychus teeth and bones are often found with it, mostly with half-grown ones. | Maxwell and Ostrom 1995 | Deinonychus hunts young ones. A pack hunt on adults is debated |
 
 Scaly skin is likely from relatives. Colors are our choice.
+
+**Our model:** 6.5 m long, back 1.80 m high, about 1.5 tonnes by volume. That is heavier than the newest estimate (about 1 tonne) but inside the range of all studies. It walks on four legs up to about 2 m/s and runs on two.
