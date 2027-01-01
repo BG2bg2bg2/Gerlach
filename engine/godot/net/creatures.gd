@@ -63,6 +63,7 @@ class Beast:
 	var rest: Dictionary = {}      # attack -> seconds until it may be used again
 	var struck: Dictionary = {}    # players hit by this charge
 	var clock_awake: float = 0.0
+	var shown: bool = false        # its entrance was played, see scenes.gd
 	# On every computer
 	var max_health: float
 
@@ -626,6 +627,8 @@ func touching(pos: Vector3) -> Beast:
 
 ## "from" is where the hit came from, when it was not a player. "helper" is the tame that struck, if one did.
 func hurt_beast(b: Beast, damage: float, by: int, from: Vector3 = Vector3.INF, torpor: float = 0.0, helper: Beast = null) -> void:
+	if session.scenes.safe(b.pos):
+		return
 	if b.owner != 0:
 		session.tames.hurt(b, damage, by)
 		return

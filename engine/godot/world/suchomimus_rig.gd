@@ -27,6 +27,7 @@ const STRIKES: Dictionary = {
 
 signal stepped(strength: float)          # a foot came down
 
+var dip: float = 0.0                     # a scene can hold it under water, in metres
 var _now: Array = CALM.duplicate()
 var _step: float = 0.0
 var _clock: float = 0.0
@@ -147,7 +148,7 @@ func animate(delta: float, speed: float, state: int) -> void:
 	var mix: float = maxf(soft - absf(a - b), 0.0) / soft
 	var high: float = rest("toes0").y - minf(a, b) + mix * mix * soft * 0.25
 	_ride = lerpf(_ride, high, 1.0 - exp(-delta * 4.0)) if going > 0.05 else high
-	model.position = Vector3(0, sink + lerpf(high, _ride, 0.7 * _pace), 0)
+	model.position = Vector3(0, sink - dip + lerpf(high, _ride, 0.7 * _pace), 0)
 
 
 ## Where the middle of the mouth is now, in the world. For effects.

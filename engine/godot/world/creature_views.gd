@@ -9,6 +9,7 @@ var bars: Dictionary = {}          # id -> HealthBar
 var sleep_bars: Dictionary = {}    # id -> HealthBar, purple, for drugged wild ones
 var aimed: int = 0                 # the creature under the crosshair
 var effects: BossEffects
+var acting: Dictionary = {}        # id -> the state shown instead of the real one, during a scene
 
 ## The body and way of moving of each creature: "rig" in creatures.json, or else its own name.
 ## A rig is a BoneRig with setup(id), animate(delta, speed, state) and flinch().
@@ -127,4 +128,4 @@ func _process(delta: float) -> void:
 			continue
 		_followers[id].move(rig, goal, delta)
 		# Asleep it lies on its side.
-		rig.animate(delta, _followers[id].speed, Creatures.DEAD if b.state == Creatures.ASLEEP else b.state)
+		rig.animate(delta, _followers[id].speed, Creatures.DEAD if b.state == Creatures.ASLEEP else int(acting.get(id, b.state)))

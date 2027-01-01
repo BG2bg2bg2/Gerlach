@@ -219,6 +219,13 @@ func _attack(weapon: Dictionary) -> void:
 		session.nature.ask_work(thing)
 
 
+## Puts everything down at once, without throwing it.
+func rest() -> void:
+	_swing_left = 0.0
+	_let_go()
+	_stop()
+
+
 func _stop() -> void:
 	_timer = 0.0
 	_kind = -1

@@ -52,6 +52,13 @@ func run() -> void:
 	var l: Lair = w.lair
 	var up: Vector3 = w.up_at(l.mouth)
 	var into: Vector3 = (l.foot - l.mouth).normalized()
+	if str(m.args.boss) == "film":
+		# Straight to the island: nothing of the way there is needed.
+		herd.enabled = false
+		await a._go(l.on_land((Lair.UP * Lair.SEA + Vector3(3, 0, 12)).normalized()) + Lair.UP)
+		await SceneFilm.new().run(m, str(m.args.shot))
+		get_tree().quit()
+		return
 	# The place from outside
 	var far: Vector3 = w.surface_near(l.mouth - into * 60.0 + up * 5.0)
 	p.flying = true

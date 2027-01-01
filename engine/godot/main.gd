@@ -2,6 +2,7 @@ extends Node3D
 ## First hunt. Command line options go after "--":
 ##   --boss[=look] --shot=FOLDER   down the cave and through the whole boss fight, or only photos of it
 ##   --tame_play[=menu] --shot=FOLDER   tames a raptor and uses the Tames page with real keys, or only the page
+##   --boss=film --fixed-fps 24    films the entrance of the boss picture by picture
 ##   --keys --shot=FOLDER   presses real keys and drags real items
 ##   --scan --shot=FOLDER   tries the scanner at several places
 ##   --look --shot=FOLDER [--seed=N] [--preset=P]   the same views every time, to compare graphics
@@ -22,6 +23,7 @@ var scanner: Scanner
 var grass_views: GrassViews
 var lair_views: LairViews
 var sounds: Sounds
+var movie: MovieScene
 var _swings: int = 0
 var scan_choices: Array[String] = [""]   # in the order of the wheel, "" is all ore
 var target: Dictionary = {}   # what E would do now
@@ -281,6 +283,10 @@ func _on_world_ready() -> void:
 	var lair_sounds: LairSounds = LairSounds.new()
 	add_child(lair_sounds)
 	lair_sounds.setup(sounds, creature_views)
+	movie = MovieScene.new()
+	add_child(movie)
+	movie.setup(self)
+	session.scenes.enabled = args.has("scenes") or not _automatic()
 	scanner = Scanner.new()
 	add_child(scanner)
 	scanner.setup(session, player)
@@ -752,6 +758,8 @@ func _update_sky() -> void:
 
 
 func _use_hands(delta: float) -> void:
+	if player.watching:
+		return
 	var left: bool = int(player.auto.get("hold", -1)) == DigRules.DIG
 	var right: bool = int(player.auto.get("hold", -1)) == DigRules.FILL
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

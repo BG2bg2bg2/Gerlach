@@ -43,6 +43,9 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 		return
 	if not herd._stay_on_ground(b, dt):
 		return
+	if herd.session.scenes.holds(b):
+		b.state = Creatures.IDLE
+		return
 	var others: Array = _fighters(b, rules)
 	for name: String in b.rest:
 		b.rest[name] = float(b.rest[name]) - dt
@@ -60,6 +63,9 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 			# It lies in the water until someone comes close, or has looked around for a while.
 			b.clock_awake += dt
 			if b.pos.distance_to(at) < float(rules.sight) or b.clock_awake > float(rules.patience_s) or b.health < b.max_health:
+				# Its entrance comes first. Afterwards it wakes the usual way.
+				if herd.session.scenes.start("boss_entrance", b):
+					return
 				b.clock_awake = 0.0
 				_fit_to(b, rules, others.size())
 				herd._set_state(b, Creatures.ALERT, float(rules.roar_s))

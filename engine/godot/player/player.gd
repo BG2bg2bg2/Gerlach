@@ -48,6 +48,7 @@ var eye_under: bool = false
 var third_person: bool = false
 var camera_distance: float = 3.4
 var dead: bool = false
+var watching: bool = false         # a scene plays: no controls, and the body is filmed from outside
 var tired: bool = false
 var pitch: float = 0.0
 var yaw_input: float = 0.0
@@ -209,13 +210,14 @@ func _physics_process(delta: float) -> void:
 		_check_buried()
 	_check_cover(delta, up)
 	_place_camera(delta)
-	eye_under = session.world.is_water(camera.global_position)
+	var film: Camera3D = get_viewport().get_camera_3d() if watching else camera
+	eye_under = session.world.is_water(film.global_position)
 	var hit: Dictionary = aim()
 	marker_on = not hit.is_empty() and not dead
-	marker.visible = marker_on and show_marker
+	marker.visible = marker_on and show_marker and not watching
 	if marker_on:
 		marker.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * brush), hit.position)
-	body.visible = third_person or dead
+	body.visible = third_person or dead or (watching and film.global_position.distance_to(head()) > 1.0)
 	body.hold(hands.held(), session.life.items)
 	body.animate(delta, velocity.length(), doing(), pitch)
 	_show_view_item(delta)
@@ -239,7 +241,7 @@ func _show_view_item(delta: float) -> void:
 			old.queue_free()
 		if item != "":
 			view_item.add_child(ItemModels.held(item, Color(str(session.life.items[item].color))))
-	view_item.visible = not third_person and not dead
+	view_item.visible = not third_person and not dead and not watching
 	_swing = _swing + delta * 7.5 if hands.busy else move_toward(_swing, 0.0, delta * 20.0)
 	_sway += delta * velocity.length()
 	var push: float = absf(sin(_swing)) if hands.busy else 0.0
@@ -256,7 +258,7 @@ func _show_view_item(delta: float) -> void:
 
 func _read_keys() -> Dictionary:
 	var k: Dictionary = {"dir": Vector2.ZERO, "fast": false, "jump": false, "low": false}
-	if dead:
+	if dead or watching:
 		return k
 	if not auto.is_empty():
 		k.merge(auto, true)
