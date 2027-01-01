@@ -1,7 +1,7 @@
 # Dino Space Game (James's world)
 
 <p align="center">
-  <a href="docs/pictures/tenontosaurus.mp4"><img src="docs/pictures/tenontosaurus.gif" width="800" alt="A Tenontosaurus grazes, walks on four legs, runs on two and whips its tail"></a><br>
+  <a href="docs/pictures/tenontosaurus.mp4"><img src="docs/pictures/tenontosaurus.gif" width="640" alt="A Tenontosaurus grazes, walks on four legs, runs on two and whips its tail"></a><br>
   <b>Coming soon: Tenontosaurus.</b> Filmed in the game world. <a href="docs/pictures/tenontosaurus.mp4">Watch the full film</a>
 </p>
 
