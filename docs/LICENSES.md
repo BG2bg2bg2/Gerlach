@@ -20,4 +20,5 @@ Everything used in the game is listed here before it is kept. If it cannot be so
 | Sculpting tools: numpy, scipy, numba, scikit-image, xatlas, fast-simplification, Pillow | Only used to make the models, not in the game | BSD and MIT style | Yes | 2026-12-30 |
 | Krea 2 Turbo (Krea.ai) | Pictures of dinosaurs: scale cards, and the pictures that models are made from | Krea 2 Community License v1, 22 June 2026: we own the pictures; selling is allowed while total yearly revenue is under 1 million US dollars, above that a paid license is needed | Yes, with that limit | 2026-12-31 |
 | Z-Image Turbo (Tongyi-MAI) | Concept pictures for choosing the art style, not in the game | Apache-2.0 | Yes | 2026-12-30 |
+| Krea 2 Turbo (Krea.ai) | Pictures of the timeline in `ideas/james/timeline-of-life/`, not in the game | [Krea 2 Community License](https://www.krea.ai/krea-2-licensing) | Only while yearly revenue is under $1,000,000; above that a paid license is needed | 2026-12-31 |
 | Other ComfyUI image and music models | Art and audio | To check for each model | | |
