@@ -39,6 +39,10 @@ func run() -> void:
 	else:
 		await _darts()
 		var b: Creatures.Beast = await _put_to_sleep()
+		if b.state != Creatures.ASLEEP:
+			print("TAMEPLAY stopped, the rest needs a sleeping raptor")
+			get_tree().quit(1)
+			return
 		await _feed(b)
 		await _saddle()
 		await _back_and_out()
@@ -82,7 +86,7 @@ func _put_to_sleep() -> Creatures.Beast:
 	await _photo("wild_raptor")
 	var shot_bar: bool = false
 	var right_used: bool = false
-	var limit: int = Time.get_ticks_msec() + 60000
+	var limit: int = Time.get_ticks_msec() + 300000  # a busy computer draws one picture a second
 	while b.state != Creatures.ASLEEP and m.session.life.inventory.has("tranq_dart") and Time.get_ticks_msec() < limit:
 		var far: float = b.pos.distance_to(p.head())
 		# A dart falls a little on its way, and the animal keeps moving.
