@@ -9,7 +9,7 @@ Big moments are short scenes with a movie camera (James, 1 January 2027: always 
 5. **While watching:** black bars at the top and bottom, no game display, and no controls except skipping and the menu. What a player was holding or pulling back is let go without being used.
 6. **Skipping:** Space. Alone it ends at once. Together it takes the votes of more than half of those who watch: 2 of 2, 2 of 3, 3 of 4. Everybody has one vote and sees the count. When someone stops watching, their vote is gone and the number needed is worked out again.
 7. **The end:** the camera glides from behind the player's shoulder into the player's own view, turned toward the main actor.
-8. **Nobody gets stuck.** The server and each computer have their own time limit. A player stops watching at once who dies, goes far away, loses the connection or opens the menu; the others go on. The scene stops for everybody when the actor disappears, dies or gets an owner, or when nobody watches any more.
+8. **Nobody gets stuck.** The server and each computer have their own time limit. A player stops watching at once who dies, goes far away, loses the connection or opens the menu; the others go on. The scene stops for everybody when the actor disappears, dies, falls asleep or gets an owner, or when nobody watches any more.
 9. Scenes can be switched off for automatic tests. Everything then happens as if the scene had just ended.
 
 ## The boss wakes

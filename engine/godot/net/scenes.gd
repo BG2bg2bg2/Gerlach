@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 func tick(delta: float) -> void:
 	left -= delta
 	var b: Creatures.Beast = session.creatures.beasts.get(actor)
-	if b == null or b.state == Creatures.DEAD or b.owner != 0:
+	if b == null or b.state in [Creatures.DEAD, Creatures.ASLEEP] or b.owner != 0:
 		_stop(true)
 		return
 	for id: int in viewers.duplicate():
