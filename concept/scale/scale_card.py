@@ -1,4 +1,4 @@
-"""Cards that show a dinosaur next to an average man, to scale. Pictures: Z-Image Turbo (Apache-2.0) on the ComfyUI server; the size is measured here.
+"""Cards that show a dinosaur next to an average man, to scale. Animals: Krea 2 Turbo through painters.py. Man and land: Z-Image Turbo. The size is measured here.
 usage: scale_card.py paint NAME [seeds]     paints and cuts out the animal, writes cut/NAME_SEED.png and a sheet to choose from
        scale_card.py card NAME [seed]       writes cards/NN-NAME.png
 All facts come from dinos.json. NAME 'man' or 'land' paints the man or the background."""
@@ -44,8 +44,19 @@ def feet(im):
     a = np.asarray(im)[..., 3] > 128; h = a.shape[0]; low = a[int(h * .965):].any(0); x = np.nonzero(low)[0]; return x.min(), x.max()
 
 
+def longer_tail(im, until, times):
+    """Painters make long tails too short. Lengthens the tail (the left part, up to `until` of the width) `times` over, and leaves the rest alone.
+    The change grows slowly from the hips, so no step shows."""
+    a = np.asarray(im).astype(float); w = a.shape[1]; n0 = int(until * w); new = round(n0 * times); ramp = .35
+    t = (np.arange(new) + .5) / new; soft = np.clip((1 - t) / ramp, 0, 1); speed = 1 + (soft * soft * (3 - 2 * soft)) * 50; lo, hi = 0., 1.
+    for _ in range(60):  # how much faster the tip is stretched, so that the tail still ends exactly at the hips
+        k = (lo + hi) / 2; step = 1 - k * (speed - 1) / 50; lo, hi = (k, hi) if step.sum() > n0 else (lo, k)
+    at = np.cumsum(step) - step / 2; at *= (n0 - .5) / at[-1]; i = np.clip(at.astype(int), 0, w - 2); f = (at - i)[None, :, None]; a[..., :3] *= a[..., 3:] / 255
+    tail = a[:, i] * (1 - f) + a[:, i + 1] * f; out = np.concatenate([tail, a[:, n0:]], 1); out[..., :3] *= 255 / np.maximum(out[..., 3:], 1); return Image.fromarray(np.clip(out + .5, 0, 255).astype('uint8'), 'RGBA')
+
+
 def card(name, seed):
-    d = json.load(open('dinos.json'))[name]; W, H, ground = 1600, 1200, 985; beast = Image.open('cut/%s_%s.png' % (name, seed)); man = Image.open('cut/man.png'); beast = beast.transpose(Image.FLIP_LEFT_RIGHT) if d.get('flip') else beast
+    d = json.load(open('dinos.json'))[name]; W, H, ground = 1600, 1200, 985; beast = Image.open('cut/%s_%s.png' % (name, seed)); man = Image.open('cut/man.png'); beast = beast.transpose(Image.FLIP_LEFT_RIGHT) if d.get('flip') else beast; beast = longer_tail(beast, *d['tail']) if d.get('tail') else beast
     # The picture is as wide as the animal is long, a little less because no neck and tail are perfectly straight.
     wide = d['length'] * d.get('straight', .96); room = W - 90; gap = .55; man_wide = 1.75 * man.width / man.height; ppm = min(room / (wide + gap + man_wide), 600 / max(d.get('tall', 0), wide * beast.height / beast.width), 330)
     b = beast.resize((round(wide * ppm), round(wide * ppm * beast.height / beast.width)), Image.LANCZOS); m = man.resize((round(man_wide * ppm), round(1.75 * ppm)), Image.LANCZOS); tall = b.height / ppm
@@ -79,8 +90,9 @@ if __name__ == '__main__':
     elif name == 'land':
         for s in (1, 2, 3): paint(LAND, 1536, 1152, s, False).save('cut/land_%d.png' % s)
     else:
+        import painters
         d = json.load(open('dinos.json'))[name]; seeds = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else [1, 2, 3, 4]; pics = []
-        for s in seeds: im = paint(LOOK.format(side='right', text=d['look']), *d.get('canvas', (1536, 768)), s); im.save('cut/%s_%d.png' % (name, s)); pics.append(im); print('%s seed %d: height is %.2f of the length' % (name, s, im.height / im.width))
+        for s in seeds: im = painters.paint('krea', LOOK.format(side='right', text=d['look']), s, size=d.get('canvas', (2304, 1088)), cut=True)[0]; im.save('cut/%s_%d.png' % (name, s)); pics.append(im); print('%s seed %d:' % (name, s), painters.measure(im))
         sheet = Image.new('RGB', (1500, 20 + 620 * ((len(pics) + 1) // 2)), (225, 228, 228)); dr = ImageDraw.Draw(sheet)
         for i, p in enumerate(pics): p = p.copy(); p.thumbnail((730, 580)); sheet.paste(p, (i % 2 * 750 + 10, i // 2 * 620 + 40), p); dr.text((i % 2 * 750 + 12, i // 2 * 620 + 8), 'Number %d' % seeds[i], font=font(24), fill='black')
         sheet.save('cut/sheet_%s.png' % name)
