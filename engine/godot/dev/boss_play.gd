@@ -34,6 +34,21 @@ func run() -> void:
 	a._keys()
 	await a._until(func() -> bool: return p.settled, 60.0)
 	m.use_preset(m.args.get("preset", "medium"))
+	if str(m.args.boss) == "jump":
+		for go: int in 2:
+			m._jump_to_boss()
+			await a._until(func() -> bool: return w.in_lair(p.global_position) and p.settled and not m.hud.travelling, 40.0)
+			await _wait(1.0)
+			ok(w.in_lair(p.global_position) and p.grounded() and p.rescues == 0, "the test key leads to the arena")
+			ok(p.hands.held() == "claw_spear" and int(life.inventory.get("claw_spear", 0)) == 3, "with spears in hand")
+			ok(float(life.stats.health) >= 99.0 and herd.the_boss() != null, "healthy, and the boss is there")
+			life.hurt_player(1, 1000.0, "suchomimus")
+			await _wait(0.5)
+			life.ask("wake")
+			await a._until(func() -> bool: return not p.dead and p.settled and not w.in_lair(p.global_position), 40.0)
+		print("JUMP %d problems" % bad.size())
+		get_tree().quit(bad.size())
+		return
 	var l: Lair = w.lair
 	var up: Vector3 = w.up_at(l.mouth)
 	var into: Vector3 = (l.foot - l.mouth).normalized()

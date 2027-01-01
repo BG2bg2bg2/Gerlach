@@ -415,6 +415,15 @@ func _request(what: String, number: int, item: String) -> void:
 				session._tell_refused.rpc_id(id, answer)
 		"drop":
 			session.drops.pick_up(number, id, at)
+		"boss_test":
+			# For trying out the fight: healthy, armed and at the arena at once. Never in a version for everyone.
+			var there: Lair = session.world.lair
+			if not test_build() or there == null or session.world.in_lair(at):
+				return
+			p.stats = SurvivalRules.fresh(cfg)
+			_vitals.rpc_id(id, p.stats)
+			_give(id, {"claw_spear": 3, "raw_meat": 10})
+			_take_to.rpc_id(id, there.arrival)
 		"gate":
 			# 0 leads down to the center of the Earth, 1 back up.
 			var lair: Lair = session.world.lair
@@ -425,6 +434,11 @@ func _request(what: String, number: int, item: String) -> void:
 			var loot: Dictionary = session.creatures.gather(number, at)
 			if not loot.is_empty():
 				_give(id, loot)
+
+
+## Only a copy that someone works on, or a build with "Test" in the name of its file, has the boss test key.
+static func test_build() -> bool:
+	return not OS.has_feature("template") or OS.get_executable_path().get_file().contains("Test")
 
 
 ## Server: a creature hurt this player.

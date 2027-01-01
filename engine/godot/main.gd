@@ -426,6 +426,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				player.rescue()
 			KEY_T:
 				_jump_to_friend()
+			KEY_B:
+				_jump_to_boss()
 
 
 func _process(delta: float) -> void:
@@ -611,6 +613,20 @@ func _on_woke(at: Vector3) -> void:
 	player.dead = false
 	player.pitch = 0.0
 	player.place(at + session.world.up_at(at) * 1.5)
+
+
+func _jump_to_boss() -> void:
+	if not Life.test_build() or session.world.lair == null or session.world.in_lair(player.global_position):
+		return
+	session.life.ask("boss_test")
+	var limit: int = Time.get_ticks_msec() + 3000
+	while not session.life.inventory.has("claw_spear") and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	if not session.life.inventory.has("claw_spear"):
+		return
+	if player.hands.bar.find("claw_spear") < 0:
+		player.hands.put(0, "claw_spear")
+	player.hands.select(player.hands.bar.find("claw_spear"))
 
 
 func _jump_to_friend() -> void:
