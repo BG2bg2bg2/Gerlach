@@ -10,6 +10,7 @@ signal hurt
 signal world_items_changed
 signal gained(item: String, count: int)
 signal bar_came                      # my hotbar as the server remembers it
+signal moved_to(at: Vector3)            # a gate took me somewhere else
 signal start_at(pose: Dictionary)     # the server remembers where I was
 
 const TICK: float = 0.25
@@ -143,13 +144,16 @@ func to_save() -> Dictionary:
 	var saved_taken: Array = []
 	for i: int in taken:
 		saved_taken.append({"number": i, "back_in_s": maxf(0.0, (REGROW_MS - (now - int(taken[i]))) / 1000.0)})
-	return {"players": all, "taken": saved_taken, "nature": session.nature.to_save(), "drops": session.drops.to_save()}
+	return {"players": all, "taken": saved_taken, "nature": session.nature.to_save(), "drops": session.drops.to_save(),
+		"boss": {"beaten": session.creatures.boss_beaten, "back_in_s": session.creatures.boss_back_s}}
 
 
 func restore(save: Dictionary) -> void:
 	away = save.get("players", {}).duplicate(true)
 	session.nature.restore(save.get("nature", []))
 	session.drops.restore(save.get("drops", []))
+	session.creatures.boss_beaten = int(save.get("boss", {}).get("beaten", 0))
+	session.creatures.boss_back_s = float(save.get("boss", {}).get("back_in_s", 0.0))
 	for b: Dictionary in save.get("bags", []):
 		# Until version 1.0 players dropped a bag when they died. Whoever lost it gets it back.
 		var owner: Dictionary = away.get_or_add(str(b.owner_key), {"name": b.owner, "alive": false, "items": {}})
@@ -234,7 +238,9 @@ func dig_job(item: String, carried: Dictionary, op: PackedInt32Array) -> Diction
 	var rules: Dictionary = world.grounds[ground]
 	var tool: Dictionary = tool_of(item)
 	var problem: String = "ok"
-	if op[0] == DigRules.FILL:
+	if world.in_lair(DigRules.center(op)) or (world.lair != null and DigRules.center(op).distance_to(world.lair.gate) < Lair.ROOM + 2.0):
+		problem = "heart"
+	elif op[0] == DigRules.FILL:
 		if not PlanetWorld.FILLABLE.has(op[5]) or int(carried.get(rules.gives, 0)) < GroundRules.amount(radius):
 			problem = "no_material"
 	elif not GroundRules.allowed(tool, rules):
@@ -409,6 +415,12 @@ func _request(what: String, number: int, item: String) -> void:
 				session._tell_refused.rpc_id(id, answer)
 		"drop":
 			session.drops.pick_up(number, id, at)
+		"gate":
+			# 0 leads down to the center of the Earth, 1 back up.
+			var lair: Lair = session.world.lair
+			if lair == null or at.distance_to(lair.gate if number == 0 else lair.arrival) > REACH + 1.0:
+				return
+			_take_to.rpc_id(id, lair.arrival if number == 0 else lair.gate)
 		"gather":
 			var loot: Dictionary = session.creatures.gather(number, at)
 			if not loot.is_empty():
@@ -486,6 +498,11 @@ func _you_died(cause: String) -> void:
 func _wake_up(at: Vector3) -> void:
 	alive = true
 	woke.emit(at)
+
+
+@rpc("authority", "call_local", "reliable")
+func _take_to(at: Vector3) -> void:
+	moved_to.emit(at)
 
 
 @rpc("authority", "call_local", "reliable")

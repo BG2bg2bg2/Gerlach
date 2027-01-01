@@ -16,7 +16,10 @@ A beach, nearly naked, with a scanner and a drill. This is the first world anyon
 ## The boss: Suchomimus
 
 - Lives at the center of the Earth. Players find the cave, follow it down and fight it there.
-- (proposed) It fights at the edge of an underground sea, because the real animal hunted in shallow water.
+- It fights on an island in an underground sea, because the real animal hunted in shallow water. It wades, players swim.
+- (proposed) Five attacks with a warning pose each, three stages, and a moment of weakness after a charge that misses: `spec/boss.md`.
+- (proposed) Black skin with glowing fissures. It drops one huge thumb claw, which has no use yet.
+- (proposed) It returns 20 minutes after it was beaten.
 - Beating it opens the spaceship, which goes back to the first dinosaurs (world 2).
 
 ## Smaller bosses on the way

@@ -6,8 +6,9 @@ extends Node
 signal appeared(id: int)
 signal left(id: int)
 signal hit(id: int)
+signal boss_fell(id: int)
 
-enum { IDLE, ROAM, ALERT, CHASE, WINDUP, REST, FLEE, FLINCH, DEAD }
+enum { IDLE, ROAM, ALERT, CHASE, WINDUP, REST, FLEE, FLINCH, DEAD, CLAW, TAIL, STOMP, BRACE, CHARGE, WORN_OUT }   # from CLAW on only bosses
 
 const TICK: float = 0.05
 const BODY: float = 0.9            # height of the middle of the body
@@ -33,6 +34,12 @@ class Beast:
 	var flinched_at: int = -100000
 	var look_in: float = 0.0
 	var clock: float = 0.0
+	# Bosses
+	var stage: int = 1
+	var doing: String = ""         # the last attack
+	var rest: Dictionary = {}      # attack -> seconds until it may be used again
+	var struck: Dictionary = {}    # players hit by this charge
+	var clock_awake: float = 0.0
 	# On every computer
 	var max_health: float
 
@@ -49,17 +56,21 @@ var _spawn_timer: float = 6.0
 var _last_attack: Dictionary = {}  # peer id -> time in ms
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _start: Vector3
+var boss: BossMind
+var boss_back_s: float = 0.0       # server: seconds until a beaten boss returns
+var boss_beaten: int = 0           # how often this world has beaten it
 
 
 func setup() -> void:
 	kinds = WorldPack.read("creatures")
 	weapons = WorldPack.read("weapons")
 	_start = session.world.find_spawn()
+	boss = BossMind.new(self)
 
 
 func send_all_to(id: int) -> void:
 	for b: Beast in beasts.values():
-		_appear.rpc_id(id, b.id, b.kind, b.pos, b.dir, b.state, b.health)
+		_appear.rpc_id(id, b.id, b.kind, b.pos, b.dir, b.state, b.health, b.max_health)
 
 
 func middle(b: Beast) -> Vector3:
@@ -74,6 +85,7 @@ func _process(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_populate()
+	_call_boss(delta)
 	# Each creature has its own clock, so that they do not all think in the same frame.
 	for b: Beast in beasts.values():
 		b.clock = minf(b.clock + delta, TICK * 3.0)
@@ -106,6 +118,8 @@ func _populate() -> void:
 	var living: Array = _living(true)
 	for kind: String in kinds:
 		var rules: Dictionary = kinds[kind]
+		if rules.has("attacks"):
+			continue  # A boss has its own place.
 		_spawn_timer = float(rules.spawn_every_s)
 		for b: Beast in beasts.values():
 			if b.kind == kind and _nearest_player(b.pos) > float(rules.leave_beyond):
@@ -121,6 +135,36 @@ func _populate() -> void:
 				var spot: Vector3 = _spawn_spot(session.poses[id].origin, rules)
 				if spot != Vector3.INF:
 					spawn(kind, spot)
+
+
+## The boss is there as long as someone is in the lair.
+func _call_boss(delta: float) -> void:
+	boss_back_s = maxf(0.0, boss_back_s - delta)
+	var lair: Lair = session.world.lair
+	if lair == null or not kinds.has(WorldPack.boss()):
+		return
+	var here: bool = session.poses.values().any(func(p: Transform3D) -> bool: return session.world.in_lair(p.origin))
+	var there: Beast = the_boss()
+	if there == null and here and boss_back_s <= 0.0:
+		var id: int = spawn(WorldPack.boss(), lair.nest)
+		beasts[id].dir = (lair.arrival - lair.nest).normalized()
+	elif there != null and not here and there.state != DEAD and there.health >= there.max_health:
+		_leave.rpc(there.id)
+
+
+func the_boss() -> Beast:
+	for b: Beast in beasts.values():
+		if kinds[b.kind].has("attacks"):
+			return b
+	return null
+
+
+## The round pieces a body is made of: [[place, radius]]. Small creatures are one piece and a head.
+func part_places(b: Beast) -> Array:
+	var up: Vector3 = session.world.up_at(b.pos)
+	if not kinds[b.kind].has("parts"):
+		return [[middle(b), RADIUS], [b.pos + up * 1.55 + b.dir * 0.85, 0.42]]
+	return kinds[b.kind].parts.map(func(p: Array) -> Array: return [b.pos + b.dir * float(p[0]) + up * float(p[1]), float(p[2])])
 
 
 func _spawn_spot(near: Vector3, rules: Dictionary) -> Vector3:
@@ -149,7 +193,7 @@ func spawn(kind: String, at: Vector3) -> int:
 		return 0
 	var up: Vector3 = session.world.up_at(at)
 	var ahead: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized().rotated(up, _rng.randf() * TAU)
-	_appear.rpc(_next, kind, at, ahead, IDLE, float(kinds[kind].health))
+	_appear.rpc(_next, kind, at, ahead, IDLE, float(kinds[kind].health), float(kinds[kind].health))
 	var b: Beast = beasts[_next]
 	b.home = at
 	b.clock = _rng.randf() * TICK
@@ -167,6 +211,9 @@ func _set_state(b: Beast, state: int, seconds: float = 0.0) -> void:
 
 func _think(b: Beast, dt: float) -> void:
 	var rules: Dictionary = kinds[b.kind]
+	if rules.has("attacks"):
+		boss.think(b, rules, dt)
+		return
 	b.time -= dt
 	if b.state == DEAD:
 		_stay_on_ground(b, dt)
@@ -325,10 +372,10 @@ func _turn(b: Beast, toward: Vector3, speed: float, dt: float) -> float:
 	return absf(angle)
 
 
-func _room_at(ground: Vector3) -> bool:
+func _room_at(ground: Vector3, wade: float = 0.7) -> bool:
 	var world: PlanetWorld = session.world
 	var up: Vector3 = world.up_at(ground)
-	return world.tool.get_voxel_f_interpolated(ground + up * 0.9) > 0.12 and not world.is_water(ground + up * 0.7) and not session.nature.blocked(ground + up * 0.9, 0.35)
+	return world.tool.get_voxel_f_interpolated(ground + up * 0.9) > 0.12 and not world.is_water(ground + up * wade) and not session.nature.blocked(ground + up * 0.9, 0.35)
 
 
 ## The ground one step away. While chasing, it can also hop onto ledges.
@@ -339,9 +386,14 @@ func _footing(b: Beast, at: Vector3, drop: float) -> Vector3:
 	return ground
 
 
+## How deep this one dares to go into water.
+func _wade(b: Beast) -> float:
+	return float(kinds[b.kind].get("wade", 0.7))
+
+
 func _can_go(b: Beast, way: Vector3, drop: float) -> bool:
 	var ground: Vector3 = _footing(b, b.pos + way, drop)
-	return ground != Vector3.INF and _room_at(ground)
+	return ground != Vector3.INF and _room_at(ground, _wade(b))
 
 
 ## Walks toward something, going around obstacles. False if every way is blocked.
@@ -369,10 +421,10 @@ func _walk(b: Beast, toward: Vector3, speed: float, turn: float, dt: float, drop
 
 func _step(b: Beast, way: Vector3, speed: float, dt: float, drop: float) -> bool:
 	var next: Vector3 = _footing(b, b.pos + way * speed * dt, drop)
-	if next == Vector3.INF or not _room_at(next):
+	if next == Vector3.INF or not _room_at(next, _wade(b)):
 		# Right against a steep bank there is no footing halfway up, so hop over it in one go.
 		next = _footing(b, b.pos + way, drop) if b.state in [CHASE, FLEE] else Vector3.INF
-		if next == Vector3.INF or not _room_at(next):
+		if next == Vector3.INF or not _room_at(next, _wade(b)):
 			return false
 		b.pos = next
 		return true
@@ -390,13 +442,15 @@ func aimed_at(from: Vector3, ahead: Vector3, reach: float) -> int:
 	for b: Beast in beasts.values():
 		if b.state == DEAD:
 			continue
-		var to: Vector3 = middle(b) - from
-		var along: float = to.dot(ahead)
-		if along < -0.3 or to.length() > reach + RADIUS or to.length() > best:
-			continue
-		if (to - ahead * maxf(along, 0.0)).length() < RADIUS + 0.2:
-			best = to.length()
-			found = b.id
+		for part: Array in (part_places(b) if kinds[b.kind].has("parts") else [[middle(b), RADIUS]]):
+			var to: Vector3 = part[0] - from
+			var wide: float = part[1]
+			var along: float = to.dot(ahead)
+			if (along < -0.3 and to.length() > wide) or to.length() > reach + wide or to.length() - wide > best:
+				continue
+			if (to - ahead * maxf(along, 0.0)).length() < wide + 0.2:
+				best = to.length() - wide
+				found = b.id
 	return found
 
 
@@ -415,7 +469,12 @@ func _attack(id: int) -> void:
 	if b.state == DEAD:
 		return
 	var eye: Vector3 = session.poses[peer].origin + session.poses[peer].basis.y * 0.5
-	if eye.distance_to(middle(b)) > float(weapon.range) + RADIUS + LAG_ROOM or not session.world.clear_line(eye, middle(b)):
+	var nearest: Array = [middle(b), RADIUS]
+	if kinds[b.kind].has("parts"):
+		for part: Array in part_places(b):
+			if eye.distance_to(part[0]) - float(part[1]) < eye.distance_to(nearest[0]) - float(nearest[1]):
+				nearest = part
+	if eye.distance_to(nearest[0]) > float(weapon.range) + float(nearest[1]) + LAG_ROOM or not session.world.clear_line(eye, nearest[0]):
 		return
 	if may_swing(peer, weapon):
 		hurt_beast(b, float(weapon.damage), peer)
@@ -433,22 +492,30 @@ func may_swing(peer: int, weapon: Dictionary) -> bool:
 ## The living creature at this place, or null.
 func touching(pos: Vector3) -> Beast:
 	for b: Beast in beasts.values():
-		if b.state != DEAD and b.pos.distance_to(pos) < 4.0:
-			var up: Vector3 = session.world.up_at(b.pos)
-			# The body, and the neck and head in front of it.
-			if pos.distance_to(middle(b)) < RADIUS or pos.distance_to(b.pos + up * 1.55 + b.dir * 0.85) < 0.42:
-				return b
+		if b.state != DEAD and b.pos.distance_to(pos) < 9.0:
+			for part: Array in part_places(b):
+				if pos.distance_to(part[0]) < float(part[1]):
+					return b
 	return null
 
 
 func hurt_beast(b: Beast, damage: float, by: int) -> void:
 	var rules: Dictionary = kinds[b.kind]
+	var big: bool = rules.has("attacks")
+	if big:
+		damage *= BossMind.weakness(b, rules)
 	var left_over: float = maxf(0.0, b.health - damage)
 	_was_hit.rpc(b.id, left_over)
 	if left_over <= 0.0:
 		_set_state(b, DEAD, float(rules.body_s))
 		_died.rpc(b.id)
+		if big:
+			boss_beaten += 1
+			boss_back_s = float(rules.returns_s)
+			_boss_down.rpc(b.id, boss_beaten)
 		return
+	if big:
+		return  # Nothing interrupts a boss.
 	b.target = by
 	b.unseen = 0.0
 	if left_over < b.max_health * float(rules.flee_below) and not b.fled:
@@ -465,7 +532,7 @@ func hurt_beast(b: Beast, damage: float, by: int) -> void:
 
 ## Server: what gathering this body gives, or {} if that is not possible.
 func gather(id: int, from: Vector3) -> Dictionary:
-	if not beasts.has(id) or beasts[id].state != DEAD or beasts[id].pos.distance_to(from) > Life.REACH:
+	if not beasts.has(id) or beasts[id].state != DEAD or beasts[id].pos.distance_to(from) > Life.REACH + float(kinds[beasts[id].kind].get("body_size", 0.0)):
 		return {}
 	var loot: Dictionary = kinds[beasts[id].kind].loot
 	_leave.rpc(id)
@@ -503,7 +570,7 @@ func _moves(ids: PackedInt32Array, places: PackedVector3Array, states: PackedByt
 
 
 @rpc("authority", "call_local", "reliable")
-func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, health: float) -> void:
+func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, health: float, most: float) -> void:
 	if beasts.has(id):
 		return
 	var b: Beast = Beast.new()
@@ -513,7 +580,7 @@ func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, heal
 	b.dir = dir
 	b.state = state
 	b.health = health
-	b.max_health = float(kinds[kind].health) if kinds.has(kind) else health
+	b.max_health = most
 	beasts[id] = b
 	appeared.emit(id)
 
@@ -529,6 +596,20 @@ func _was_hit(id: int, health: float) -> void:
 	if beasts.has(id):
 		beasts[id].health = health
 		hit.emit(id)
+
+
+## A boss adapts to the number of players, and heals when everybody has left.
+@rpc("authority", "call_local", "reliable")
+func _grew(id: int, most: float) -> void:
+	if beasts.has(id):
+		beasts[id].max_health = most
+		beasts[id].health = most
+
+
+@rpc("authority", "call_local", "reliable")
+func _boss_down(id: int, times: int) -> void:
+	boss_beaten = times
+	boss_fell.emit(id)
 
 
 @rpc("authority", "call_local", "reliable")

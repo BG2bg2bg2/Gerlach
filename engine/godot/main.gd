@@ -1,5 +1,6 @@
 extends Node3D
 ## First hunt. Command line options go after "--":
+##   --boss[=look] --shot=FOLDER   down the cave and through the whole boss fight, or only photos of it
 ##   --keys --shot=FOLDER   presses real keys and drags real items
 ##   --scan --shot=FOLDER   tries the scanner at several places
 ##   --look --shot=FOLDER [--seed=N] [--preset=P]   the same views every time, to compare graphics
@@ -18,6 +19,7 @@ var nature_views: NatureViews
 var creature_views: CreatureViews
 var scanner: Scanner
 var grass_views: GrassViews
+var lair_views: LairViews
 var scan_choices: Array[String] = [""]   # in the order of the wheel, "" is all ore
 var target: Dictionary = {}   # what E would do now
 var died_at: int = 0
@@ -86,6 +88,8 @@ func _ready() -> void:
 	session.life.died.connect(_on_died)
 	session.life.woke.connect(_on_woke)
 	session.life.changed.connect(func() -> void: hud.show_life(session.life))
+	session.life.moved_to.connect(_on_gate)
+	session.creatures.boss_fell.connect(_on_boss_fell)
 	session.life.hurt.connect(func() -> void: hud.flash())
 	var autoplay: Autoplay = Autoplay.new()
 	autoplay.m = self
@@ -122,6 +126,13 @@ func _ready() -> void:
 		session.creatures.enabled = false
 		session.start_solo("round", 7)
 		autoplay.portraits()
+	elif args.has("boss"):
+		session.start_solo("round", int(args.get("seed", "7")))
+		var play: BossPlay = BossPlay.new()
+		play.m = self
+		play.a = autoplay
+		add_child(play)
+		play.run()
 	elif args.has("hunt"):
 		session.start_solo("round", int(args.get("seed", "7")))
 		autoplay.hunt_test()
@@ -240,6 +251,11 @@ func _on_world_ready() -> void:
 	add_child(grass_views)
 	grass_views.setup(session.world, player)
 	grass_views.use(float(presets[preset].grass_distance), float(presets[preset].grass_density))
+	lair_views = LairViews.new()
+	lair_views.name = "LairViews"
+	add_child(lair_views)
+	lair_views.setup(session.world)
+	lair_views.use_detail(int(presets[preset].detail))
 	scanner = Scanner.new()
 	add_child(scanner)
 	scanner.setup(session, player)
@@ -313,7 +329,7 @@ func _notification(what: int) -> void:
 
 
 func _automatic() -> bool:
-	return args.has("bench") or args.has("walk") or args.has("life") or args.has("join_shot") or args.has("save_test") or args.has("marathon") or args.has("tour") or args.has("hunt") or args.has("portraits") or args.has("look") or args.has("scan")
+	return args.has("bench") or args.has("walk") or args.has("life") or args.has("join_shot") or args.has("save_test") or args.has("marathon") or args.has("tour") or args.has("hunt") or args.has("boss") or args.has("portraits") or args.has("look") or args.has("scan")
 
 
 func use_preset(p: String) -> void:
@@ -327,6 +343,8 @@ func use_preset(p: String) -> void:
 		session.world.use_detail(detail)
 	if nature_views != null:
 		nature_views.use(float(presets[p].nature_distance), float(presets[p].model_distance))
+	if lair_views != null:
+		lair_views.use_detail(detail)
 	if grass_views != null:
 		grass_views.use(float(presets[p].grass_distance), float(presets[p].grass_density))
 	hud.say("Graphics: " + p, 1.5)
@@ -427,13 +445,70 @@ func _process(delta: float) -> void:
 	env.ambient_light_color = Color(0.62, 0.58, 0.52)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if player.covered > 0.5 else Environment.REFLECTION_SOURCE_SKY
 	sun.light_energy = lerpf(SUNLIGHT, SUNLIGHT if sun.shadow_enabled else 0.15, player.covered)
+	_update_lair(delta)
 	_update_avatars(delta)
 	_hud_timer += delta
 	if _hud_timer > 0.25:
 		_hud_timer = 0.0
 		hud.stats.text = "%d FPS   slowest frame %.1f ms\n%s   %s   %s\nDigs %d   Size %.2f m   Players %d%s%s" % [
 			Engine.get_frames_per_second(), _slowest(), RenderingServer.get_video_adapter_name(),
-			preset, _doing_text(), session.ops.size(), player.brush, maxi(1, session.poses.size()), _raptor_hint(), hosting]
+			preset, _doing_text(), session.ops.size(), player.brush, maxi(1, session.poses.size()), _raptor_hint() + _lair_hint(), hosting]
+
+
+## Light, shaking and the boss at the center of the Earth.
+func _update_lair(delta: float) -> void:
+	if lair_views.inside > 0.0:
+		env.ambient_light_energy = 1.35
+		env.ambient_light_sky_contribution = 0.0
+		env.ambient_light_color = Color(0.42, 0.52, 0.60)
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		sun.light_energy = 0.0
+		if not player.eye_under:
+			env.fog_density = 0.0065
+			env.fog_light_color = Color(0.25, 0.40, 0.46)
+	sun.visible = lair_views.inside < 0.5
+	hud.boss_bar.show_boss(session.creatures.the_boss() if session.world.in_lair(player.global_position) else null, session.creatures.kinds.get(WorldPack.boss(), {}), delta)
+	var shake: float = creature_views.effects.shake
+	player.camera.h_offset = sin(Time.get_ticks_msec() * 0.061) * shake * 0.22
+	player.camera.v_offset = sin(Time.get_ticks_msec() * 0.083 + 1.0) * shake * 0.22
+
+
+## A gate took me somewhere else: dark for a moment, until the ground there is ready.
+func _on_gate(at: Vector3) -> void:
+	hud.travelling = true
+	await get_tree().create_timer(0.35).timeout
+	player.flying = false
+	player.place(at + session.world.up_at(at) * 1.3)
+	# Look away from the gate, into the place.
+	if session.world.in_lair(at):
+		player.global_basis = Basis.looking_at((Lair.UP * at.length() - at).normalized(), session.world.up_at(at)).orthonormalized()
+		player.pitch = 0.0
+	var limit: int = Time.get_ticks_msec() + 15000
+	while not player.settled and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	hud.travelling = false
+	if session.world.in_lair(at):
+		hud.say("The center of the Earth", 4.0)
+
+
+func _on_boss_fell(_id: int) -> void:
+	hud.say("%s is beaten!" % session.creatures.kinds[WorldPack.boss()].name, 8.0)
+
+
+## Where the way down is, until players have real clues to follow.
+func _lair_hint() -> String:
+	var l: Lair = session.world.lair
+	if l == null or not l.has_way_in() or session.world.in_lair(player.global_position):
+		return ""
+	return "\nPillar of light: " + _way_to(l.mouth)
+
+
+func _way_to(at: Vector3) -> String:
+	var to: Vector3 = at - player.global_position
+	var side: float = to.dot(player.global_basis.x)
+	var ahead: float = -to.dot(player.global_basis.z)
+	var way: String = ("ahead" if ahead > 0.0 else "behind you") if absf(ahead) > absf(side) else ("to your right" if side > 0.0 else "to your left")
+	return "%d m, %s" % [roundi(to.length()), way]
 
 
 ## A pointer to the closest raptor, to help with testing.
@@ -441,7 +516,7 @@ func _raptor_hint() -> String:
 	var best: float = INF
 	var to: Vector3 = Vector3.ZERO
 	for b: Creatures.Beast in session.creatures.beasts.values():
-		if b.state != Creatures.DEAD and b.pos.distance_to(player.global_position) < best:
+		if b.kind == "raptor" and b.state != Creatures.DEAD and b.pos.distance_to(player.global_position) < best:
 			best = b.pos.distance_to(player.global_position)
 			to = b.pos - player.global_position
 	if best > 250.0:
@@ -484,7 +559,7 @@ func find_target() -> Dictionary:
 	var best_score: float = 1000.0
 	for b: Creatures.Beast in session.creatures.beasts.values():
 		if b.state == Creatures.DEAD:
-			var near: float = _reach_score(here, ahead, b.pos)
+			var near: float = _reach_score(here, ahead, b.pos + (here - b.pos).limit_length(float(session.creatures.kinds[b.kind].get("body_size", 0.0))))
 			if near < best_score:
 				best_score = near
 				best = {"what": "gather", "number": b.id, "text": "E   Gather from the " + str(session.creatures.kinds[b.kind].name).to_lower()}
@@ -500,6 +575,11 @@ func find_target() -> Dictionary:
 		if score < best_score:
 			best_score = score
 			best = {"what": "pickup", "number": i, "text": "E   Pick up " + str(life.items[life.pickups[i].item].name).to_lower()}
+	var l: Lair = session.world.lair
+	if l != null and l.has_way_in():
+		for i: int in 2:
+			if here.distance_to([l.gate, l.arrival][i]) < 4.2 and best.is_empty():
+				best = {"what": "gate", "number": i, "text": ["E   Go down to the center of the Earth", "E   Go back up"][i]}
 	if best.is_empty() and float(life.stats.get("water", 100.0)) < 99.0 and session.world.near_water(here):
 		best = {"what": "drink", "number": 0, "text": "E   Drink"}
 	return best

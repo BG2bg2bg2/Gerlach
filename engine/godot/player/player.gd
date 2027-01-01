@@ -203,6 +203,7 @@ func _physics_process(delta: float) -> void:
 			_swim(delta, up, keys)
 		else:
 			_walk(delta, up, keys)
+		_keep_out_of_bodies(delta, up)
 		if altitude() > 3000.0 or altitude() < (-220.0 if session.world.kind == "flat" else -1500.0) and not session.world.in_lair(global_position):
 			rescue()
 		_check_buried()
@@ -307,6 +308,22 @@ func _walk(delta: float, up: Vector3, keys: Dictionary) -> void:
 	_since_floor = 0.0 if grounded() else _since_floor + delta
 	if _since_floor < 0.25 and not keys.jump:
 		_step_over(wish, before, delta, up)
+
+
+## Big animals are solid: they push players aside.
+func _keep_out_of_bodies(delta: float, up: Vector3) -> void:
+	for b: Creatures.Beast in session.creatures.beasts.values():
+		if not session.creatures.kinds[b.kind].has("parts") or b.state == Creatures.DEAD or b.pos.distance_to(global_position) > 12.0:
+			continue
+		for part: Array in session.creatures.part_places(b):
+			# The closest place on the line from feet to head.
+			var to: Vector3 = part[0] - global_position
+			var off: Vector3 = global_position + up * clampf(to.dot(up), -0.5, 0.5) - part[0]
+			var deep: float = float(part[1]) + 0.4 - off.length()
+			if deep > 0.0:
+				var way: Vector3 = (off - up * off.dot(up))
+				way = way.normalized() if way.length() > 0.05 else b.dir.cross(up)
+				move_and_collide(way * minf(deep, delta * 9.0))
 
 
 func grounded() -> bool:

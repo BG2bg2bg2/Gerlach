@@ -30,6 +30,8 @@ var bars: SurvivalBars
 var hotbar: Hotbar
 var bag: InventoryWindow
 var wheel: ScanWheel
+var boss_bar: BossBar
+var fade: ColorRect                # black while a gate takes you somewhere
 var icons: ItemIcons
 var gains: GainList
 var prompt: Label
@@ -37,6 +39,7 @@ var water_tint: ColorRect
 var red: ColorRect
 var death_box: PanelContainer
 var death_text: Label
+var travelling: bool = false
 var _message_left: float = 0.0
 var _update_text: Label
 var _update_button: Button
@@ -54,7 +57,7 @@ func _ready() -> void:
 	message = _label(20)
 	message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	message.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	message.position.y = 90
+	message.position.y = 118
 	cross = _label(22)
 	cross.text = "+"
 	cross.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -86,6 +89,13 @@ func _ready() -> void:
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt.position.y += 74
+	boss_bar = BossBar.new()
+	add_child(boss_bar)
+	boss_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	boss_bar.position.y = 22
+	fade = _screen(Color(0.0, 0.02, 0.03, 0.0))
+	fade.show()
 	wheel = ScanWheel.new()
 	add_child(wheel)
 	icons = ItemIcons.new()
@@ -177,7 +187,8 @@ func show_life(life: Life) -> void:
 
 
 func show_death(cause: String) -> void:
-	death_text.text = DEATHS.get(cause, "You died.")
+	var killer: String = str(WorldPack.read("creatures").get(cause, {}).get("name", ""))
+	death_text.text = DEATHS.get(cause, "%s got you." % killer if killer != "" else "You died.")
 	death_box.show()
 
 
@@ -206,6 +217,7 @@ func say(text: String, seconds: float = 3.0) -> void:
 
 func _process(delta: float) -> void:
 	red.color.a = move_toward(red.color.a, 0.0, delta * 0.7)
+	fade.color.a = move_toward(fade.color.a, 1.0 if travelling else 0.0, delta * (4.0 if travelling else 1.1))
 	if _message_left > 0.0:
 		_message_left -= delta
 		if _message_left <= 0.0:

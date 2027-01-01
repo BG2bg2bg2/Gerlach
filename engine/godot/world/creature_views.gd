@@ -3,15 +3,25 @@ extends Node3D
 ## Draws the creatures that Creatures knows about, moving them smoothly between updates.
 
 var creatures: Creatures
-var rigs: Dictionary = {}          # id -> RaptorRig
+var rigs: Dictionary = {}          # id -> a rig, see RIGS
 var _followers: Dictionary = {}    # id -> Follower
 var bars: Dictionary = {}          # id -> HealthBar
 var aimed: int = 0                 # the creature under the crosshair
+var effects: BossEffects
+
+## The body and way of moving of each creature: "rig" in creatures.json, or else its own name.
+## A rig is a BoneRig with setup(id), animate(delta, speed, state) and flinch().
+const RIGS: Dictionary = {"raptor": preload("res://world/raptor_rig.gd"), "suchomimus": preload("res://world/suchomimus_rig.gd")}
 
 
 func setup(p_creatures: Creatures) -> void:
 	creatures = p_creatures
-	RaptorRig.prepare()
+	effects = BossEffects.new()
+	add_child(effects)
+	effects.setup(creatures)
+	for kind: String in creatures.kinds:
+		if rig_of(kind) != null:
+			rig_of(kind).prepare()
 	creatures.appeared.connect(_add)
 	creatures.left.connect(_remove)
 	creatures.hit.connect(func(id: int) -> void:
@@ -21,12 +31,21 @@ func setup(p_creatures: Creatures) -> void:
 		_add(id)
 
 
+func rig_of(kind: String) -> GDScript:
+	return RIGS.get(str(creatures.kinds[kind].get("rig", kind)))
+
+
 func _exit_tree() -> void:
-	RaptorRig.clear()
+	BoneRig.clear()
 
 
 func _add(id: int) -> void:
-	var rig: RaptorRig = RaptorRig.new()
+	var b: Creatures.Beast = creatures.beasts[id]
+	var body: GDScript = rig_of(b.kind)
+	if body == null:
+		push_error("There is no model yet for " + b.kind)
+		return
+	var rig: BoneRig = body.new()
 	rig.world = creatures.session.world
 	rig.setup(id)
 	add_child(rig)
@@ -34,9 +53,11 @@ func _add(id: int) -> void:
 	_followers[id] = Follower.new()
 	_followers[id].jump(rig, _goal(creatures.beasts[id]))
 	var bar: HealthBar = HealthBar.new()
-	bar.position.y = 2.25
+	bar.position.y = float(creatures.kinds[b.kind].get("bar_height", 2.25))
 	rig.add_child(bar)
 	bars[id] = bar
+	if rig.has_signal("stepped"):
+		rig.connect("stepped", func(strength: float) -> void: effects.step(rig.global_position, strength))
 
 
 func _remove(id: int) -> void:
@@ -57,12 +78,13 @@ func _process(delta: float) -> void:
 		return
 	for id: int in rigs:
 		var b: Creatures.Beast = creatures.beasts[id]
-		var rig: RaptorRig = rigs[id]
+		var rig: BoneRig = rigs[id]
+		var big: bool = creatures.kinds[b.kind].has("attacks")  # a boss has its bar at the top of the screen
 		# Shown once it is hurt or when you aim at it.
-		bars[id].visible = b.state != Creatures.DEAD and (b.health < b.max_health - 0.5 or id == aimed)
+		bars[id].visible = not big and b.state != Creatures.DEAD and (b.health < b.max_health - 0.5 or id == aimed)
 		bars[id].show_health(b.health / b.max_health)
 		var goal: Transform3D = _goal(b)
-		if rig.global_position.distance_to(goal.origin) > 8.0:
+		if rig.global_position.distance_to(goal.origin) > (14.0 if big else 8.0):
 			_followers[id].jump(rig, goal)
 			continue
 		_followers[id].move(rig, goal, delta)

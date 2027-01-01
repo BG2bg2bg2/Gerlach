@@ -8,6 +8,7 @@ const VIEWS: Dictionary = {
 	"front": "0:1.0:-4.2:0:0.93:0:28", "back": "0:1.0:4.2:0:0.93:0:28", "side": "4.2:1.0:0:0:0.93:0:28", "three": "-2.6:1.35:-3.1:0:0.93:0:28",
 	"face": "0:1.70:-1.0:0:1.68:0:26", "face3": "-0.62:1.73:-0.85:0:1.68:0:26", "faceside": "1.05:1.70:0:0:1.68:0:26", "chest": "-0.35:1.35:-1.5:0:1.25:0:30",
 	"feet": "-0.7:0.45:-1.3:0:0.18:0:30", "hand": "1.0:1.0:-0.75:0.42:0.9:0:22",
+	"big": "-15:4:-0.5:0:1.9:-0.2:42", "big3": "-8.5:3.6:-10.5:0:1.9:-0.5:44", "bigfront": "0:2.6:-13:0:1.9:0:36", "bighead": "-3.6:3.9:-7.2:0:3.1:-4.2:36", "bigtop": "0:16:0.01:0:0:0:44", "bigback": "9:4.5:10:0:1.8:0.5:44",
 	"raptor": "-4.6:1.5:-0.6:0:1.0:0.2:36", "raptor3": "-2.9:1.7:-3.6:0:1.05:0:36", "raptorfront": "0:1.5:-4.4:0:1.15:0:30", "raptorhead": "-1.5:1.75:-1.7:0:1.66:-0.95:28", "raptorback": "2.8:2.3:3.4:0:0.95:0.2:36", "raptorfeet": "-1.5:0.5:-1.3:0:0.2:0:30",
 }
 
@@ -62,7 +63,20 @@ func _poses(args: PackedStringArray) -> void:
 		var who: String = want.get_slice(":", 0)
 		var pose: String = want.get_slice(":", 1)
 		var rig: BoneRig
-		if who == "raptor":
+		if who == "suchomimus":
+			rig = SuchomimusRig.new()
+			rig.setup(0)
+			root.add_child(rig)
+			var moves: Dictionary = {"stand": [0.0, Creatures.IDLE, 1.5], "walk": [2.4, Creatures.ROAM, 2.2], "run": [7.6, Creatures.CHASE, 1.9], "roar": [0.0, Creatures.ALERT, 1.0], "bite": [0.0, Creatures.WINDUP, 0.9], "claw": [0.0, Creatures.CLAW, 0.8],
+				"tail": [0.0, Creatures.TAIL, 0.85], "stomp": [0.0, Creatures.STOMP, 1.25], "brace": [0.0, Creatures.BRACE, 1.3], "charge": [15.0, Creatures.CHARGE, 1.0], "tired": [0.0, Creatures.WORN_OUT, 1.5], "dead": [0.0, Creatures.DEAD, 2.5]}
+			var strike: bool = pose.ends_with("2")      # bite2 is the moment it strikes
+			var move: Array = moves[pose.trim_suffix("2")]
+			for i: int in int(move[2] / 0.02):
+				rig.animate(0.02, move[0], move[1])
+			for i: int in (9 if strike else 0):
+				rig.animate(0.02, 0.0, Creatures.REST)
+			print("%s foot %.3f" % [want, rig.foot_height()])
+		elif who == "raptor":
 			rig = RaptorRig.new()
 			rig.setup(0)
 			root.add_child(rig)
@@ -93,7 +107,7 @@ func _stage() -> void:
 	sun.light_energy = 1.7
 	sun.light_color = Color(1.0, 0.90, 0.78)
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 12.0
+	sun.directional_shadow_max_distance = 30.0
 	root.add_child(sun)
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -108,7 +122,7 @@ func _stage() -> void:
 	root.add_child(world)
 	var floor_mesh: MeshInstance3D = MeshInstance3D.new()
 	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(12, 12)
+	plane.size = Vector2(40, 40)
 	floor_mesh.mesh = plane
 	var gray: StandardMaterial3D = StandardMaterial3D.new()
 	gray.albedo_color = Color("77807c")

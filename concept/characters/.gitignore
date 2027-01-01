@@ -2,4 +2,5 @@
 !.gitignore
 !make.py
 !four_suchomimus.py
+!suchomimus/
 !pick_*.png

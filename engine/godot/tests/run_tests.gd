@@ -148,10 +148,15 @@ func _initialize() -> void:
 		var things: Dictionary = WorldPack.read("items", p.id)
 		var beasts: Dictionary = WorldPack.read("creatures", p.id)
 		for beast: String in beasts:
-			for key: String in ["name", "health", "walk", "run", "sight", "bite_damage", "loot", "near_player", "spawn_near", "spawn_far", "spawn_every_s", "leave_beyond", "most"]:
+			var boss: bool = beasts[beast].has("attacks")
+			for key: String in ["name", "health", "walk", "run", "turn", "sight", "loot", "body_s"] + (["health_per_friend", "stages", "haste", "roar_s", "patience_s", "arena", "forget_s", "miss_rest", "worn_out_s", "worn_out_damage", "parts", "returns_s", "wade_slow"] if boss else ["bite_damage", "near_player", "spawn_near", "spawn_far", "spawn_every_s", "leave_beyond", "most"]):
 				ok(beasts[beast].has(key), "%s: creature %s has %s" % [p.id, beast, key])
+			ok(CreatureViews.RIGS.has(beasts[beast].get("rig", beast)), "%s: %s has a body" % [p.id, beast])
+			for attack: String in beasts[beast].get("attacks", {}):
+				ok(attack in ["bite", "claw", "tail", "charge", "stomp"] and ["damage", "windup", "rest", "every", "reach"].all(func(k: String) -> bool: return beasts[beast].attacks[attack].has(k)), "%s: %s can %s" % [p.id, beast, attack])
 			for item: String in beasts[beast].get("loot", {}):
 				ok(things.has(item), "%s: %s drops a real item (%s)" % [p.id, beast, item])
+		ok(WorldPack.boss(p.id) == "" or beasts.get(WorldPack.boss(p.id), {}).has("attacks"), "%s: the boss of this period exists" % p.id)
 		var plans: Dictionary = WorldPack.read("recipes", p.id)
 		for made: String in plans:
 			ok(things.has(made) and plans[made].needs.keys().all(func(n: String) -> bool: return things.has(n)), "%s: recipe %s uses real items" % [p.id, made])

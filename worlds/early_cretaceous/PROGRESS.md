@@ -3,8 +3,9 @@
 *Only James's side edits this file. Bugs and tasks are in the Issues tab on GitHub.*
 
 **Now:** choosing the 10 dinosaurs, one scale card at a time.
-**Next:** first sounds, then the model of Suchomimus.
-**Waiting for a decision:** what players keep when they jump through time.
+**Being tried out:** the center of the Earth and the fight against Suchomimus.
+**Next:** first sounds, also for Suchomimus.
+**Waiting for a decision:** the colors of Suchomimus, and what players keep when they jump through time.
 
 ## Finished
 

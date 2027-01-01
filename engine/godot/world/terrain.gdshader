@@ -43,6 +43,9 @@ vec4 patches_at(vec3 p, vec3 w, float size) {
 void fragment() {
 	vec3 up = round_radius > 0.0 ? normalize(wpos) : vec3(0.0, 1.0, 0.0);
 	float height = round_radius > 0.0 ? length(wpos) - round_radius : wpos.y;
+	// The hollow center has its own sea, and rock with fire in it. See world/lair.gd
+	bool lair = round_radius > 0.0 && height < -4000.0;
+	if (lair) height += round_radius - 260.0;
 	vec3 n = normalize(wnormal);
 	float slope = dot(n, up);
 	float away = length(VERTEX);
@@ -58,6 +61,7 @@ void fragment() {
 	// How much of each kind of ground is here: x grass, y sand, z dirt, w rock.
 	vec4 far = vec4(flat_ground * (1.0 - beach), flat_ground * beach, 0.0, 1.0 - flat_ground);
 	far = mix(far, vec4(0.0, 0.0, 0.0, 1.0), deep_view);
+	if (lair) far = vec4(0.0, beach * flat_ground * smoothstep(1.4, 0.8, height), 0.0, 1.0);
 	vec4 near = vec4(0.0);
 	vec4 ore = vec4(0.0); // copper, iron, silica, gold
 	float sum = 0.0001;
@@ -69,7 +73,7 @@ void fragment() {
 		else if (t == 1) near.y += k;
 		else if (t == 2) near.z += k;
 		else near.w += k;
-		if (t >= 4) ore[t - 4] += k;
+		if (t >= 4 && t < 8) ore[t - 4] += k;
 	}
 	float distant = smoothstep(20.0, 29.0, away);
 	vec4 mixed = mix(near / sum, far, distant);
@@ -116,6 +120,12 @@ void fragment() {
 		float layers = 0.5 + 0.5 * sin(height * 1.7 + big.g * 26.0 + mid.r * 5.0);
 		vec3 c = mix(paint(vec3(0.44, 0.38, 0.40)), paint(vec3(0.68, 0.57, 0.51)), smoothstep(0.25, 0.75, layers * 0.55 + mid.g * 0.45));
 		c = mix(c, paint(vec3(0.74, 0.50, 0.42)), smoothstep(0.75, 1.0, layers) * 0.45);
+		if (lair) {
+			c = mix(paint(vec3(0.24, 0.23, 0.29)), paint(vec3(0.42, 0.37, 0.42)), smoothstep(0.25, 0.75, layers * 0.5 + mid.g * 0.5));
+			float vein = 1.0 - smoothstep(0.0, 0.020 + 0.022 * big.b, abs(patches_at(wpos, w, 0.011).r - 0.5));
+			vein *= smoothstep(0.40, 0.62, big.g + (mid.r - 0.5) * 0.5) * smoothstep(0.25, 0.55, 1.0 - r.x);
+			EMISSION = vec3(1.0, 0.24, 0.03) * vein * (1.3 + 0.35 * sin(TIME * 0.9 + big.r * 20.0)) * mixed.w;
+		}
 		c *= 0.35 + 1.05 * r.x;
 		float some = ore.x + ore.y + ore.z + ore.w;
 		if (some > 0.01) {

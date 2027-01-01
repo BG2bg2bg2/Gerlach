@@ -9,6 +9,7 @@ var skeleton: Skeleton3D
 var model: Node3D
 var world: PlanetWorld                  # when set, each foot feels the ground below it
 var lifts: Array[float] = [0.0, 0.0]    # how much higher the ground is under each foot than under the lower one
+var foot_reach: float = 0.32             # the highest step between the two feet
 var sink: float = 0.0                   # how far the lower foot has to reach down
 var _feel: float = 0.0
 var _heights: Array[float] = [0.0, 0.0]
@@ -71,9 +72,9 @@ func feel_ground(delta: float, feet: Array[Vector3], on: bool) -> void:
 			_heights[i] = 0.0
 			if on and world != null and is_inside_tree() and world.kind == "round":
 				var at: Vector3 = get_parent_node_3d().global_transform * feet[i]
-				var ground: Vector3 = world.ground_under(at, 0.45, 0.45)
+				var ground: Vector3 = world.ground_under(at, foot_reach * 1.4, foot_reach * 1.4)
 				if ground.is_finite():
-					_heights[i] = clampf((ground - at).dot(world.up_at(at)), -0.32, 0.32)
+					_heights[i] = clampf((ground - at).dot(world.up_at(at)), -foot_reach, foot_reach)
 	var low: float = minf(_heights[0], _heights[1])
 	var t: float = clampf(delta * 14.0, 0.0, 1.0)
 	sink = lerpf(sink, low, t)

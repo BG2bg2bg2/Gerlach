@@ -23,9 +23,11 @@
 - [ ] Choose three, and what each unlocks
 
 ## Step 5. Suchomimus
-- [ ] 3D model: long low snout, huge thumb claw, low sail
-- [ ] The cave down, and the underground sea (needs the shared work in Part 9)
-- [ ] The fight, alone and with two players
+- [x] 3D model: long low snout, huge thumb claw, no sail
+- [x] The cave down, and the underground sea (first version: a gate covers most of the way)
+- [x] The fight, alone and with two players
+- [ ] James has played it and picked its colors
+- [ ] Its voice and the sounds of the fight
 
 **Done when**
 - [ ] A new player can go from the beach to beating Suchomimus

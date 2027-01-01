@@ -13,7 +13,7 @@ const PORT: int = 24565
 const MAX_PLAYERS: int = 8
 const SAVE_EVERY: float = 30.0
 const DIGS_PER_FRAME: int = 1500  # when rebuilding a world, so the window keeps responding
-const VERSION: int = 12  # raise when players need the same new build
+const VERSION: int = 13  # raise when players need the same new build
 
 const REFUSALS: Dictionary = {
 	"too_far": "Too far away",
@@ -23,6 +23,7 @@ const REFUSALS: Dictionary = {
 	"no_material": "Not enough sand, dirt or stone to fill with",
 	"missing": "You do not have the ingredients",
 	"full": "You cannot carry more of that",
+	"heart": "Nothing can change the heart of the Earth",
 }
 
 var world: PlanetWorld

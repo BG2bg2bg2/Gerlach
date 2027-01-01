@@ -34,7 +34,7 @@ Items marked **(proposed)** are Claude's suggestions that James has not explicit
 The first jump goes back to the first dinosaurs that lived on land. After that, each jump goes forward.
 
 **(proposed), not confirmed by James:**
-- At the center is a huge hollow cave with a glowing inner ball to stand on, so that down still points to the middle.
+- At the center is a huge hollow cave with a small inner world to stand on, so that down still points to the middle. A burning heart lights it. *(Built, see `spec/lair.md`.)*
 - The way down goes through layers, each hotter and more dangerous, with resting places. Very hard rock stops players from digging straight to the boss.
 
 **Still open:**

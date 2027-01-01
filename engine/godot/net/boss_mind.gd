@@ -79,8 +79,9 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 					b.goal = b.dir
 					herd._set_state(b, Creatures.CHARGE, float(plan.seconds))
 				else:
-					_strike(b, plan, others)
-					herd._set_state(b, Creatures.REST, float(plan.rest) * _haste(b, rules))
+					# A miss takes longer to recover from, so dodging is rewarded.
+					var missed: bool = _strike(b, plan, others) == 0
+					herd._set_state(b, Creatures.REST, float(plan.rest) * _haste(b, rules) * (float(rules.miss_rest) if missed else 1.0))
 		Creatures.CHARGE:
 			_charge(b, rules, others, dt)
 		Creatures.REST:
@@ -200,7 +201,8 @@ func _clear_run(b: Creatures.Beast, far: float) -> bool:
 
 # --- Hitting ---
 
-func _strike(b: Creatures.Beast, plan: Dictionary, others: Array) -> void:
+func _strike(b: Creatures.Beast, plan: Dictionary, others: Array) -> int:
+	var hits: int = 0
 	for id: int in others:
 		var at: Vector3 = herd.session.poses[id].origin
 		var s: Dictionary = _seen(b, at)
@@ -211,6 +213,8 @@ func _strike(b: Creatures.Beast, plan: Dictionary, others: Array) -> void:
 		if bool(plan.get("jump", false)) and _in_the_air(at):
 			continue
 		_hit(b, id, float(plan.damage))
+		hits += 1
+	return hits
 
 
 func _in_the_air(at: Vector3) -> bool:
