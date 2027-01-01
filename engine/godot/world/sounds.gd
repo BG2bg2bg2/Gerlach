@@ -142,6 +142,16 @@ func endless(what: String, at: Vector3) -> AudioStreamPlayer3D:
 	return v
 
 
+## The same without a place, like the wind.
+func endless_flat(what: String) -> AudioStreamPlayer:
+	var f: AudioStreamPlayer = AudioStreamPlayer.new()
+	f.bus = BUS
+	add_child(f)
+	f.volume_db = float(book[what].get("volume", 0.0))
+	f.stream = _pick(what)
+	return f
+
+
 func _set_up(v: AudioStreamPlayer3D, rules: Dictionary) -> void:
 	v.volume_db = float(rules.get("volume", 0.0))
 	v.unit_size = float(rules.get("size", 6.0))

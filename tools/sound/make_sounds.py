@@ -211,6 +211,104 @@ def hollow():
     return x
 
 
+# --- Outdoors: steps, water, work, wind and sea ---
+SAND, GRASS = 'oga_water-splash-and-sand-footsteps/sand_footsteps_0.mp3', 'oga_sound-effects-pack/Footsteps/'
+SAND_AT = [0.20, 2.04, 2.66, 5.10, 6.26, 6.84]
+WAVES = ['oga_beach-ocean-waves/wave_0%d_cc0-18363__jasinski__alkaibeach.flac' % i for i in (1, 2, 3, 4)]
+
+
+def quiet_end(x, seconds): return fade(x[:int(seconds * SR)], 0.004, 0.10)
+
+
+def step_sand(i):
+    a = SAND_AT[i - 1]; return mix((level(band(quiet_end(load(SAND, a - 0.03, a + 0.36), 0.36), 110, 7000)), 1.0, 0), (thump(95, 60, 0.12, 24), 0.20, 0.01))
+
+
+def step_grass(i):
+    """The recording is mostly a deep thud; the rustle of the blades is brought up."""
+    x = load(GRASS + 'grassy-footstep%d.wav' % (2 + i % 3)); x = slow(x, 1.0 + 0.07 * (i // 3))
+    leaves = load('oga_different-steps-on-wood-stone-leaves-gravel-and-mud/leaves0%d.ogg' % (1 + i % 2))
+    return mix((level(band(x, 300, 8000)), 0.55, 0), (level(band(leaves, 250, 7000)), 0.50, 0.05), (level(band(x, 50, 240)), 0.40, 0))
+
+
+def step_stone(i): return level(band(load(GRASS + 'step%d.wav' % i), 110, 6000))
+
+
+def step_water(i): return mix((level(band(load(WET + 'splash_%02d.ogg' % (1, 5, 7, 8)[i - 1]), 150, 8000)), 0.8, 0), (level(load(S2 + 'footstep_wet_0%d.ogg' % (1 + i % 3))), 0.5, 0))
+
+
+def chop(i):
+    return mix((level(load(WOOD + 'wood_hit_0%d.ogg' % (1 + i))), 0.7, 0), (level(slow(load('oga_50-rpg-sound-effects/OGG/chop.ogg'), 0.78 + 0.05 * i)), 0.6, 0), (thump(170, 80, 0.16, 20), 0.5, 0))
+
+
+def mine(i):
+    ring = quiet_end(level(load(WOOD + 'metal_hit_0%d.ogg' % i)), 0.22)
+    return mix((level(slow(load(S2 + 'stones_0%d.ogg' % i), 0.85)), 0.8, 0.01), (ring, 0.28, 0), (thump(210, 110, 0.10, 30), 0.6, 0))
+
+
+def tree_falls():
+    """Cracks, then rushes down and hits the ground after 1.25 seconds, when the tree on the screen does."""
+    crack = mix(*[(level(slow(load(WOOD + 'wood_cracking_0%d.ogg' % (1 + n)), 0.65)), 0.5, 0.22 * n) for n in range(4)])
+    rush = shape(noise(1.5, 500, 5000), [(0, 0), (1.2, 1), (1.35, 0)])
+    down = mix((level(slow(load(WOOD + 'wood_slam_02.ogg'), 0.45)), 0.8, 0), (thump(85, 38, 0.8, 5), 1.0, 0), (level(slow(load(WOOD + 'wood_breaking_01.ogg'), 0.6)), 0.5, 0.02))
+    return mix((level(slow(load(WOOD + 'wood_breaking_02.ogg'), 0.7)), 0.7, 0), (crack, 0.6, 0.05), (rush, 0.22, 0), (down, 1.0, 1.22))
+
+
+def rock_breaks(): return mix(*[(level(slow(load(S2 + 'stones_0%d.ogg' % (1 + n % 3)), 0.5 + 0.07 * n)), 0.8 * 0.8 ** n, 0.09 * n) for n in range(6)], (thump(120, 50, 0.5, 8), 0.8, 0))
+
+
+def dig_earth(i): return mix((level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.38), 0.62), 80, 4500)), 0.9, 0), (thump(100, 52, 0.25, 12), 0.5, 0))
+
+
+def plunge(): return mix((level(load('oga_water-splash-and-sand-footsteps/splash2_0.wav')), 0.9, 0), (thump(110, 50, 0.3, 10), 0.4, 0))
+
+
+def land(i): return mix((thump(105, 48, 0.28, 13), 0.8, 0), (level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.33), 0.8), 100, 5000)), 0.6, 0))
+
+
+def wind():
+    """Two layers that swell at different times. Whole swells per loop, so it has no joint to hear."""
+    n = 30.0; t = np.arange(int(n * SR)) / SR; out = np.zeros(len(t))
+    for lo, hi, loud, a, b in ((90, 420, 1.0, 2, 5), (380, 1300, 0.38, 3, 7), (1200, 4200, 0.10, 4, 9)):
+        x = loop(noise(n + 3, lo, hi), 3.0)[:len(t)]
+        out += x * loud * (0.62 + 0.25 * np.sin(2 * np.pi * a * t / n + a) + 0.13 * np.sin(2 * np.pi * b * t / n))
+    return out
+
+
+def sea():
+    """Real waves, slowed a little so that they sound larger, one after the other over a soft far surf."""
+    n = 36.0; over = 3.0; out = np.zeros(int((n + over) * SR)); at = 0.0; k = 0
+    while at < n + over - 0.5:
+        w = slow(load(WAVES[(0, 3, 1, 0, 2, 3)[k % 6]]), rng.uniform(0.50, 0.66)); w = fade(level(band(w, 70, 9000)), 0.5, 1.2) * rng.uniform(0.6, 1.0)
+        i = int(at * SR); m = min(len(w), len(out) - i); out[i:i + m] += w[:m]; at += len(w) / SR * rng.uniform(0.50, 0.72); k += 1
+    far = noise(n + over, 90, 900) * 0.10
+    return loop(out + far, over)
+
+
+# --- Deinonychus: about 70 kg, so the same crocodile-like voice as the boss, much smaller and higher. Mostly hisses and closed-mouth booms. ---
+
+def small_bellow(i, k, cut, drive=1.5): return fade(bright(warm(slow(fade(load(B2, BELLOWS[i][0] + 0.1, BELLOWS[i][0] + 0.1 + cut), 0.03, 0.10), k), drive), 0.50), 0.02, 0.10)
+
+
+def boom(i):
+    """Two soft pulses with the mouth shut, like an ostrich or an alligator."""
+    x = band(small_bellow(i, 1.15, 0.55, 1.2), 60, 700); return mix((level(x), 1.0, 0), (level(x), 0.75, 0.62))
+
+
+def alarm(i): return mix((hiss(*((4.8, 5.8), (9.2, 10.2))[i - 1], 1.25), 0.8, 0), (small_bellow(i, 1.55, 0.6), 0.55, 0.05))
+
+
+def jaws(i): return mix((level(slow(load(WOOD + 'wood_slam_0%d.ogg' % (1, 3)[i - 1]), 1.35)), 0.7, 0.02), (hiss(4.9 + i * 0.2, 5.2 + i * 0.2, 1.4), 0.5, 0), (thump(210, 110, 0.10, 26), 0.4, 0.02))
+
+
+def last_call():
+    x = small_bellow(4, 1.25, 1.2); n = np.arange(len(x)) / len(x); x = np.interp(np.cumsum(1.0 - 0.4 * n), np.arange(len(x)), x)
+    return mix((fade(x, 0.01, 0.4), 1.0, 0), (level(breath_out(1)), 0.35, len(x) / SR * 0.7))
+
+
+def claw_step(i): return mix((level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.30), 0.9), 120, 5000)), 0.7, 0), (thump(100, 55, 0.16, 18), 0.6, 0))
+
+
 # name: (folder, maker, loudest peak)
 ALL = {
     'suchomimus_roar_1': (WORLD, lambda: roar(0, 0.50), .95), 'suchomimus_roar_2': (WORLD, lambda: roar(2, 0.47), .95), 'suchomimus_roar_3': (WORLD, lambda: roar(3, 0.53), .95),
@@ -230,6 +328,12 @@ ALL = {
     'hit_1': (SHARED, lambda: hit(1), .9), 'hit_2': (SHARED, lambda: hit(2), .9), 'hit_3': (SHARED, lambda: hit(3), .9), 'ouch_1': (SHARED, lambda: ouch(1), .9), 'ouch_2': (SHARED, lambda: ouch(2), .9),
     'gate': (SHARED, gate, .85), 'gate_hum_loop': (SHARED, hum, .7), 'lair_heart_loop': (SHARED, heart, .8), 'lair_water_loop': (SHARED, hollow, .7),
 }
+for _name, _make, _count, _folder, _peak in (('step_sand', step_sand, 6, SHARED, .8), ('step_grass', step_grass, 6, SHARED, .8), ('step_stone', step_stone, 4, SHARED, .8), ('step_water', step_water, 4, SHARED, .8),
+        ('chop', chop, 4, SHARED, .9), ('mine', mine, 3, SHARED, .9), ('dig', dig_earth, 4, SHARED, .85), ('land', land, 2, SHARED, .9),
+        ('raptor_call', boom, 3, WORLD, .9), ('raptor_alert', alarm, 2, WORLD, .9), ('raptor_bite', jaws, 2, WORLD, .9), ('raptor_step', claw_step, 4, WORLD, .8)):
+    for _i in range(1, _count + 1): ALL['%s_%d' % (_name, _i)] = (_folder, lambda f=_make, i=_i: f(i), _peak)
+ALL.update({'tree_falls': (SHARED, tree_falls, .95), 'rock_breaks': (SHARED, rock_breaks, .95), 'plunge': (SHARED, plunge, .9), 'wind_loop': (SHARED, wind, .7), 'sea_loop': (SHARED, sea, .8),
+    'raptor_hurt_1': (WORLD, lambda: small_bellow(0, 1.75, 0.45), .9), 'raptor_hurt_2': (WORLD, lambda: small_bellow(3, 1.6, 0.42), .9), 'raptor_death': (WORLD, last_call, .9)})
 
 
 def save(name):
