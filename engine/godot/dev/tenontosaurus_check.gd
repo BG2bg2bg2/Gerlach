@@ -26,7 +26,7 @@ func _initialize() -> void:
 		var beak_high: float = -9.0
 		var tail: float = 0.0
 		for frame: int in 420:
-			rig.animate(dt, speed, A[move][1])
+			rig.move(dt, speed, A[move][1])
 			if frame < 200 and move != "swipe":
 				continue
 			for i: int in 4:

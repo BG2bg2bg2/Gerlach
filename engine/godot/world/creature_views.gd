@@ -11,7 +11,7 @@ var effects: BossEffects
 
 ## The body and way of moving of each creature: "rig" in creatures.json, or else its own name.
 ## A rig is a BoneRig with setup(id), animate(delta, speed, state) and flinch().
-const RIGS: Dictionary = {"raptor": preload("res://world/raptor_rig.gd"), "suchomimus": preload("res://world/suchomimus_rig.gd")}
+const RIGS: Dictionary = {"raptor": preload("res://world/raptor_rig.gd"), "suchomimus": preload("res://world/suchomimus_rig.gd"), "tenontosaurus": preload("res://world/tenontosaurus_rig.gd")}
 
 
 func setup(p_creatures: Creatures) -> void:
@@ -48,12 +48,13 @@ func _add(id: int) -> void:
 	var rig: BoneRig = body.new()
 	rig.world = creatures.session.world
 	rig.setup(id)
+	rig.model.scale *= b.size  # young ones
 	add_child(rig)
 	rigs[id] = rig
 	_followers[id] = Follower.new()
 	_followers[id].jump(rig, _goal(creatures.beasts[id]))
 	var bar: HealthBar = HealthBar.new()
-	bar.position.y = float(creatures.kinds[b.kind].get("bar_height", 2.25))
+	bar.position.y = float(creatures.kinds[b.kind].get("bar_height", 2.25)) * lerpf(1.0, b.size, 0.8)
 	rig.add_child(bar)
 	bars[id] = bar
 	if rig.has_signal("stepped"):

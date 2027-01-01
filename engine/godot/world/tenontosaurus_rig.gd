@@ -26,14 +26,17 @@ var _pain: float = 0.0
 var _ground: Array[float] = [0.0, 0.0, 0.0, 0.0]  # height under each foot
 var _smooth: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _look_in: float = 0.0
+var _id: int = 0
+var _still: float = 0.0                 # seconds it has been standing
 
 
-func setup(id: int, size: float = 1.0) -> void:
+func setup(id: int) -> void:
+	_id = id
 	_clock = id * 2.3
 	_phase = fposmod(id * 0.37, 1.0)
 	use_model("tenontosaurus", 300.0)
-	model.scale = Vector3.ONE * size * (0.96 + 0.04 * (id % 3))
-	animate(0.0, 0.0, Act.NONE)
+	model.scale = Vector3.ONE * (0.96 + 0.04 * (id % 3))
+	move(0.0, 0.0, Act.NONE)
 
 
 static func prepare() -> void:
@@ -44,7 +47,27 @@ func flinch() -> void:
 	_pain = 1.0
 
 
-func animate(delta: float, speed: float, doing: int) -> void:
+## "state" is one of the states in Creatures. Standing still it mostly eats, with its head up now and then.
+func animate(delta: float, speed: float, state: int) -> void:
+	var doing: int = Act.NONE
+	match state:
+		Creatures.DEAD:
+			doing = Act.DEAD
+		Creatures.ALERT:
+			doing = Act.ALERT
+		Creatures.WINDUP:
+			doing = Act.SWIPE
+		Creatures.IDLE, Creatures.ROAM:
+			_still = _still + delta if speed < 0.25 else 0.0
+			if _still > 0.8 and sin(_clock * 0.23 + _id * 1.9) > -0.45:
+				doing = Act.GRAZE
+	# A swing that has begun is finished, also when it runs on already.
+	if act == Act.SWIPE and _swipe < 1.1 and doing != Act.DEAD:
+		doing = Act.SWIPE
+	move(delta, speed, doing)
+
+
+func move(delta: float, speed: float, doing: int) -> void:
 	_clock += delta
 	if doing == Act.SWIPE and act != Act.SWIPE:
 		_swipe = 0.0
