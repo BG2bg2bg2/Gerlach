@@ -125,7 +125,7 @@ def even_out(P, W, names):
 
 
 CRACKS = tuple(float(v) for v in os.environ.get('CRACKS', '.20,.75,.55,.014,.030,2.0').split(','))   # where they start and are strongest (0 belly, 1 back), how broken, thinnest, extra width, how many per metre
-TINTS = {'ember': ((20, 18, 22), (128, 110, 104)), 'deep': ((8, 30, 72), (150, 188, 208)), 'crimson': ((24, 27, 34), (172, 166, 156))}
+TINTS = {'ember': ((40, 36, 40), (176, 154, 144)), 'deep': ((8, 30, 72), (150, 188, 208)), 'crimson': ((24, 27, 34), (172, 166, 156))}
 
 
 def dress(m, kind):
