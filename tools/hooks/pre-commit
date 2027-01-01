@@ -1,0 +1,7 @@
+#!/bin/bash
+# Safety guard: no huge files, no unsolved merge marks.
+big=$(git diff --cached --name-only --diff-filter=AM -z | while IFS= read -r -d '' f; do s=$(git cat-file -s ":$f" 2>/dev/null || echo 0); [ "$s" -gt 52428800 ] && echo "$f"; done)
+if [ -n "$big" ]; then echo "STOP: these files are over 50 MB, GitHub does not like that:"; echo "$big"; exit 1; fi
+marks=$(git diff --cached -U0 --diff-filter=AM -- '*.gd' '*.json' '*.md' '*.sh' '*.py' '*.gdshader' | grep -E '^\+(<{7} |>{7} )' || true)
+if [ -n "$marks" ]; then echo "STOP: a merge conflict is not solved yet. Look for <<<<<<< in your files."; exit 1; fi
+exit 0

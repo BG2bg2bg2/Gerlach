@@ -1,0 +1,14 @@
+name: Idea
+description: Something that would be cool, for later
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: "What is the idea?"}
+    validations: {required: true}
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it belong?
+      options: ["World 1 (Deinonychus, James)", "World 2 (first dinosaurs, Brett)", "Shared (the game itself)", "I do not know"]
+    validations: {required: true}

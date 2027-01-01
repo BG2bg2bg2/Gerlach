@@ -1,0 +1,26 @@
+{
+  "acrocanthosaurus": {
+    "number": 1, "name": "Acrocanthosaurus", "length": 11.5, "straight": 0.96, "seed": 4,
+    "facts": ["Length: 11.5 m (38 ft)", "Height at hips: 3.5-4 m (11-13 ft)", "Weight: 4.4-8.4 tonnes", "North America, about 125-100 million years ago"],
+    "short": "11.5 m   |   4.4-8.4 tonnes   |   North America",
+    "note": "Known from fossils: 1.29 m skull, three-clawed hands, tall spines with a thick muscle ridge along neck, back and tail base.",
+    "guess": "Likely, from relatives: scaly skin and lips over the teeth.   Our choice: the colors.",
+    "look": "Acrocanthosaurus atokensis, a giant meat-eating carcharodontosaurid theropod. Long, low and narrow skull about one ninth of the body length, with a thick bony brow over a small eye and no horns or crests. Mouth closed, scaly lizard-like lips completely covering all teeth. A continuous tall thick muscular ridge like the hump of a bison runs along the top of the neck, the back, the hips and the first part of the tail, thick and fleshy, not a thin sail, with a smooth upper outline. Deep powerful body, back held horizontal, long heavy tail. Two very strong hind legs with three-toed feet. Two short sturdy arms with three curved claws on each hand, palms facing inwards. Fine pebbly scaly skin without feathers, dark olive brown back with faint darker bands and a paler tan belly."
+  },
+  "tyrannotitan": {
+    "number": 23, "name": "Tyrannotitan", "length": 11.6, "straight": 0.96, "seed": 6,
+    "facts": ["Length: about 11.6 m (38 ft)", "Height at hips: about 3.5 m (11 ft)", "Weight: about 6-7.4 tonnes", "South America, about 111-102 million years ago"],
+    "short": "about 11.6 m   |   about 6-7.4 tonnes   |   South America",
+    "note": "Known from two very incomplete skeletons: massive bones, a skull of about 1.22 m and very small arms.",
+    "guess": "Filled in from its close relatives (Giganotosaurus family): most of the head, scaly skin, lips.   Our choice: the colors.",
+    "look": "Tyrannotitan chubutensis, a giant bulky meat-eating carcharodontosaurid theropod closely related to Giganotosaurus. Massive heavyset body, thick muscular neck. Long deep narrow head about one ninth of the body length, with rough low bony ridges along the snout and a heavy brow over a small eye, no horns. Mouth closed, scaly lizard-like lips completely covering all teeth. Smooth straight back held horizontal, with no sail, no hump and no spikes. Two extremely small short arms with three small claws. Two very thick powerful hind legs with three-toed feet. Long thick heavy tail. Pebbly scaly skin without feathers, dark slate grey back, rusty reddish brown sides with broken darker stripes, pale belly."
+  },
+  "suchomimus": {
+    "number": 15, "name": "Suchomimus", "length": 10.5, "straight": 0.96, "seed": 1,
+    "facts": ["Length: 9.5-11 m (31-36 ft)", "Height at hips: 3-3.5 m (10-11 ft)", "Weight: 2.5-5.3 tonnes", "Africa, about 112 million years ago"],
+    "short": "9.5-11 m   |   2.5-5.3 tonnes   |   Africa",
+    "note": "Known from good fossils: long crocodile-like snout, strong arms with a huge thumb claw, low sail that is highest over the hips.",
+    "guess": "Hunted along rivers, mostly fish.   Likely, from relatives: scaly skin.   Our choice: the colors.",
+    "look": "A Baryonyx-like spinosaurid dinosaur, Suchomimus, with the head of a gharial crocodile on a two-legged dinosaur body. The snout is extremely long, thin, low and flat like a gharial or slender-snouted crocodile, three times longer than it is high, with a small rounded bulge at the tip. A few thin interlocking crocodile teeth show along the closed jaws. Along the spine stands a clearly visible low rounded skin sail, like a long low fin, starting behind the shoulders, highest above the hips and running on along the tail. Big muscular arms, each hand has one enormous curved hook claw on the thumb, hands held above the ground. Two strong hind legs, back horizontal, long tail. Pebbly scaly skin, no feathers, grey green back with darker mottling, sandy yellow belly."
+  }
+}

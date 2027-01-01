@@ -1,0 +1,6 @@
+{
+  "hatchet":    {"makes": 1, "needs": {"fiber": 4, "stone": 3}},
+  "spear":      {"makes": 1, "needs": {"wood": 3, "stone": 2}},
+  "stone_pick": {"makes": 1, "needs": {"wood": 2, "stone": 3}},
+  "claw_spear": {"makes": 1, "needs": {"wood": 3, "claw": 2, "hide": 1}}
+}

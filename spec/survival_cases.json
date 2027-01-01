@@ -1,0 +1,553 @@
+[
+ {
+  "name": "standing still for a minute",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 240,
+  "expect": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 97.6,
+   "water": 96.4,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 60.0
+  }
+ },
+ {
+  "name": "running for ten seconds",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": true,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 100.0,
+   "stamina": 30.0,
+   "food": 99.4,
+   "water": 99.1,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  }
+ },
+ {
+  "name": "running until empty",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": true,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 80,
+  "expect": {
+   "health": 100.0,
+   "stamina": 0.0,
+   "food": 98.8,
+   "water": 98.2,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  }
+ },
+ {
+  "name": "swimming",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": true,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 100.0,
+   "stamina": 70.0,
+   "food": 99.6,
+   "water": 99.4,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  }
+ },
+ {
+  "name": "running and swimming costs running only",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": true,
+   "swimming": true,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 4,
+  "expect": {
+   "health": 100.0,
+   "stamina": 93.0,
+   "food": 99.94,
+   "water": 99.91,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  }
+ },
+ {
+  "name": "stamina waits before growing",
+  "stats": {
+   "health": 100.0,
+   "stamina": 20.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 3,
+  "expect": {
+   "health": 100.0,
+   "stamina": 20.0,
+   "food": 99.97,
+   "water": 99.955,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.75
+  }
+ },
+ {
+  "name": "stamina grows after resting",
+  "stats": {
+   "health": 100.0,
+   "stamina": 20.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 12,
+  "expect": {
+   "health": 100.0,
+   "stamina": 51.5,
+   "food": 99.88,
+   "water": 99.82,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 3.0
+  }
+ },
+ {
+  "name": "holding breath",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": true,
+   "head_under": true,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 100.0,
+   "stamina": 70.0,
+   "food": 99.6,
+   "water": 99.4,
+   "breath": 60.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  }
+ },
+ {
+  "name": "drowning",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 2.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": true,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 20,
+  "expect": {
+   "health": 52.5,
+   "stamina": 100.0,
+   "food": 99.8,
+   "water": 99.7,
+   "breath": 0.0,
+   "warmth": 24.0,
+   "rest": 5.0
+  }
+ },
+ {
+  "name": "breath returns",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 10.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 8,
+  "expect": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 99.92,
+   "water": 99.88,
+   "breath": 70.0,
+   "warmth": 24.0,
+   "rest": 2.0
+  }
+ },
+ {
+  "name": "starving",
+  "stats": {
+   "health": 50.0,
+   "stamina": 100.0,
+   "food": 0.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 45.0,
+   "stamina": 100.0,
+   "food": 0.0,
+   "water": 99.4,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "starving and thirsty",
+  "stats": {
+   "health": 50.0,
+   "stamina": 100.0,
+   "food": 0.0,
+   "water": 0.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 40.0,
+   "stamina": 100.0,
+   "food": 0.0,
+   "water": 0.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "healing",
+  "stats": {
+   "health": 40.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 45.0,
+   "stamina": 100.0,
+   "food": 99.6,
+   "water": 99.4,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "too hungry to heal",
+  "stats": {
+   "health": 40.0,
+   "stamina": 100.0,
+   "food": 29.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 40.0,
+   "stamina": 100.0,
+   "food": 28.6,
+   "water": 99.4,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "getting cold",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": -20.0
+  },
+  "dt": 0.25,
+  "ticks": 160,
+  "expect": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 98.4,
+   "water": 97.6,
+   "breath": 100.0,
+   "warmth": 16.0,
+   "rest": 40.0
+  }
+ },
+ {
+  "name": "freezing",
+  "stats": {
+   "health": 60.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": -10.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": -20.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 54.0,
+   "stamina": 100.0,
+   "food": 99.2,
+   "water": 99.4,
+   "breath": 100.0,
+   "warmth": -12.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "hot",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 40.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 40.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 99.6,
+   "water": 98.8,
+   "breath": 100.0,
+   "warmth": 40.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "burning up",
+  "stats": {
+   "health": 100.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 100.0,
+   "warmth": 50.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": false,
+   "env_temp": 50.0
+  },
+  "dt": 0.25,
+  "ticks": 40,
+  "expect": {
+   "health": 94.0,
+   "stamina": 100.0,
+   "food": 99.6,
+   "water": 98.8,
+   "breath": 100.0,
+   "warmth": 50.0,
+   "rest": 10.0
+  }
+ },
+ {
+  "name": "health never goes below zero",
+  "stats": {
+   "health": 1.0,
+   "stamina": 100.0,
+   "food": 100.0,
+   "water": 100.0,
+   "breath": 0.0,
+   "warmth": 24.0,
+   "rest": 0.0
+  },
+  "input": {
+   "running": false,
+   "swimming": false,
+   "head_under": true,
+   "env_temp": 24.0
+  },
+  "dt": 0.25,
+  "ticks": 10,
+  "expect": {
+   "health": 0.0,
+   "stamina": 100.0,
+   "food": 99.9,
+   "water": 99.85,
+   "breath": 0.0,
+   "warmth": 24.0,
+   "rest": 2.5
+  }
+ }
+]

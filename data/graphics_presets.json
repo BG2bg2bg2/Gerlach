@@ -1,0 +1,5 @@
+{
+  "low": {"model_distance": 22, "grass_distance": 16, "grass_density": 1.1, "detail": 0, "render_scale": 0.75, "view_distance": 384, "lod_distance": 32.0, "shadows": false, "shadow_distance": 0.0, "msaa": 0, "fog": true, "nature_distance": 90},
+  "medium": {"model_distance": 50, "grass_distance": 32, "grass_density": 2.4, "detail": 1, "render_scale": 1.0, "view_distance": 768, "lod_distance": 48.0, "shadows": true, "shadow_distance": 80.0, "msaa": 0, "fog": true, "nature_distance": 160},
+  "high": {"model_distance": 85, "grass_distance": 48, "grass_density": 3.2, "detail": 2, "render_scale": 1.0, "view_distance": 1536, "lod_distance": 64.0, "shadows": true, "shadow_distance": 200.0, "msaa": 2, "fog": true, "nature_distance": 240}
+}

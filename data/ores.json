@@ -1,0 +1,6 @@
+{
+  "copper": {"noise": 21, "size": 52.0, "from": 8,  "rarity": 0.44},
+  "silica": {"noise": 23, "size": 48.0, "from": 6,  "rarity": 0.50},
+  "iron":   {"noise": 22, "size": 60.0, "from": 18, "rarity": 0.50},
+  "gold":   {"noise": 24, "size": 40.0, "from": 40, "rarity": 0.62}
+}

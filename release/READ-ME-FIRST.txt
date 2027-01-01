@@ -1,0 +1,128 @@
+DINO SPACE GAME, VERSION 18
+===========================
+New in version 18:
+- The game keeps itself up to date: it gets new stable versions by itself.
+- Choose a time period when you make a new world. "The first dinosaurs" is still
+  empty and comes later.
+- The raptor has its real name now: Deinonychus.
+
+UPDATES
+The game looks for a new version when it starts. It is used the next time you
+start, so it never interrupts you. If a version would make your saved worlds
+unusable, the game asks first. Your worlds are kept in %APPDATA%\DinoSpaceGame.
+
+New in version 17:
+- A new raptor with real feathers, based on what scientists know today:
+  wings on the arms, a feathered tail, a crest and open eyes.
+- Fixed: the raptor's head shook while walking.
+
+New in version 16:
+- Fixed: hands were stuck to the pockets and stretched while running or swimming.
+
+New in version 15:
+- The man, the woman and the raptor are completely new models, made from the
+  pictures you picked.
+
+New in version 14:
+- NEW CHARACTERS: play as the man or the woman. Pick one in the start menu.
+- NEW RAPTOR: teal and coral, with a crest and glowing spots.
+- New movement: knees and elbows bend, and feet follow the ground.
+- Scroll out to see your own character.
+
+New in version 13:
+- NEW GRAPHICS, part 2: trees, rocks, ore and berry bushes, plus small ferns,
+  broad-leaved plants and flowers in the grass. Plants sway in the wind.
+
+New in version 12:
+- NEW GRAPHICS, part 1: sky with a ringed planet, sea, ground, light and real
+  grass.
+- Too slow? Press Esc and pick Graphics: low.
+
+New in version 11:
+- The test drill is part of your starting kit, like the scanner. It never drops
+  when you die, and you have it again when you wake up.
+
+New in version 10:
+- The scanner reaches 200 m, and you choose the ore: hold R with the scanner in
+  hand, move the mouse or scroll to pick one, then let go.
+- For one ore it marks the 6 closest and the 4 biggest deposits.
+- The unstuck key is now U instead of R.
+
+New in version 9:
+- A RESOURCE SCANNER that everyone starts with. Hold it and left click to mark
+  ore for a minute. It never drops when you die.
+
+New in version 8:
+- TREES. Chop them with a stone hatchet to get wood. No more wood on the ground.
+- BIG ROCKS. Mine boulders for stone, and metal rocks for iron.
+- DEPOSITS of copper, silica, iron and rare gold, deep underground. Small colored
+  rocks on the surface show where to dig, and how deep.
+- Throw your spear: hold the right mouse button to aim, let go to throw.
+- Raptors have twice the health, and also give hide. Wounded ones limp away.
+- A health bar floats above each raptor.
+- Press X to lie down, and X again to stand up. It hides you from raptors.
+- The mouse wheel zooms between first and third person.
+- Messages show what you pick up.
+- Your worlds from earlier versions still work, but ore is in new places.
+
+START
+1. Unzip the folder (right-click, Extract All). Put it somewhere you like, for
+   example in Documents. Do not put it in "Program Files".
+2. Double-click DinoSpaceGame.exe.
+3. If Windows says "Windows protected your PC", click More info, then Run anyway.
+   It says that because the game is new and not registered with Microsoft.
+4. Pick a world, or type a name and click New world.
+
+YOUR FIRST HUNT
+1. Pick berries and stones near the beach with E. Bushes also give plant fiber.
+2. Press Tab and craft the stone hatchet (4 fiber, 3 stone).
+3. Hold the hatchet, aim at a tree and hold the left mouse button.
+4. Craft the stone spear (3 wood, 2 stone). You can carry up to 3.
+5. Walk inland. The top left corner points to the nearest Deinonychus.
+6. Throw a spear first, then fight. About 8 stabs kill a Deinonychus.
+7. Press E at the body for meat, hide and claws, then craft the claw spear.
+
+MINING
+- Use the scanner to find ore, then dig toward a mark. It shows how far down it is.
+- A hatchet mines rocks slowly, a stone pick twice as fast.
+- Underground, copper and silica need the stone pick.
+  Iron and gold need the test drill, which you always have.
+
+STAYING ALIVE
+- Deinonychus runs faster than you walk, but slower than you run.
+- It does not swim. Crouching (C) hides you better, lying down (X) best.
+
+PLAY TOGETHER
+You both need the same version. It is shown in the start menu.
+1. The host picks a world, types their own name and clicks Host the selected world.
+2. If Windows asks about network access, tick Private networks and click Allow.
+3. The host's address shows in the top left corner, for example 192.168.1.20.
+4. The other person types a name and that address, then clicks Join.
+5. Press T to jump to each other.
+The world is saved on the host's computer, so the same person should host it each time.
+
+IF YOU ARE IN DIFFERENT HOUSES
+The address above only works inside one home. First connect both computers with a
+private network app such as Tailscale (free for personal use), then join using the
+host's Tailscale address, which starts with 100.
+
+CONTROLS
+WASD move          Shift run        Space jump, or swim up
+C crouch, or dive  X lie down or stand up
+Left mouse   use what you hold: chop, mine, dig, stab or eat
+Right mouse  with a spear: hold to aim, let go to throw
+             otherwise: fill with sand, dirt or stone
+1 to 8       switch items           Tab inventory and crafting
+E            pick up, gather, or drink at the sea
+R            with the scanner: hold to choose an ore
+Mouse wheel  zoom, first or third person
+Shift + mouse wheel     hole size
+Esc          menu, graphics and saving     H hide the list of keys
+Test keys: F fly   U unstuck   T jump to friend
+
+PLEASE TELL US
+1. Is Deinonychus the right difficulty now?
+2. Does throwing the spear feel good?
+3. Are there enough trees and rocks? Too many?
+4. Is the scanner useful? Are 10 marks too many, or too few?
+5. Did anything break?

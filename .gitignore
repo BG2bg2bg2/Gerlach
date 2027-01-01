@@ -1,0 +1,10 @@
+engine/godot/.godot/
+engine/godot/shared/
+build/
+__pycache__/
+engine/godot/art/*.png
+engine/godot/art/models/*.glb
+engine/godot/art/models/*.png
+
+# downloaded by tools/setup.sh
+.engine/

@@ -1,0 +1,358 @@
+{
+ "seconds": [
+  {
+   "tool": "hands",
+   "ground": "sand",
+   "radius": 0.5,
+   "expect": 0.4704
+  },
+  {
+   "tool": "hands",
+   "ground": "sand",
+   "radius": 1.5,
+   "expect": 1.344
+  },
+  {
+   "tool": "hands",
+   "ground": "sand",
+   "radius": 2.0,
+   "expect": 2.38933
+  },
+  {
+   "tool": "hands",
+   "ground": "stone",
+   "radius": 0.5,
+   "expect": 1.68
+  },
+  {
+   "tool": "hands",
+   "ground": "stone",
+   "radius": 1.5,
+   "expect": 4.8
+  },
+  {
+   "tool": "hands",
+   "ground": "stone",
+   "radius": 2.0,
+   "expect": 8.53333
+  },
+  {
+   "tool": "hands",
+   "ground": "iron",
+   "radius": 0.5,
+   "expect": 2.688
+  },
+  {
+   "tool": "hands",
+   "ground": "iron",
+   "radius": 1.5,
+   "expect": 7.68
+  },
+  {
+   "tool": "hands",
+   "ground": "iron",
+   "radius": 2.0,
+   "expect": 13.65333
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "sand",
+   "radius": 0.5,
+   "expect": 0.26133
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "sand",
+   "radius": 1.5,
+   "expect": 0.74667
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "sand",
+   "radius": 2.0,
+   "expect": 1.32741
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "stone",
+   "radius": 0.5,
+   "expect": 0.93333
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "stone",
+   "radius": 1.5,
+   "expect": 2.66667
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "stone",
+   "radius": 2.0,
+   "expect": 4.74074
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "iron",
+   "radius": 0.5,
+   "expect": 1.49333
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "iron",
+   "radius": 1.5,
+   "expect": 4.26667
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "iron",
+   "radius": 2.0,
+   "expect": 7.58519
+  },
+  {
+   "tool": "drill",
+   "ground": "sand",
+   "radius": 0.5,
+   "expect": 0.0784
+  },
+  {
+   "tool": "drill",
+   "ground": "sand",
+   "radius": 1.5,
+   "expect": 0.224
+  },
+  {
+   "tool": "drill",
+   "ground": "sand",
+   "radius": 2.0,
+   "expect": 0.39822
+  },
+  {
+   "tool": "drill",
+   "ground": "stone",
+   "radius": 0.5,
+   "expect": 0.28
+  },
+  {
+   "tool": "drill",
+   "ground": "stone",
+   "radius": 1.5,
+   "expect": 0.8
+  },
+  {
+   "tool": "drill",
+   "ground": "stone",
+   "radius": 2.0,
+   "expect": 1.42222
+  },
+  {
+   "tool": "drill",
+   "ground": "iron",
+   "radius": 0.5,
+   "expect": 0.448
+  },
+  {
+   "tool": "drill",
+   "ground": "iron",
+   "radius": 1.5,
+   "expect": 1.28
+  },
+  {
+   "tool": "drill",
+   "ground": "iron",
+   "radius": 2.0,
+   "expect": 2.27556
+  }
+ ],
+ "allowed": [
+  {
+   "tool": "hands",
+   "ground": "grass",
+   "expect": true
+  },
+  {
+   "tool": "hands",
+   "ground": "sand",
+   "expect": true
+  },
+  {
+   "tool": "hands",
+   "ground": "dirt",
+   "expect": true
+  },
+  {
+   "tool": "hands",
+   "ground": "stone",
+   "expect": true
+  },
+  {
+   "tool": "hands",
+   "ground": "copper",
+   "expect": false
+  },
+  {
+   "tool": "hands",
+   "ground": "iron",
+   "expect": false
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "grass",
+   "expect": true
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "sand",
+   "expect": true
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "dirt",
+   "expect": true
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "stone",
+   "expect": true
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "copper",
+   "expect": true
+  },
+  {
+   "tool": "stone_pick",
+   "ground": "iron",
+   "expect": false
+  },
+  {
+   "tool": "drill",
+   "ground": "grass",
+   "expect": true
+  },
+  {
+   "tool": "drill",
+   "ground": "sand",
+   "expect": true
+  },
+  {
+   "tool": "drill",
+   "ground": "dirt",
+   "expect": true
+  },
+  {
+   "tool": "drill",
+   "ground": "stone",
+   "expect": true
+  },
+  {
+   "tool": "drill",
+   "ground": "copper",
+   "expect": true
+  },
+  {
+   "tool": "drill",
+   "ground": "iron",
+   "expect": true
+  }
+ ],
+ "amount": [
+  {
+   "radius": 0.5,
+   "expect": 1
+  },
+  {
+   "radius": 1.0,
+   "expect": 1
+  },
+  {
+   "radius": 1.5,
+   "expect": 3
+  },
+  {
+   "radius": 2.0,
+   "expect": 5
+  },
+  {
+   "radius": 3.0,
+   "expect": 12
+  },
+  {
+   "radius": 4.0,
+   "expect": 21
+  }
+ ],
+ "split": [
+  {
+   "amount": 3,
+   "counts": {
+    "stone": 27
+   },
+   "total": 27,
+   "expect": {
+    "stone": 3
+   }
+  },
+  {
+   "amount": 3,
+   "counts": {},
+   "total": 27,
+   "expect": {}
+  },
+  {
+   "amount": 3,
+   "counts": {
+    "sand": 10,
+    "dirt": 9
+   },
+   "total": 27,
+   "expect": {
+    "sand": 1,
+    "dirt": 1
+   }
+  },
+  {
+   "amount": 3,
+   "counts": {
+    "stone": 2
+   },
+   "total": 27,
+   "expect": {
+    "stone": 1
+   }
+  },
+  {
+   "amount": 21,
+   "counts": {
+    "stone": 20,
+    "copper": 7
+   },
+   "total": 27,
+   "expect": {
+    "stone": 16,
+    "copper": 5
+   }
+  },
+  {
+   "amount": 3,
+   "counts": {
+    "stone": 1,
+    "copper": 3
+   },
+   "total": 27,
+   "expect": {
+    "copper": 1
+   }
+  },
+  {
+   "amount": 12,
+   "counts": {
+    "dirt": 1,
+    "stone": 26
+   },
+   "total": 27,
+   "expect": {
+    "stone": 12
+   }
+  }
+ ]
+}

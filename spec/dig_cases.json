@@ -1,0 +1,15 @@
+[
+ {"name":"plain dig","op":[0,0,0,48,32,2],"eye":[0,1,0],"since_ms":5000,"players":[[0,0,0]],"expect":"ok"},
+ {"name":"unknown kind","op":[2,0,0,48,32,2],"eye":[0,1,0],"since_ms":5000,"players":[],"expect":"bad_kind"},
+ {"name":"radius too small","op":[0,0,0,48,7,2],"eye":[0,1,0],"since_ms":5000,"players":[],"expect":"bad_radius"},
+ {"name":"smallest radius","op":[0,0,0,48,8,2],"eye":[0,1,0],"since_ms":5000,"players":[],"expect":"ok"},
+ {"name":"largest radius","op":[0,0,0,48,64,2],"eye":[0,1,0],"since_ms":5000,"players":[],"expect":"ok"},
+ {"name":"radius too big","op":[0,0,0,48,65,2],"eye":[0,1,0],"since_ms":5000,"players":[],"expect":"bad_radius"},
+ {"name":"exactly 10 m","op":[0,0,0,160,32,2],"eye":[0,0,0],"since_ms":5000,"players":[],"expect":"ok"},
+ {"name":"past 10 m","op":[0,0,0,161,32,2],"eye":[0,0,0],"since_ms":5000,"players":[],"expect":"too_far"},
+ {"name":"too soon","op":[0,0,0,48,32,2],"eye":[0,1,0],"since_ms":1699,"players":[],"expect":"too_fast"},
+ {"name":"just in time","op":[0,0,0,48,32,2],"eye":[0,1,0],"since_ms":1700,"players":[],"expect":"ok"},
+ {"name":"fill on a player","op":[1,0,0,48,32,2],"eye":[0,1,0],"since_ms":5000,"players":[[0,0,0]],"expect":"blocked"},
+ {"name":"fill clear of players","op":[1,0,0,80,32,2],"eye":[0,1,0],"since_ms":5000,"players":[[0,0,0]],"expect":"ok"},
+ {"name":"dig under a player is fine","op":[0,0,-16,0,32,2],"eye":[0,1,0],"since_ms":5000,"players":[[0,0,0]],"expect":"ok"}
+]
