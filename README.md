@@ -17,8 +17,8 @@ A branch is your own copy of everything here. You can change it without touching
 
 | Branch | Who uses it |
 |---|---|
-| [`brett`](https://github.com/BG2bg2bg2/Gerlach/tree/brett) | Brett |
-| [`james`](https://github.com/BG2bg2bg2/Gerlach/tree/james) | James |
+| [`Brett's-world`](https://github.com/BG2bg2bg2/Gerlach/tree/Brett%27s-world) | Brett |
+| [`James's-world`](https://github.com/BG2bg2bg2/Gerlach/tree/James%27s-world) | James |
 | [`main`](https://github.com/BG2bg2bg2/Gerlach/tree/main) | Nobody works here. It only receives finished work from the other two. |
 
 ## Add something on the GitHub website
