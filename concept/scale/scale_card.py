@@ -44,8 +44,19 @@ def feet(im):
     a = np.asarray(im)[..., 3] > 128; h = a.shape[0]; low = a[int(h * .965):].any(0); x = np.nonzero(low)[0]; return x.min(), x.max()
 
 
+def longer_tail(im, until, times):
+    """Painters make long tails too short. Lengthens the tail (the left part, up to `until` of the width) `times` over, and leaves the rest alone.
+    The change grows slowly from the hips, so no step shows."""
+    a = np.asarray(im).astype(float); w = a.shape[1]; n0 = int(until * w); new = round(n0 * times); ramp = .35
+    t = (np.arange(new) + .5) / new; soft = np.clip((1 - t) / ramp, 0, 1); speed = 1 + (soft * soft * (3 - 2 * soft)) * 50; lo, hi = 0., 1.
+    for _ in range(60):  # how much faster the tip is stretched, so that the tail still ends exactly at the hips
+        k = (lo + hi) / 2; step = 1 - k * (speed - 1) / 50; lo, hi = (k, hi) if step.sum() > n0 else (lo, k)
+    at = np.cumsum(step) - step / 2; at *= (n0 - .5) / at[-1]; i = np.clip(at.astype(int), 0, w - 2); f = (at - i)[None, :, None]; a[..., :3] *= a[..., 3:] / 255
+    tail = a[:, i] * (1 - f) + a[:, i + 1] * f; out = np.concatenate([tail, a[:, n0:]], 1); out[..., :3] *= 255 / np.maximum(out[..., 3:], 1); return Image.fromarray(np.clip(out + .5, 0, 255).astype('uint8'), 'RGBA')
+
+
 def card(name, seed):
-    d = json.load(open('dinos.json'))[name]; W, H, ground = 1600, 1200, 985; beast = Image.open('cut/%s_%s.png' % (name, seed)); man = Image.open('cut/man.png'); beast = beast.transpose(Image.FLIP_LEFT_RIGHT) if d.get('flip') else beast
+    d = json.load(open('dinos.json'))[name]; W, H, ground = 1600, 1200, 985; beast = Image.open('cut/%s_%s.png' % (name, seed)); man = Image.open('cut/man.png'); beast = beast.transpose(Image.FLIP_LEFT_RIGHT) if d.get('flip') else beast; beast = longer_tail(beast, *d['tail']) if d.get('tail') else beast
     # The picture is as wide as the animal is long, a little less because no neck and tail are perfectly straight.
     wide = d['length'] * d.get('straight', .96); room = W - 90; gap = .55; man_wide = 1.75 * man.width / man.height; ppm = min(room / (wide + gap + man_wide), 600 / max(d.get('tall', 0), wide * beast.height / beast.width), 330)
     b = beast.resize((round(wide * ppm), round(wide * ppm * beast.height / beast.width)), Image.LANCZOS); m = man.resize((round(man_wide * ppm), round(1.75 * ppm)), Image.LANCZOS); tall = b.height / ppm
