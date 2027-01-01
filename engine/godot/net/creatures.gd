@@ -52,6 +52,11 @@ class Beast:
 	var foe: int = 0               # the creature a tame fights
 	var tag: String = ""
 	var saddle: bool = false
+	var around: float = 0.0        # the side on which a tame goes around an obstacle, 0 if nothing is in its way
+	var around_from: Vector3       # where it met the obstacle
+	var heading: Vector3
+	var mark: Vector3              # the last place where it had clearly come closer to its owner
+	var mark_s: float = 0.0        # seconds since then
 	# Bosses
 	var stage: int = 1
 	var doing: String = ""         # the last attack

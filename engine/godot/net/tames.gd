@@ -12,6 +12,9 @@ signal owned(id: int)                # a creature got an owner or a saddle
 const DEFAULTS: Dictionary = {"torpor": 120, "sleep_s": 120, "diet": "both", "food": 6, "trust": 8, "trust_every_s": 6, "damage": 18, "reach": 2.2, "stay": 4.0}
 const HAND_BONUS: float = 0.25       # an animal that was won over awake is this much stronger
 const KEEP_NEAR: float = 60.0        # further away than this, a tame is brought along
+const PATIENCE_S: float = 3.0        # a tame that comes no closer for this long is brought along too
+const PATIENCE_NEAR_S: float = 5.0   # the same while it is less than NOT_FAR away, where it mostly finds the way itself
+const NOT_FAR: float = 22.0
 const FASTEST: float = 9.8           # a little faster than a running player
 
 var session: Session
@@ -246,12 +249,13 @@ func spot_near(peer: int, kind: String) -> Vector3:
 	side = (side - up * side.dot(up)).normalized()
 	if side.length() < 0.5:
 		side = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
+	var lowest: float = _lowest(feet)
 	for ring: float in [2.5, 5.0, 8.0, 12.0, 18.0, 30.0, 50.0]:
 		# Behind the player first, then further round.
 		for i: int in 9:
 			var angle: float = ceili(i / 2.0) * 0.7 * (1.0 if i % 2 == 0 else -1.0)
 			var ground: Vector3 = world.ground_under(feet + up * 1.0 + side.rotated(up, angle) * (ring + wide * 0.5), 4.0, 12.0)
-			if ground.is_finite() and c._room_at(ground, wade) and not c.beasts.values().any(func(o: Creatures.Beast) -> bool: return o.pos.distance_to(ground) < wide * 0.8):
+			if ground.is_finite() and c._room_at(ground, wade) and _depth(ground) >= lowest and not c.beasts.values().any(func(o: Creatures.Beast) -> bool: return o.pos.distance_to(ground) < wide * 0.8):
 				return ground
 	return feet if not world.is_water(feet + up * wade) else Vector3.INF
 
@@ -339,6 +343,8 @@ func _serve(b: Creatures.Beast, kind: Dictionary, dt: float) -> void:
 		if b.time <= 0.0:
 			c._leave.rpc(b.id)
 		return
+	if b.mark_s > 0.0:
+		b.mark_s += dt
 	if not c._stay_on_ground(b, dt):
 		return
 	if not session.poses.has(b.owner):
@@ -351,17 +357,15 @@ func _serve(b: Creatures.Beast, kind: Dictionary, dt: float) -> void:
 	if b.look_in <= 0.0:
 		b.look_in = 0.3
 		if far > KEEP_NEAR:
-			var spot: Vector3 = spot_near(b.owner, b.kind)
-			if spot.is_finite() and spot.distance_to(master) < far - 10.0:
-				b.pos = spot
-				b.foe = 0
-				c._set_state(b, Creatures.IDLE, 0.0)
+			if _bring(b, master, far - 10.0):
 				return
 		if not _can_fight(b, c.beasts.get(b.foe), master):
 			b.foe = _find_foe(b, master)
 	var foe: Creatures.Beast = c.beasts.get(b.foe)
 	if foe != null and foe.state != Creatures.DEAD:
 		_fight(b, foe, kind, my, dt)
+		b.mark_s = 0.0
+		b.around = 0.0
 		return
 	b.foe = 0
 	# Stay near, but not in the way. The others keep their distance from each other by themselves.
@@ -370,9 +374,169 @@ func _serve(b: Creatures.Beast, kind: Dictionary, dt: float) -> void:
 		var hurry: bool = far > stay + 6.0
 		c._set_state(b, Creatures.CHASE if hurry else Creatures.ROAM)
 		var speed: float = clampf(far - stay + 2.5, float(kind.walk), maxf(FASTEST, float(kind.run)))
-		c._walk(b, master - b.pos, speed, maxf(3.0, float(kind.turn)), dt, 3.0)
-	elif b.state != Creatures.IDLE:
-		c._set_state(b, Creatures.IDLE)
+		if hurry and _is_stuck(b, master, far, dt):
+			b.mark_s = PATIENCE_S - 1.0  # If there is no good place now, try again in a second.
+			if _bring(b, master, far - 3.0):
+				return
+		if not hurry:
+			b.mark_s = 0.0
+		_follow(b, master, speed, maxf(3.0, float(kind.turn)), dt)
+	else:
+		b.mark_s = 0.0
+		b.around = 0.0
+		if b.state != Creatures.IDLE:
+			c._set_state(b, Creatures.IDLE)
+
+
+# --- Keeping up with the owner ---
+
+## True if it has not come clearly closer to its owner for a while. Running after an owner who is faster is fine.
+func _is_stuck(b: Creatures.Beast, master: Vector3, far: float, dt: float) -> bool:
+	if b.mark_s == 0.0 or (b.around == 0.0 and (b.pos - b.mark).dot((master - b.mark).normalized()) > 4.0):
+		b.mark = b.pos
+		b.mark_s = dt  # From here on _serve counts, also while it falls or hops.
+	return b.mark_s > (PATIENCE_NEAR_S if far < NOT_FAR else PATIENCE_S)
+
+
+## Puts a tame that was left behind near its owner again, if there is a place closer than "limit".
+func _bring(b: Creatures.Beast, master: Vector3, limit: float) -> bool:
+	var spot: Vector3 = _spot_behind(b.owner, b.kind)
+	if not spot.is_finite():
+		spot = spot_near(b.owner, b.kind)
+	if not spot.is_finite() or spot.distance_to(master) > limit:
+		return false
+	b.pos = spot
+	b.dir = (master - spot).normalized()
+	b.fall = 0.0
+	b.foe = 0
+	b.around = 0.0
+	b.mark_s = 0.0
+	session.creatures._set_state(b, Creatures.IDLE)
+	return true
+
+
+## A place behind the owner's back, further away than the camera goes, from where it can walk to the owner.
+func _spot_behind(peer: int, kind: String) -> Vector3:
+	var c: Creatures = session.creatures
+	var world: PlanetWorld = session.world
+	var pose: Transform3D = session.poses[peer]
+	var up: Vector3 = world.up_at(pose.origin)
+	var feet: Vector3 = world.ground_under(pose.origin, 1.0, 4.0)
+	var back: Vector3 = pose.basis.z - up * pose.basis.z.dot(up)
+	if not feet.is_finite() or back.length() < 0.1:
+		return Vector3.INF
+	back = back.normalized()
+	var wide: float = float(c.kinds[kind].get("apart", 2.0))
+	var wade: float = float(c.kinds[kind].get("wade", 0.7))
+	var lowest: float = _lowest(pose.origin)
+	for angle: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
+		var way: Vector3 = back.rotated(up, angle) * 1.5
+		var spot: Vector3 = feet
+		for i: int in 11:
+			spot = world.ground_under(spot + way, 1.6, 2.5)
+			if not spot.is_finite() or _depth(spot) < lowest or not c._room_at(spot, wade):
+				break
+			if i >= 7 and not c.beasts.values().any(func(o: Creatures.Beast) -> bool: return o.pos.distance_to(spot) < wide * 0.8):
+				return spot
+	return Vector3.INF
+
+
+## How far a tame may go below the natural ground. Cave mouths look like an easy way down, but they are traps
+## while its owner walks above them. Who goes into a cave is followed.
+func _lowest(master: Vector3) -> float:
+	if session.world.in_lair(master):
+		return -INF
+	var deep: float = _depth(master)
+	return -1.5 if deep > -2.5 else deep - 8.0
+
+
+## Height above the natural ground, negative in caves and holes.
+func _depth(at: Vector3) -> float:
+	return session.world.altitude(at) - session.world.natural_height(at)
+
+
+## The ground one step further, or INF if it should not go there. One that is in a hole already may always go up.
+func _foothold(b: Creatures.Beast, at: Vector3, way: Vector3, lowest: float) -> Vector3:
+	var ground: Vector3 = session.creatures._footing(b, at + way, 3.0)
+	if ground.is_finite() and session.creatures._room_at(ground, session.creatures._wade(b)):
+		if lowest == -INF or _depth(ground) >= minf(lowest, _depth(at) - 0.1):
+			return ground
+	return Vector3.INF
+
+
+## Walks to its owner. When something is in the way it picks a side and keeps to it, along the edge, until the way is free.
+func _follow(b: Creatures.Beast, master: Vector3, speed: float, turn: float, dt: float) -> void:
+	var c: Creatures = session.creatures
+	var up: Vector3 = session.world.up_at(b.pos)
+	var flat: Vector3 = master - b.pos
+	flat = flat - up * flat.dot(up)
+	if flat.length() < 0.2:
+		return
+	flat = flat.normalized()
+	var lowest: float = _lowest(master)
+	if b.around != 0.0:
+		var closer: bool = b.pos.distance_to(master) < b.around_from.distance_to(master) - 0.5
+		if _is_free(b, flat, 4 if closer else 9, lowest):
+			b.around = 0.0
+	if b.around == 0.0:
+		# Keep a little distance from the others.
+		var wish: Vector3 = flat
+		var room: float = float(c.kinds[b.kind].get("apart", 2.0)) * b.size
+		for o: Creatures.Beast in c.beasts.values():
+			if o != b and o.state != Creatures.DEAD and o.pos.distance_to(b.pos) < maxf(room, float(c.kinds[o.kind].get("apart", 2.0)) * o.size * 0.8):
+				var apart: Vector3 = b.pos - o.pos
+				wish = (wish + (apart - up * apart.dot(up)).normalized() * 0.7).normalized()
+		for angle: float in [0.0, 0.6, -0.6]:
+			var way: Vector3 = wish.rotated(up, angle * b.side)
+			if _foothold(b, b.pos, way, lowest).is_finite():
+				if angle < 0.0:
+					b.side = -b.side
+				_go(b, way, speed, turn, dt, lowest)
+				return
+		b.around = _better_side(b, flat, up, lowest)
+		b.around_from = b.pos
+		b.heading = flat
+	# Feel for the edge: first a little toward the obstacle, then further and further away from it.
+	b.heading = (b.heading - up * b.heading.dot(up)).normalized()
+	for i: int in 15:
+		var way: Vector3 = b.heading.rotated(up, b.around * (-0.3 + 0.3 * i))
+		if _foothold(b, b.pos, way, lowest).is_finite():
+			_go(b, way, speed, turn * 1.5, dt, lowest)
+			b.heading = way
+			return
+
+
+## Turns, and steps ahead unless that leads over an edge. Then it only turns, or hops if there is ground behind a small gap.
+func _go(b: Creatures.Beast, way: Vector3, speed: float, turn: float, dt: float, lowest: float) -> void:
+	var off: float = session.creatures._turn(b, way, turn, dt)
+	var pace: float = speed * clampf(1.4 - off, 0.15, 1.0)
+	var next: Vector3 = _foothold(b, b.pos, b.dir * pace * dt, lowest)
+	if next.is_finite():
+		# Off a ledge it goes straight ahead first, and then falls.
+		b.pos = next if (b.pos - next).dot(session.world.up_at(b.pos)) < 0.35 else b.pos + b.dir * pace * dt
+	elif off < 0.05:
+		var over: Vector3 = _foothold(b, b.pos, b.dir, lowest)
+		if over.is_finite():
+			b.pos = over
+
+
+## Can it walk this many meters straight on?
+func _is_free(b: Creatures.Beast, way: Vector3, meters: int, lowest: float) -> bool:
+	var at: Vector3 = b.pos
+	for i: int in meters:
+		at = _foothold(b, at, way, lowest)
+		if not at.is_finite():
+			return false
+	return true
+
+
+## The side with the smallest turn that leads past the obstacle: 1 or -1.
+func _better_side(b: Creatures.Beast, flat: Vector3, up: Vector3, lowest: float) -> float:
+	for i: int in range(1, 7):
+		for side: float in [b.side, -b.side]:
+			if _is_free(b, flat.rotated(up, side * i * 0.4), 4, lowest):
+				return side
+	return b.side
 
 
 ## It never touches an animal that someone is putting to sleep.
