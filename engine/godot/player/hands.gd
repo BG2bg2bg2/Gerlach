@@ -166,6 +166,12 @@ func _throwing(delta: float, weapon: Dictionary, left: bool, right: bool) -> boo
 	if not weapon.has("throw"):
 		_let_go()
 		return false
+	if weapon.get("quick", false) and left and _pull_time == 0.0:
+		# Darts also fly with a simple left click.
+		_stop()
+		if _rest <= 0.0:
+			_throw_now(weapon, 1.0)
+		return true
 	if right and not left and not _pull_off and _rest <= 0.0:
 		_stop()
 		_pull_time += delta
@@ -180,15 +186,19 @@ func _throwing(delta: float, weapon: Dictionary, left: bool, right: bool) -> boo
 		_let_go()
 		progress = 0.0
 		if not cancelled:
-			_rest = float(weapon.seconds)
-			_swing_left = 0.2
-			throws += 1
-			# Aim from the head at whatever is under the crosshair, in either camera.
-			var ahead: Vector3 = -player.camera.global_basis.z
-			var point: Vector3 = player.camera.global_position + ahead * 40.0
-			session.drops.ask_throw(player.head(), point - player.head(), power)
+			_throw_now(weapon, power)
 			return true
 	return false
+
+
+func _throw_now(weapon: Dictionary, power: float) -> void:
+	_rest = float(weapon.seconds)
+	_swing_left = 0.2
+	throws += 1
+	# Aim from the head at whatever is under the crosshair, in either camera.
+	var ahead: Vector3 = -player.camera.global_basis.z
+	var point: Vector3 = player.camera.global_position + ahead * 40.0
+	session.drops.ask_throw(player.head(), point - player.head(), power)
 
 
 func _let_go() -> void:

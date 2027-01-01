@@ -72,6 +72,17 @@ static func held(item: String, color: Color) -> Node3D:
 			ball(root, Vector3(0, 0.1, 0), Vector3(0.13, 0.1, 0.09), color)
 			rod(root, Vector3(0.14, 0.2, 0), Vector3(0, 0, -0.9), 0.16, 0.022, Color("eee3cd"))
 			ball(root, Vector3(0.21, 0.25, 0), Vector3.ONE * 0.034, Color("eee3cd"))
+		"tranq_dart":
+			rod(root, Vector3(0, 0.12, 0), Vector3.ZERO, 0.34, 0.016, Color("cbb489"))
+			ball(root, Vector3(0, 0.30, 0), Vector3(0.034, 0.055, 0.034), color)
+			cone(root, Vector3(0, 0.41, 0), Vector3.ZERO, 0.14, 0.012, Color("2e2a28"))
+			for i: int in 3:
+				cone(root, Vector3(0, -0.03, 0), Vector3(PI, i * TAU / 3.0, 0), 0.16, 0.06, Color("e9e2d0"), 0.1)
+		"saddle":
+			ball(root, Vector3(0, 0.06, 0), Vector3(0.22, 0.05, 0.17), color.darkened(0.15))
+			ball(root, Vector3(0, 0.12, 0), Vector3(0.13, 0.05, 0.17), color.lightened(0.1))
+			ball(root, Vector3(0, 0.17, 0.15), Vector3(0.13, 0.08, 0.03), Color("3a2415"))
+			rod(root, Vector3(0, 0.22, -0.14), Vector3(0, 0, PI * 0.5), 0.14, 0.018, Color("3fb6c9"))
 		"claw":
 			cone(root, Vector3(0, 0.08, 0), Vector3(0, 0, 0.35), 0.2, 0.045, color)
 			cone(root, Vector3(-0.07, 0.2, 0), Vector3(0, 0, 1.0), 0.14, 0.028, color.lightened(0.12))

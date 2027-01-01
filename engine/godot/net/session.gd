@@ -13,7 +13,7 @@ const PORT: int = 24565
 const MAX_PLAYERS: int = 8
 const SAVE_EVERY: float = 30.0
 const DIGS_PER_FRAME: int = 1500  # when rebuilding a world, so the window keeps responding
-const VERSION: int = 14  # raise when players need the same new build
+const VERSION: int = 15  # raise when players need the same new build
 
 const REFUSALS: Dictionary = {
 	"too_far": "Too far away",
@@ -23,6 +23,11 @@ const REFUSALS: Dictionary = {
 	"no_material": "Not enough sand, dirt or stone to fill with",
 	"missing": "You do not have the ingredients",
 	"full": "You cannot carry more of that",
+	"no_food": "You need the right food for that",
+	"not_hungry": "Give it a moment before the next bite",
+	"no_saddle": "Craft a saddle first",
+	"no_ground": "There is no dry ground near you to summon it on",
+	"missing_tame": "That tame cannot come here",
 	"heart": "Nothing can change the heart of the Earth",
 }
 
@@ -30,6 +35,7 @@ var world: PlanetWorld
 var creatures: Creatures
 var nature: Nature
 var drops: Drops
+var tames: Tames
 var life: Life
 var ops: Array[PackedInt32Array] = []
 var synced: bool = false
@@ -70,6 +76,10 @@ func _ready() -> void:
 	drops.name = "Drops"
 	drops.session = self
 	add_child(drops)
+	tames = Tames.new()
+	tames.name = "Tames"
+	tames.session = self
+	add_child(tames)
 	multiplayer.peer_connected.connect(_on_joined)
 	multiplayer.peer_disconnected.connect(_on_left)
 	multiplayer.connected_to_server.connect(func() -> void: status.emit("Connected. Receiving the world..."))

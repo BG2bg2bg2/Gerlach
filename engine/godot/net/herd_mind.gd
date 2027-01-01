@@ -163,7 +163,7 @@ func _dangers(b: Creatures.Beast, rules: Dictionary) -> Array:
 		var scare: float = float(rules.scare_lying) if doing & Player.FLAG_LIE else (float(rules.scare_crouched) if doing & Player.FLAG_CROUCH else float(rules.scare))
 		out.append({"at": pose.origin, "far": b.pos.distance_to(pose.origin), "scare": scare, "player": id})
 	for o: Creatures.Beast in _c.beasts.values():
-		if o.state != Creatures.DEAD and o.herd == 0 and not _c.kinds[o.kind].has("attacks") and b.pos.distance_to(o.pos) < 40.0:
+		if o.state not in [Creatures.DEAD, Creatures.ASLEEP] and o.herd == 0 and (o.owner == 0 or o.foe != 0) and not _c.kinds[o.kind].has("attacks") and b.pos.distance_to(o.pos) < 40.0:
 			out.append({"at": o.pos, "far": b.pos.distance_to(o.pos), "scare": float(rules.scare_hunter), "beast": o})
 	return out
 

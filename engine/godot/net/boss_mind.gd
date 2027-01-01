@@ -9,6 +9,7 @@ extends RefCounted
 ##   stomp   all around         jump, or keep away
 
 const LOOK_EVERY: float = 0.2
+const AGAINST_TAMES: float = 2.0
 
 var herd: Creatures
 
@@ -214,7 +215,15 @@ func _strike(b: Creatures.Beast, plan: Dictionary, others: Array) -> int:
 			continue
 		_hit(b, id, float(plan.damage))
 		hits += 1
+	for t: Creatures.Beast in _tames_near(b):
+		var seen: Dictionary = _seen(b, t.pos)
+		if seen.far <= float(plan.reach) + 0.4 and seen.ahead >= float(plan.get("ahead", -1.0)) - 0.05 and seen.ahead <= float(plan.get("not_ahead", 1.0)) + 0.05:
+			herd.hurt_beast(t, float(plan.damage) * AGAINST_TAMES, 0, b.pos)
 	return hits
+
+
+func _tames_near(b: Creatures.Beast) -> Array:
+	return herd.beasts.values().filter(func(t: Creatures.Beast) -> bool: return t.owner != 0 and t.state != Creatures.DEAD and t.pos.distance_to(b.pos) < 14.0)
 
 
 func _in_the_air(at: Vector3) -> bool:
@@ -243,10 +252,14 @@ func _charge(b: Creatures.Beast, rules: Dictionary, others: Array, dt: float) ->
 				b.struck[id] = true
 				_hit(b, id, float(plan.damage))
 				break
+	for t: Creatures.Beast in _tames_near(b):
+		if not b.struck.has(-t.id) and t.pos.distance_to(b.pos + b.dir * 2.0) < 3.0:
+			b.struck[-t.id] = true
+			herd.hurt_beast(t, float(plan.damage) * AGAINST_TAMES, 0, b.pos)
 	if b.time > 0.0 and moved and Lair.from_middle(b.pos + b.dir * 4.0) < float(rules.arena):
 		return
 	# Whoever steps aside is rewarded.
-	if b.struck.is_empty():
+	if not b.struck.keys().any(func(id: int) -> bool: return id > 0):
 		herd._set_state(b, Creatures.WORN_OUT, float(rules.worn_out_s))
 	else:
 		herd._set_state(b, Creatures.REST, float(plan.rest) * _haste(b, rules))

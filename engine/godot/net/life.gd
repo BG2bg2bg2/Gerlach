@@ -77,6 +77,7 @@ func is_alive(id: int) -> bool:
 func forget(id: int) -> void:
 	if multiplayer.is_server() and players.has(id):
 		away[players[id].key] = _pack(id)
+		session.tames.pack_up(id)
 	players.erase(id)
 	held.erase(id)
 
@@ -95,7 +96,7 @@ func introduce(id: int, key: String, player_name: String) -> void:
 		key += "+"
 	var old: Dictionary = away.get(key, {})
 	away.erase(key)
-	players[id] = {"key": key, "name": player_name, "stats": SurvivalRules.fresh(cfg), "items": {}, "alive": true, "pos": Vector3.ZERO, "drank": 0, "bar": ["", "", "", "", "", "", "", ""], "slot": 0}
+	players[id] = {"key": key, "name": player_name, "stats": SurvivalRules.fresh(cfg), "items": {}, "alive": true, "pos": Vector3.ZERO, "drank": 0, "bar": ["", "", "", "", "", "", "", ""], "slot": 0, "tames": []}
 	if _good_bar(old.get("bar", [])):
 		players[id].bar = old.bar
 		players[id].slot = clampi(int(old.get("slot", 0)), 0, Hands.SLOTS - 1)
@@ -118,6 +119,7 @@ func introduce(id: int, key: String, player_name: String) -> void:
 	for other: int in held:
 		_held_is.rpc_id(id, other, held[other])
 	session.creatures.send_all_to(id)
+	session.tames.introduce(id, old.get("tames", []))
 	if id != 1:
 		session.nature.send_all_to(id)
 		session.drops.send_all_to(id)
@@ -133,7 +135,7 @@ func _pack(id: int) -> Dictionary:
 	if session.poses.has(id):
 		pose = {"pos": session.poses[id].origin, "low": int(session.flags.get(id, 0)) & Player.FLAG_CROUCH != 0, "flat": int(session.flags.get(id, 0)) & Player.FLAG_LIE != 0}
 	var at: Array = [pose.pos.x, pose.pos.y, pose.pos.z] if pose.has("pos") else []
-	return {"name": p.name, "stats": p.stats, "items": p.items, "alive": p.alive, "pos": at, "low": pose.get("low", false), "flat": pose.get("flat", false), "bar": p.bar, "slot": p.slot}
+	return {"name": p.name, "stats": p.stats, "items": p.items, "alive": p.alive, "pos": at, "low": pose.get("low", false), "flat": pose.get("flat", false), "bar": p.bar, "slot": p.slot, "tames": p.get("tames", [])}
 
 
 func to_save() -> Dictionary:
@@ -354,6 +356,7 @@ func _die(id: int, cause: String) -> void:
 	p.stats.health = 0.0
 	_vitals.rpc_id(id, p.stats)
 	_you_died.rpc_id(id, cause)
+	session.tames.call_back_all(id)
 
 
 # --- Asking the server ---
@@ -413,6 +416,8 @@ func _request(what: String, number: int, item: String) -> void:
 				_send_items(id)
 			else:
 				session._tell_refused.rpc_id(id, answer)
+		"feed", "summon", "call_back", "summon_all", "call_back_all", "saddle":
+			session.tames.request(id, what, number)
 		"drop":
 			session.drops.pick_up(number, id, at)
 		"boss_test":

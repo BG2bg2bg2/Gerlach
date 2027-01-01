@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes pictures of a character model file, without the rest of the game.
 ## usage: godot --path engine/godot -s dev/model_view.gd -- FILE.glb OUTPUT.png [view,view...]
-## Instead of a file: man:POSE, woman:POSE, raptor:POSE or tenontosaurus:POSE, several with a comma, one picture of each pose from each view.
+## Instead of a file: man:POSE, woman:POSE, raptor:POSE or tenontosaurus:POSE, several with a comma, "+saddle" behind a pose puts a saddle on, one picture of each pose from each view.
 ## A view is NAME or x:y:z:tx:ty:tz:fov, camera place and where it looks. Pictures go side by side on one sheet.
 
 const VIEWS: Dictionary = {
@@ -61,7 +61,8 @@ func _poses(args: PackedStringArray) -> void:
 	var rigs: Array[Node3D] = []
 	for want: String in args[0].split(","):
 		var who: String = want.get_slice(":", 0)
-		var pose: String = want.get_slice(":", 1)
+		var saddled: bool = want.ends_with("+saddle")
+		var pose: String = want.get_slice(":", 1).trim_suffix("+saddle")
 		var rig: BoneRig
 		if who == "suchomimus":
 			rig = SuchomimusRig.new()
@@ -104,6 +105,8 @@ func _poses(args: PackedStringArray) -> void:
 			for i: int in int(p[3] / 0.02):
 				rig.animate(0.02, p[0], _flags(p[1]), 0.0)
 			print("%s feet %.3f" % [want, rig.foot_depth()])
+		if saddled:
+			Saddle.put_on(rig, WorldPack.read("creatures")[who].saddle)
 		rigs.append(rig)
 	await _shoot(args[1], args[2].split(","), rigs)
 	quit()

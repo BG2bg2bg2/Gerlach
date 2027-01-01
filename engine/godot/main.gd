@@ -99,6 +99,7 @@ func _ready() -> void:
 	session.life.woke.connect(_on_woke)
 	session.life.changed.connect(func() -> void: hud.show_life(session.life))
 	session.life.moved_to.connect(_on_gate)
+	session.tames.news.connect(func(t: String) -> void: hud.say(t, 5.0))
 	session.creatures.boss_fell.connect(_on_boss_fell)
 	session.life.hurt.connect(_on_hurt)
 	var autoplay: Autoplay = Autoplay.new()
@@ -560,7 +561,7 @@ func _raptor_hint() -> String:
 	var best: float = INF
 	var to: Vector3 = Vector3.ZERO
 	for b: Creatures.Beast in session.creatures.beasts.values():
-		if b.kind == "raptor" and b.state != Creatures.DEAD and b.pos.distance_to(player.global_position) < best:
+		if b.kind == "raptor" and b.owner == 0 and b.state != Creatures.DEAD and b.pos.distance_to(player.global_position) < best:
 			best = b.pos.distance_to(player.global_position)
 			to = b.pos - player.global_position
 	if best > 250.0:
@@ -602,7 +603,15 @@ func find_target() -> Dictionary:
 	var best: Dictionary = {}
 	var best_score: float = 1000.0
 	for b: Creatures.Beast in session.creatures.beasts.values():
-		if b.state == Creatures.DEAD:
+		if b.owner != 0:
+			continue
+		if b.state != Creatures.DEAD:
+			var offer: String = _feeding_text(b)
+			var off: float = here.distance_to(b.pos)
+			if offer != "" and off < session.tames.reach_of(b.kind) - 0.3 and off < best_score:
+				best_score = off
+				best = {"what": "feed", "number": b.id, "text": offer}
+		else:
 			var near: float = _reach_score(here, ahead, b.pos + (here - b.pos).limit_length(float(session.creatures.kinds[b.kind].get("body_size", 0.0))))
 			if near < best_score:
 				best_score = near
@@ -627,6 +636,21 @@ func find_target() -> Dictionary:
 	if best.is_empty() and float(life.stats.get("water", 100.0)) < 99.0 and session.world.near_water(here):
 		best = {"what": "drink", "number": 0, "text": "E   Drink"}
 	return best
+
+
+## What feeding this animal would do: a sleeping one, or an awake one while you hold its food.
+func _feeding_text(b: Creatures.Beast) -> String:
+	var t: Tames = session.tames
+	var held: String = player.hands.held()
+	var food: String = t.food_for(b.kind, held, session.life.inventory)
+	var called: String = str(session.creatures.kinds[b.kind].name)
+	if b.state == Creatures.ASLEEP:
+		if food == "":
+			return "The %s sleeps. It eats %s" % [called, t.food_name(b.kind)]
+		return "E   Feed the %s  (%d of %d)" % [called, b.fed, t.need(b, "food")]
+	if held != "" and food == held:
+		return "E   Feed the %s by hand  (trust %d of %d)" % [called, b.trust, t.need(b, "trust")]
+	return ""
 
 
 func _reach_score(here: Vector3, ahead: Vector3, at: Vector3) -> float:

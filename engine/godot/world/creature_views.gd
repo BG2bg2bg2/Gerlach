@@ -24,6 +24,7 @@ func setup(p_creatures: Creatures) -> void:
 			rig_of(kind).prepare()
 	creatures.appeared.connect(_add)
 	creatures.left.connect(_remove)
+	creatures.session.tames.owned.connect(_dress)
 	creatures.hit.connect(func(id: int) -> void:
 		if rigs.has(id):
 			rigs[id].flinch())
@@ -58,7 +59,30 @@ func _add(id: int) -> void:
 	rig.add_child(bar)
 	bars[id] = bar
 	if rig.has_signal("stepped"):
-		rig.connect("stepped", func(strength: float) -> void: effects.step(rig.global_position, strength))
+		# Your own giant should not shake the picture all day.
+		rig.connect("stepped", func(strength: float) -> void: effects.step(rig.global_position, strength * (0.25 if b.owner != 0 else 1.0)))
+	_dress(id)
+
+
+## Tames carry the name of their owner, and a saddle if they have one.
+func _dress(id: int) -> void:
+	var b: Creatures.Beast = creatures.beasts.get(id)
+	if b == null or b.owner == 0 or not rigs.has(id):
+		return
+	var rig: BoneRig = rigs[id]
+	if not rig.has_node("Tag"):
+		var tag: Label3D = Label3D.new()
+		tag.name = "Tag"
+		tag.text = b.tag
+		tag.position.y = bars[id].position.y + 0.3
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.pixel_size = 0.004
+		tag.outline_size = 10
+		tag.modulate = Color("b8f0c0")
+		tag.visibility_range_end = 25.0
+		rig.add_child(tag)
+	if b.saddle:
+		Saddle.put_on(rig, creatures.kinds[b.kind].get("saddle", {}))
 
 
 func _remove(id: int) -> void:
@@ -80,13 +104,14 @@ func _process(delta: float) -> void:
 	for id: int in rigs:
 		var b: Creatures.Beast = creatures.beasts[id]
 		var rig: BoneRig = rigs[id]
-		var big: bool = creatures.kinds[b.kind].has("attacks")  # a boss has its bar at the top of the screen
+		var big: bool = b.owner == 0 and creatures.kinds[b.kind].has("attacks")  # a boss has its bar at the top of the screen
 		# Shown once it is hurt or when you aim at it.
 		bars[id].visible = not big and b.state != Creatures.DEAD and (b.health < b.max_health - 0.5 or id == aimed)
 		bars[id].show_health(b.health / b.max_health)
 		var goal: Transform3D = _goal(b)
-		if rig.global_position.distance_to(goal.origin) > (14.0 if big else 8.0):
+		if rig.global_position.distance_to(goal.origin) > (14.0 if creatures.kinds[b.kind].has("attacks") else 8.0):
 			_followers[id].jump(rig, goal)
 			continue
 		_followers[id].move(rig, goal, delta)
-		rig.animate(delta, _followers[id].speed, b.state)
+		# Asleep it lies on its side.
+		rig.animate(delta, _followers[id].speed, Creatures.DEAD if b.state == Creatures.ASLEEP else b.state)

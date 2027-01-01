@@ -72,7 +72,11 @@ func _fly(n: int) -> void:
 		var hit: Creatures.Beast = session.creatures.touching(f.pos)
 		if hit != null:
 			var damage: float = float(session.creatures.weapons[f.item]["throw"]) * float(f.power)
-			session.creatures.hurt_beast(hit, damage, f.by if session.poses.has(f.by) else 0)
+			var torpor: float = float(session.creatures.weapons[f.item].get("torpor", 0.0)) * float(f.power)
+			session.creatures.hurt_beast(hit, damage, f.by if session.poses.has(f.by) else 0, Vector3.INF, torpor)
+			if torpor > 0.0:
+				_used_up.rpc(n)  # a dart stays in the animal
+				return
 			_come_down(n, world.resting_place(f.pos), f.vel - up * f.vel.dot(up))
 			return
 		if world.tool.get_voxel_f_interpolated(f.pos) < 0.0 or session.nature.blocked(f.pos, 0.02):
@@ -140,6 +144,11 @@ func _landed(n: int, item: String, pos: Vector3, way: Vector3) -> void:
 	flying.erase(n)
 	lying[n] = {"item": item, "pos": pos, "dir": way}
 	changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _used_up(n: int) -> void:
+	flying.erase(n)
 
 
 @rpc("authority", "call_local", "reliable")
