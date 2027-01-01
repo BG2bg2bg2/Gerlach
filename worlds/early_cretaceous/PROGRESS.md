@@ -3,14 +3,14 @@
 *Only James's side edits this file. Bugs and tasks are in the Issues tab on GitHub.*
 
 **Now:** choosing the 10 dinosaurs, one scale card at a time.
-**Being tried out:** the center of the Earth and the fight against Suchomimus.
-**Next:** James listens to the sounds of the boss fight. Then the voice of Deinonychus, beach, wind and steps.
+**Next:** the voice of Deinonychus, beach, wind and steps. Later the long way down to the center, and the spaceship after the boss.
 **Waiting for a decision:** what players keep when they jump through time.
 
 ## Finished
 
 | Version | What |
 |---|---|
+| 2.0 | Suchomimus, the first boss, with his sounds, his arena at the center of the Earth and the cave that leads there. Settings for window, resolution, graphics and sound |
 | 1.1 | Players always keep all their items when they die. More room for the name of a new world |
 | **1.0** | **First major version.** On GitHub, automatic updates, a choice of time periods. Everything below was a test version |
 | 17 | Feathered Deinonychus after current science, open eyes, smooth movement |
