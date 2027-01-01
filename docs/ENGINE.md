@@ -63,7 +63,7 @@ So a world's file holds only the differences. Which world a saved game belongs t
 |---|---|---|
 | `VERSION` in `net/session.gd` | computers send each other something new | Old and new versions cannot play together |
 | `TERRAIN_VERSION` in `world/planet_world.gd` | the shape of the ground changes | **Old saved worlds cannot be opened.** Both must agree first |
-| `config/version` in `project.godot` | a new version for players | Installed games compare this number and update themselves |
+| `config/version` in `project.godot` | a new version for players | Installed games compare this build number and update themselves. People see `version_name`, such as 1.0 |
 
 ## Automatic updates
 

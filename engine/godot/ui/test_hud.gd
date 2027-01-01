@@ -113,7 +113,7 @@ func _ready() -> void:
 	menu = _panel()
 	var box: VBoxContainer = menu.get_child(0).get_child(0)
 	box.add_child(_label(26, "Dino Space Game"))
-	box.add_child(_label(13, "Version %d" % Updater.version(), false))
+	box.add_child(_label(13, "Version " + Updater.title(), false))
 	_update_text = _label(15, " ", false)
 	_update_text.hide()
 	box.add_child(_update_text)

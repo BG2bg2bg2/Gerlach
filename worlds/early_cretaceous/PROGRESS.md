@@ -10,7 +10,7 @@
 
 | Version | What |
 |---|---|
-| 18 | On GitHub, automatic updates, a choice of time periods |
+| **1.0** | **First major version.** On GitHub, automatic updates, a choice of time periods. Everything below was a test version |
 | 17 | Feathered Deinonychus after current science, open eyes, smooth movement |
 | 16 | Hands no longer stuck to the pockets |
 | 15 | Man, woman and raptor made from the chosen pictures |
