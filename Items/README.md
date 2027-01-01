@@ -21,6 +21,11 @@ Collected from what Brett and James wrote. Being on this list does not mean we b
 | Stone tools, then metal tools | James | Metal comes after the first boss |
 | Saddles | James | For riding tamed dinosaurs |
 | Clothes that protect from heat and cold | Brett | |
-| Gear you can see on your character, and that wears out | Brett | |
 | Material grades from caveman to spaceship | Brett | |
 | Grappling hook and smoke bombs | Brett | They belonged to a class before; now anyone could craft them |
+
+## Decided
+
+| Date | Decision | Who |
+|---|---|---|
+| 2026-12-31 | Gear does not wear out and does not need to show on your character. Vehicles are the exception: they have health and can be damaged. | Brett |
