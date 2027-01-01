@@ -110,6 +110,12 @@ Later versions, measured the same way:
 - **Checking pictures:** `tools/ask_picture.py "QUESTION" PICTURE...` uses the model on the server, not James's PC.
 
 
+## Building
+- `core/build_rules.gd` is the grid and the support rules, without graphics. `net/building.gd` is what the server decides and what is saved. `world/building_views.gd` draws each base as one mesh and gives every part a solid body on physics layer 4, which the player collides with. `player/builder.gd` is the preview, the mouse and Q.
+- Parts are boxes from `BuildRules.boxes`, with wood, stone and thatch pictures painted in code.
+- Tests: `tools/build_test.sh` builds a house in the real game with only the mouse and Q, lives in it and restarts; `tools/net_build_test.sh` builds between three players.
+- Measured without a graphics card: drawing the 16-part test house again takes about 1 ms; a full base of 300 parts takes 50 to 90 ms each time a part changes, and adds less than 1 ms per frame.
+
 ## Characters and creatures
 - **From a picture to the game (version 15):** `tools/characters/from_picture.py PICTURE OUT.glb SEED FACES DETAIL [left|right]` makes a textured model with TRELLIS.2 on the ComfyUI server (90 s for a body, 5 to 9 minutes for a head). `assemble.py` (with `raptor_parts.py`) attaches the detailed head, cuts the raptor's mouth free, fits the joints and saves `art/models/*.glb`. `install.sh` puts them into the engine. Raw models: `concept/models3d/`. Python: `~/games/tools/venv3d/bin/python`.
 - Joint places were read from slices through each model and are listed at the top of `assemble.py` and `raptor_parts.py`. A new model needs new places.

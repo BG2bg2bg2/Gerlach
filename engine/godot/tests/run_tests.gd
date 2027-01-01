@@ -140,6 +140,28 @@ func _initialize() -> void:
 	for name_of: String in recipes:
 		ok(item_list.has(name_of) and recipes[name_of].needs.keys().all(func(n: String) -> bool: return item_list.has(n)), "recipe %s uses real items" % name_of)
 
+	# Snap-together building, see spec/building.md
+	var parts: Dictionary = WorldPack.read("parts")
+	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://shared/spec/building_cases.json")):
+		var built: Dictionary = {}
+		for i: int in c.pieces.size():
+			built[i] = c.pieces[i]
+		var said: String = BuildRules.check_place(built, parts, c.place, bool(c.grounded)) if c.has("place") else BuildRules.check_remove(built, parts, int(c.remove))
+		ok(said == c.expect, "building case '%s': got %s, expected %s" % [c.name, said, c.expect])
+	var one_floor: Dictionary = {0: {"kind": "wood_floor", "x": 0, "y": 0, "z": 0, "side": -1, "g": true}}
+	var spots: Array[Dictionary] = BuildRules.snaps(one_floor, parts, "wood_wall", Vector3(0, 1.5, -1.6))
+	ok(spots.size() >= 3 and BuildRules.key(spots[0]) == "w,0,0,0,0", "the wall place nearest the aim comes first: %s" % [spots.slice(0, 1)])
+	ok(BuildRules.snaps(one_floor, parts, "wood_floor", Vector3(3.2, 0, 0)).all(func(q: Dictionary) -> bool: return BuildRules.key(q) != "f,0,0,0"), "a taken place is never offered")
+	ok(BuildRules.key(BuildRules.snaps(one_floor, parts, "wood_floor", Vector3(3.2, 0, 0))[0]) == "f,1,0,0", "the floor place nearest the aim comes first")
+	for p: Dictionary in WorldPack.list():
+		var own_parts: Dictionary = WorldPack.read("parts", p.id)
+		var own_items: Dictionary = WorldPack.read("items", p.id)
+		for k: String in own_parts:
+			var part: Dictionary = own_parts[k]
+			ok(part.get("slot") in ["floor", "wall"] and not BuildRules.boxes(str(part.get("shape", ""))).is_empty() and int(part.get("span", 0)) >= 1 and part.get("look") in ["wood", "stone", "thatch"], "%s: part %s is complete" % [p.id, k])
+			ok(part.get("needs", {}).size() > 0 and part.needs.keys().all(func(n: String) -> bool: return own_items.has(n)), "%s: part %s costs real items" % [p.id, k])
+		ok(own_items.values().any(func(it: Dictionary) -> bool: return it.has("build")), "%s: something to build with" % p.id)
+
 	ok(WorldPack.combine({"a": 1, "b": {"c": 1, "d": 2}, "e": 3}, {"b": {"c": 9}, "e": null, "f": 4}) == {"a": 1, "b": {"c": 9, "d": 2}, "f": 4}, "a period changes only what it names")
 	var packs: Array = WorldPack.list()
 	ok(packs.size() >= 2 and packs.any(func(p: Dictionary) -> bool: return p.id == WorldPack.FIRST), "the time periods are found")

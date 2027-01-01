@@ -11,7 +11,7 @@
 | Done | On GitHub, two worlds side by side, automatic updates (version 1.0) | James's side |
 | Next | First sounds (Part 4b) | James's side |
 | Next | The game can show more animals than Deinonychus (Part 7) | Shared: world 2 needs it |
-| Then | Snap-together building (Part 6) | open |
+| Now | Snap-together building (Part 6): first version, waiting for James to try it | James's side |
 
 **Rules**
 - Two people may work on different parts, but never on the same one. Assign yourself to the GitHub issue first.
@@ -115,12 +115,12 @@ Left over from Part 1: a test on a real 5600G or similar.
 - [ ] You can go from empty hands to a full set of stone tools
 - [x] Items cannot be duplicated in a two-player test
 
-## Part 6. Snap-together base building
-- [ ] `[C]` Shared part system for bases, vehicles and ships
-- [ ] `[C]` See-through preview, with Q to cycle snap options
-- [ ] `[L]` Part lists for wood, stone and metal
-- [ ] `[L]` Doors, storage, beds and crafting stations
-- [ ] `[C]` Support rules and part limits
+## Part 6. Snap-together base building (first version 1 January 2027, `spec/building.md`)
+- [x] `[C]` Shared part system for bases (`data/parts.json`, `core/build_rules.gd`). Vehicles and ships will use the same grid and parts
+- [x] `[C]` See-through preview, with Q to cycle snap options (`player/builder.gd`)
+- [ ] `[L]` Part lists for wood, stone and metal: wood, thatch and stone are in; metal waits for metal in the game
+- [ ] `[L]` Doors, storage, beds and crafting stations: doorways are in, the rest is not
+- [x] `[C]` Support rules and part limits
 
 **Done when**
 - [ ] James can build a small house using only the mouse and Q

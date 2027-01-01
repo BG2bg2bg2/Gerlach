@@ -1,0 +1,676 @@
+[
+ {
+  "name": "first floor on the ground",
+  "pieces": [],
+  "place": {
+   "kind": "wood_floor",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": true,
+  "expect": "ok"
+ },
+ {
+  "name": "first floor in the air",
+  "pieces": [],
+  "place": {
+   "kind": "wood_floor",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "no_support"
+ },
+ {
+  "name": "floor next to a floor on the ground",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 1,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "wood hangs two cells out",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_floor",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 2,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "wood cannot hang three cells out",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_floor",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   },
+   {
+    "kind": "wood_floor",
+    "x": 2,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "no_support"
+ },
+ {
+  "name": "stone hangs three cells out",
+  "pieces": [
+   {
+    "kind": "stone_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "stone_floor",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   },
+   {
+    "kind": "stone_floor",
+    "x": 2,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   }
+  ],
+  "place": {
+   "kind": "stone_floor",
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "the same place twice",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": true,
+  "expect": "no_room"
+ },
+ {
+  "name": "wall on a floor",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_wall",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "side": 0
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "wall on the far edge of a floor",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_wall",
+   "x": 1,
+   "y": 0,
+   "z": 0,
+   "side": 1
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "wall with no floor",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_wall",
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "side": 1
+  },
+  "grounded": false,
+  "expect": "no_support"
+ },
+ {
+  "name": "wall on a wall",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   }
+  ],
+  "place": {
+   "kind": "wood_wall",
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "side": 0
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "roof on a wall",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "side": 0
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 1
+   },
+   {
+    "kind": "wood_doorway",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": 1
+   }
+  ],
+  "place": {
+   "kind": "thatch_roof",
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "side": -1
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "roof with no wall under it",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "thatch_roof",
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "side": -1
+  },
+  "grounded": false,
+  "expect": "no_support"
+ },
+ {
+  "name": "roof hangs on a roof",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "side": 0
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 1
+   },
+   {
+    "kind": "wood_doorway",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": 1
+   },
+   {
+    "kind": "thatch_roof",
+    "x": 0,
+    "y": 1,
+    "z": 0,
+    "side": -1
+   }
+  ],
+  "place": {
+   "kind": "thatch_roof",
+   "x": 1,
+   "y": 1,
+   "z": 0,
+   "side": -1
+  },
+  "grounded": false,
+  "expect": "ok"
+ },
+ {
+  "name": "no wall on a roof",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": 1
+   },
+   {
+    "kind": "thatch_roof",
+    "x": 0,
+    "y": 1,
+    "z": 0,
+    "side": -1
+   }
+  ],
+  "place": {
+   "kind": "wood_wall",
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "side": 1
+  },
+  "grounded": false,
+  "expect": "no_support"
+ },
+ {
+  "name": "a lone floor on level 1 needs a wall",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "no_support"
+ },
+ {
+  "name": "too high",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 0,
+   "y": 4,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": false,
+  "expect": "too_big"
+ },
+ {
+  "name": "too far from the first floor",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_floor",
+   "x": 13,
+   "y": 0,
+   "z": 0,
+   "side": -1,
+   "g": false
+  },
+  "grounded": true,
+  "expect": "too_big"
+ },
+ {
+  "name": "a wall part in a floor place",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   }
+  ],
+  "place": {
+   "kind": "wood_wall",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "side": -1
+  },
+  "grounded": false,
+  "expect": "unknown"
+ },
+ {
+  "name": "take down a lone wall",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   }
+  ],
+  "remove": 1,
+  "expect": "ok"
+ },
+ {
+  "name": "the floor carries the wall",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   }
+  ],
+  "remove": 0,
+  "expect": "holds_up"
+ },
+ {
+  "name": "the wall carries the roof",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   },
+   {
+    "kind": "thatch_roof",
+    "x": 0,
+    "y": 1,
+    "z": 0,
+    "side": -1
+   }
+  ],
+  "remove": 1,
+  "expect": "holds_up"
+ },
+ {
+  "name": "a second wall also carries the roof",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": 0
+   },
+   {
+    "kind": "wood_wall",
+    "x": 0,
+    "y": 0,
+    "z": 1,
+    "side": 0
+   },
+   {
+    "kind": "thatch_roof",
+    "x": 0,
+    "y": 1,
+    "z": 0,
+    "side": -1
+   }
+  ],
+  "remove": 1,
+  "expect": "ok"
+ },
+ {
+  "name": "the middle of a hanging row",
+  "pieces": [
+   {
+    "kind": "wood_floor",
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": true
+   },
+   {
+    "kind": "wood_floor",
+    "x": 1,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   },
+   {
+    "kind": "wood_floor",
+    "x": 2,
+    "y": 0,
+    "z": 0,
+    "side": -1,
+    "g": false
+   }
+  ],
+  "remove": 1,
+  "expect": "holds_up"
+ }
+]

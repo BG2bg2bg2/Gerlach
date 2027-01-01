@@ -121,6 +121,7 @@ func introduce(id: int, key: String, player_name: String) -> void:
 	if id != 1:
 		session.nature.send_all_to(id)
 		session.drops.send_all_to(id)
+		session.building.send_all_to(id)
 	if not pose.is_empty():
 		_start_at.rpc_id(id, pose)
 
@@ -144,7 +145,7 @@ func to_save() -> Dictionary:
 	var saved_taken: Array = []
 	for i: int in taken:
 		saved_taken.append({"number": i, "back_in_s": maxf(0.0, (REGROW_MS - (now - int(taken[i]))) / 1000.0)})
-	return {"players": all, "taken": saved_taken, "nature": session.nature.to_save(), "drops": session.drops.to_save(),
+	return {"players": all, "taken": saved_taken, "nature": session.nature.to_save(), "drops": session.drops.to_save(), "bases": session.building.to_save(),
 		"boss": {"beaten": session.creatures.boss_beaten, "back_in_s": session.creatures.boss_back_s}}
 
 
@@ -152,6 +153,7 @@ func restore(save: Dictionary) -> void:
 	away = save.get("players", {}).duplicate(true)
 	session.nature.restore(save.get("nature", []))
 	session.drops.restore(save.get("drops", []))
+	session.building.restore(save.get("bases", []))
 	session.creatures.boss_beaten = int(save.get("boss", {}).get("beaten", 0))
 	session.creatures.boss_back_s = float(save.get("boss", {}).get("back_in_s", 0.0))
 	for b: Dictionary in save.get("bags", []):

@@ -88,7 +88,7 @@ func _ready() -> void:
 	_capsule.height = TALL
 	_shape.shape = _capsule
 	add_child(_shape)
-	collision_mask = 1 | 2  # ground and tree trunks
+	collision_mask = 1 | 2 | BuildingViews.LAYER  # ground, tree trunks and buildings
 	floor_max_angle = deg_to_rad(55.0)
 	floor_snap_length = 0.4
 	body = BodyRig.new()
@@ -472,7 +472,7 @@ func place_low(at: Vector3, flat: bool) -> void:
 func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	var q: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to)
 	q.exclude = [get_rid()]
-	q.collision_mask = 1  # ground only
+	q.collision_mask = 1 | BuildingViews.LAYER  # ground and buildings
 	return get_world_3d().direct_space_state.intersect_ray(q)
 
 

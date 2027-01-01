@@ -1,0 +1,10 @@
+{
+  "wood_floor":    {"name": "Wood floor",    "slot": "floor", "shape": "floor",   "look": "wood",   "span": 2, "needs": {"wood": 4}},
+  "wood_wall":     {"name": "Wood wall",     "slot": "wall",  "shape": "wall",    "look": "wood",   "span": 2, "needs": {"wood": 3}},
+  "wood_doorway":  {"name": "Wood doorway",  "slot": "wall",  "shape": "doorway", "look": "wood",   "span": 2, "needs": {"wood": 2}},
+  "thatch_roof":   {"name": "Thatch roof",   "slot": "floor", "shape": "roof",    "look": "thatch", "span": 2, "needs": {"wood": 2, "fiber": 4}},
+  "stone_floor":   {"name": "Stone floor",   "slot": "floor", "shape": "floor",   "look": "stone",  "span": 3, "needs": {"stone": 6}},
+  "stone_wall":    {"name": "Stone wall",    "slot": "wall",  "shape": "wall",    "look": "stone",  "span": 3, "needs": {"stone": 5}},
+  "stone_doorway": {"name": "Stone doorway", "slot": "wall",  "shape": "doorway", "look": "stone",  "span": 3, "needs": {"stone": 4}},
+  "stone_roof":    {"name": "Stone roof",    "slot": "floor", "shape": "roof",    "look": "stone",  "span": 3, "needs": {"stone": 5}}
+}
