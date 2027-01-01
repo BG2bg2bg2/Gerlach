@@ -12,6 +12,7 @@ const DEATHS: Dictionary = {
 	"hunger": "You starved.", "thirst": "You died of thirst.", "drowning": "You drowned.",
 	"cold": "You froze.", "heat": "You overheated.", "fall": "You fell too far.", "injury": "You died.",
 	"raptor": "A Deinonychus got you.",
+	"tenontosaurus": "The tail of a Tenontosaurus hit you.",
 }
 
 var menu: PanelContainer

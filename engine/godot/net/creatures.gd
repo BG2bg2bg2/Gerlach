@@ -34,6 +34,14 @@ class Beast:
 	var flinched_at: int = -100000
 	var look_in: float = 0.0
 	var clock: float = 0.0
+	var size: float = 1.0          # young ones are smaller
+	# Plant-eaters, see herd_mind.gd
+	var herd: int = 0
+	var whip_in: float = 0.0       # seconds until the tail can hit again
+	# Hunters of other animals
+	var prey: int = 0              # the creature it is after
+	var full_s: float = 0.0        # seconds until it is hungry again
+	var hunt_s: float = 0.0
 	# Bosses
 	var stage: int = 1
 	var doing: String = ""         # the last attack
@@ -57,6 +65,7 @@ var _last_attack: Dictionary = {}  # peer id -> time in ms
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _start: Vector3
 var boss: BossMind
+var herds: HerdMind
 var boss_back_s: float = 0.0       # server: seconds until a beaten boss returns
 var boss_beaten: int = 0           # how often this world has beaten it
 
@@ -66,15 +75,16 @@ func setup() -> void:
 	weapons = WorldPack.read("weapons")
 	_start = session.world.find_spawn()
 	boss = BossMind.new(self)
+	herds = HerdMind.new(self)
 
 
 func send_all_to(id: int) -> void:
 	for b: Beast in beasts.values():
-		_appear.rpc_id(id, b.id, b.kind, b.pos, b.dir, b.state, b.health, b.max_health)
+		_appear.rpc_id(id, b.id, b.kind, b.pos, b.dir, b.state, b.health, b.max_health, b.size)
 
 
 func middle(b: Beast) -> Vector3:
-	return b.pos + session.world.up_at(b.pos) * (BODY if b.state != DEAD else 0.35)
+	return b.pos + session.world.up_at(b.pos) * (BODY * b.size * float(kinds[b.kind].get("middle", 1.0)) if b.state != DEAD else 0.35)
 
 
 # --- Server clock ---
@@ -86,6 +96,7 @@ func _process(delta: float) -> void:
 	if _spawn_timer <= 0.0:
 		_populate()
 	_call_boss(delta)
+	herds.tick(delta)
 	# Each creature has its own clock, so that they do not all think in the same frame.
 	for b: Beast in beasts.values():
 		b.clock = minf(b.clock + delta, TICK * 3.0)
@@ -124,6 +135,9 @@ func _populate() -> void:
 		for b: Beast in beasts.values():
 			if b.kind == kind and _nearest_player(b.pos) > float(rules.leave_beyond):
 				_leave.rpc(b.id)
+		if rules.has("herd"):
+			herds.populate(kind, rules, living)
+			continue
 		for id: int in living:
 			var around: int = 0
 			var total: int = 0
@@ -164,7 +178,7 @@ func part_places(b: Beast) -> Array:
 	var up: Vector3 = session.world.up_at(b.pos)
 	if not kinds[b.kind].has("parts"):
 		return [[middle(b), RADIUS], [b.pos + up * 1.55 + b.dir * 0.85, 0.42]]
-	return kinds[b.kind].parts.map(func(p: Array) -> Array: return [b.pos + b.dir * float(p[0]) + up * float(p[1]), float(p[2])])
+	return kinds[b.kind].parts.map(func(p: Array) -> Array: return [b.pos + (b.dir * float(p[0]) + up * float(p[1])) * b.size, float(p[2]) * b.size])
 
 
 func _spawn_spot(near: Vector3, rules: Dictionary) -> Vector3:
@@ -187,13 +201,14 @@ func _spawn_spot(near: Vector3, rules: Dictionary) -> Vector3:
 	return Vector3.INF
 
 
-func spawn(kind: String, at: Vector3) -> int:
+func spawn(kind: String, at: Vector3, size: float = 1.0) -> int:
 	if not at.is_finite():
 		push_error("A creature needs a real place to appear")
 		return 0
 	var up: Vector3 = session.world.up_at(at)
 	var ahead: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized().rotated(up, _rng.randf() * TAU)
-	_appear.rpc(_next, kind, at, ahead, IDLE, float(kinds[kind].health), float(kinds[kind].health))
+	var health: float = float(kinds[kind].health) * (float(kinds[kind].herd.young_health) if size < 1.0 else 1.0)
+	_appear.rpc(_next, kind, at, ahead, IDLE, health, health, size)
 	var b: Beast = beasts[_next]
 	b.home = at
 	b.clock = _rng.randf() * TICK
@@ -214,6 +229,9 @@ func _think(b: Beast, dt: float) -> void:
 	if rules.has("attacks"):
 		boss.think(b, rules, dt)
 		return
+	if rules.has("herd"):
+		herds.think(b, rules, dt)
+		return
 	b.time -= dt
 	if b.state == DEAD:
 		_stay_on_ground(b, dt)
@@ -225,6 +243,10 @@ func _think(b: Beast, dt: float) -> void:
 	if not _stay_on_ground(b, dt):
 		return
 	b.look_in -= dt
+	b.full_s -= dt
+	if b.prey != 0:
+		_hunt_prey(b, rules, dt)
+		return
 	var pose: Variant = session.poses.get(b.target) if b.target != 0 else null
 	if b.target != 0 and (pose == null or not _living().has(b.target)):
 		b.target = 0
@@ -236,7 +258,9 @@ func _think(b: Beast, dt: float) -> void:
 			if b.look_in <= 0.0:
 				b.look_in = 0.25
 				_look_around(b, rules)
-				if b.state == ALERT:
+				if b.state != ALERT and b.full_s <= 0.0 and rules.has("prey_sight"):
+					_find_prey(b, rules)
+				if b.state not in [IDLE, ROAM]:
 					return
 			if b.state == IDLE and b.time <= 0.0:
 				b.goal = _roam_goal(b, rules)
@@ -296,6 +320,86 @@ func _chase(b: Beast, pose: Transform3D, rules: Dictionary, dt: float) -> void:
 	if not _walk(b, pose.origin - b.pos, float(rules.run), float(rules.turn), dt, 3.0):
 		# Cannot get closer: watch from the edge, and lose interest after a while.
 		b.unseen += dt * 0.6
+
+
+# --- Hunting other animals ---
+
+## Deinonychus goes for young plant-eaters, never for grown ones: that is what the fossils suggest.
+func _find_prey(b: Beast, rules: Dictionary) -> void:
+	var best: float = float(rules.prey_sight)
+	for o: Beast in beasts.values():
+		if o.herd != 0 and o.size < 1.0 and o.state != DEAD and o.pos.distance_to(b.pos) < best:
+			best = o.pos.distance_to(b.pos)
+			b.prey = o.id
+	if b.prey != 0:
+		b.hunt_s = float(rules.prey_patience_s)
+		_set_state(b, CHASE)
+
+
+func _stop_hunt(b: Beast, hungry_in: float, rest: float) -> void:
+	b.prey = 0
+	b.full_s = hungry_in
+	b.home = b.pos
+	_set_state(b, IDLE, rest)
+
+
+func _hunt_prey(b: Beast, rules: Dictionary, dt: float) -> void:
+	b.hunt_s -= dt
+	var p: Beast = beasts.get(b.prey)
+	if p == null or p.state == DEAD or b.hunt_s <= 0.0 or b.pos.distance_to(p.pos) > float(rules.prey_sight) * 1.6:
+		_stop_hunt(b, 50.0, 3.0)
+		return
+	# A player close by is more interesting.
+	if b.look_in <= 0.0:
+		b.look_in = 0.25
+		for id: int in _living():
+			if b.pos.distance_to(session.poses[id].origin) < float(rules.sight_lying) * 1.6 and _sees(b, session.poses[id]):
+				b.prey = 0
+				b.target = id
+				_set_state(b, ALERT, float(rules.alert_s))
+				return
+	var up: Vector3 = session.world.up_at(b.pos)
+	var gap: float = (b.pos + up * 0.9 + b.dir * 0.9).distance_to(middle(p)) - 0.6 * p.size
+	match b.state:
+		CHASE:
+			if gap <= float(rules.bite_reach):
+				_set_state(b, WINDUP, float(rules.bite_windup_s))
+			elif not _walk(b, p.pos - b.pos, float(rules.run), float(rules.turn), dt, 3.0):
+				b.hunt_s -= dt * 4.0
+		WINDUP:
+			# It bites while running, or its prey would be gone.
+			if gap > 0.7:
+				_walk(b, p.pos - b.pos, float(rules.run), float(rules.turn), dt, 3.0)
+			else:
+				_turn(b, p.pos - b.pos, float(rules.turn), dt)
+			if b.time <= 0.0:
+				_set_state(b, REST, float(rules.bite_rest_s) * 0.6)
+				if gap <= float(rules.bite_reach) + 0.6:
+					hurt_beast(p, float(rules.prey_damage), 0, b.pos)
+					if p.state == DEAD:
+						# It stays with its meal for a while.
+						_stop_hunt(b, 240.0, 20.0)
+		REST, FLINCH:
+			if b.time <= 0.0:
+				_set_state(b, CHASE)
+		_:
+			_set_state(b, CHASE)
+
+
+## Server: a big tail hit this hunter. It loses its appetite, or tries again.
+func whipped(b: Beast, damage: float, from: Vector3) -> void:
+	var hunted: int = b.prey
+	hurt_beast(b, damage, 0, from)
+	if b.state == DEAD:
+		return
+	if hunted != 0 and b.health > b.max_health * 0.4 and _rng.randf() < float(kinds[b.kind].get("brave", 0.0)):
+		b.prey = hunted
+		_set_state(b, FLINCH, 0.9)
+		return
+	b.prey = 0
+	b.full_s = 40.0
+	b.dir = (b.pos - from).normalized()
+	_set_state(b, FLEE, 4.0)
 
 
 func _mouth_distance(b: Beast, pose: Transform3D) -> float:
@@ -404,8 +508,9 @@ func _walk(b: Beast, toward: Vector3, speed: float, turn: float, dt: float, drop
 		return false
 	flat = flat.normalized()
 	# Keep a little distance from the others.
+	var room: float = float(kinds[b.kind].get("apart", 2.0)) * b.size
 	for other: Beast in beasts.values():
-		if other != b and other.state != DEAD and other.pos.distance_to(b.pos) < 2.0:
+		if other != b and other.id != b.prey and other.state != DEAD and other.pos.distance_to(b.pos) < maxf(room, float(kinds[other.kind].get("apart", 2.0)) * other.size * 0.8):
 			var apart: Vector3 = b.pos - other.pos
 			flat = (flat + (apart - up * apart.dot(up)).normalized() * 0.7).normalized()
 	for angle: float in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
@@ -499,7 +604,8 @@ func touching(pos: Vector3) -> Beast:
 	return null
 
 
-func hurt_beast(b: Beast, damage: float, by: int) -> void:
+## "from" is where the hit came from, when it was not a player.
+func hurt_beast(b: Beast, damage: float, by: int, from: Vector3 = Vector3.INF) -> void:
 	var rules: Dictionary = kinds[b.kind]
 	var big: bool = rules.has("attacks")
 	if big:
@@ -509,6 +615,8 @@ func hurt_beast(b: Beast, damage: float, by: int) -> void:
 	if left_over <= 0.0:
 		_set_state(b, DEAD, float(rules.body_s))
 		_died.rpc(b.id)
+		if b.herd != 0:
+			herds.scare(b.herd, session.poses[by].origin if session.poses.has(by) else b.pos, float(rules.run_s) * 1.4)
 		if big:
 			boss_beaten += 1
 			boss_back_s = float(rules.returns_s)
@@ -516,6 +624,12 @@ func hurt_beast(b: Beast, damage: float, by: int) -> void:
 		return
 	if big:
 		return  # Nothing interrupts a boss.
+	if session.poses.has(by):
+		from = session.poses[by].origin
+	if rules.has("herd"):
+		herds.hurt(b, from if from.is_finite() else b.pos + b.dir, rules)
+		return
+	b.prey = 0
 	b.target = by
 	b.unseen = 0.0
 	if left_over < b.max_health * float(rules.flee_below) and not b.fled:
@@ -534,7 +648,10 @@ func hurt_beast(b: Beast, damage: float, by: int) -> void:
 func gather(id: int, from: Vector3) -> Dictionary:
 	if not beasts.has(id) or beasts[id].state != DEAD or beasts[id].pos.distance_to(from) > Life.REACH + float(kinds[beasts[id].kind].get("body_size", 0.0)):
 		return {}
-	var loot: Dictionary = kinds[beasts[id].kind].loot
+	var loot: Dictionary = kinds[beasts[id].kind].loot.duplicate()
+	if beasts[id].size < 1.0:
+		for item: String in loot:
+			loot[item] = maxi(1, roundi(float(loot[item]) * float(kinds[beasts[id].kind].herd.young_loot)))
 	_leave.rpc(id)
 	return loot
 
@@ -570,7 +687,7 @@ func _moves(ids: PackedInt32Array, places: PackedVector3Array, states: PackedByt
 
 
 @rpc("authority", "call_local", "reliable")
-func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, health: float, most: float) -> void:
+func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, health: float, most: float, size: float) -> void:
 	if beasts.has(id):
 		return
 	var b: Beast = Beast.new()
@@ -581,6 +698,7 @@ func _appear(id: int, kind: String, pos: Vector3, dir: Vector3, state: int, heal
 	b.state = state
 	b.health = health
 	b.max_health = most
+	b.size = size
 	beasts[id] = b
 	appeared.emit(id)
 
