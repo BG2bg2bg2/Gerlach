@@ -10,6 +10,7 @@
 
 | Version | What |
 |---|---|
+| next | The first minutes take longer: stone tools cost more fiber and wood, and trees need more hits (playtest in `PLAYTEST.md`) |
 | 3.0 | Taming of every creature, one special ability for each tame, three new dinosaurs (Borealopelta, Sauroposeidon, Ouranosaurus), an entrance for the boss, 20 times as much breath under water |
 | 2.1 | Outdoor sounds and the voice of Deinonychus. Herds of Tenontosaurus: they graze, run away together and whip their tail. Deinonychus hunts the young ones |
 | 2.0 | Suchomimus, the first boss, with his sounds, his arena at the center of the Earth and the cave that leads there. Settings for window, resolution, graphics and sound |

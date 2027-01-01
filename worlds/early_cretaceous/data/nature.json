@@ -1,0 +1,6 @@
+{
+  "kinds": {
+    "conifer": {"health": 160, "gives": {"wood": 7}},
+    "fern":    {"health": 150, "gives": {"wood": 4}}
+  }
+}
