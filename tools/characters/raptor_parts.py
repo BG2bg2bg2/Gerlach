@@ -46,7 +46,7 @@ def cut_mouth(m):
     P, UV, F = np.array(P), np.array(UV), np.array(F); jaw = np.zeros(len(P), bool); jaw[list(lower)] = True; n = len(m.P); jaw[:n] = (y < 0) & (m.P[:, 2] < CORNER + .06); return Mesh(P, None, UV, F, m.images), jaw, edge
 
 
-def mouth_inside(edge, patch):
+def mouth_inside(edge, patch, teeth=True):
     """The roof and the floor of the mouth and the teeth. Returns points, texture places, triangles and which belong to the jaw."""
     P, UV, F, jaw = [], [], [], []
     def tri(a, b, c, out, color, low):
@@ -59,7 +59,7 @@ def mouth_inside(edge, patch):
             s = -1 if low else 1; a, b = p.copy(), q.copy(); a[1] = b[1] = LIP - (.0015 if low else 0); ma, mb = (np.array([v[0] * .55, LIP + s * (.034 if not low else .012) * deep(v[2]), v[2]]) for v in (a, b)); ca, cb = (np.array([0, LIP + s * (.040 if not low else .004) * deep(v[2]), v[2]]) for v in (a, b)); out = np.array([0, -s, 0.])
             tri(a, b, mb, out, 'gum', low); tri(a, mb, ma, out, 'gum', low); tri(ma, mb, cb, out, 'tongue' if low else 'gum', low); tri(ma, cb, ca, out, 'tongue' if low else 'gum', low)
     line = np.array([v for e in edge for v in e])
-    for s in (-1, 1):
+    for s in (-1, 1) if teeth else ():
         side = line[line[:, 0] * s > .004]; side = side[np.argsort(side[:, 2])]
         for low, count, long, wide in ((False, 13, .040, .0085), (True, 12, .030, .0070)):
             for i in range(count):

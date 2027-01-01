@@ -1246,6 +1246,10 @@ func look_tour() -> void:
 		await _cast_photo(start, land)
 	if m.args.has("models"):
 		await _choice_photos(start, land, str(m.args.models))
+	if m.args.has("film"):
+		var open: Vector3 = _open_place(start, land)
+		await _go(open - land * 7.0 + w.up_at(open) * 1.5)
+		await CreatureFilm.new().run(m, open, land, m.args.shot)
 	if m.args.has("only"):
 		views = views.filter(func(v: Array) -> bool: return str(m.args.only).contains(v[0]))
 	for v: Array in views:
@@ -1325,6 +1329,22 @@ func _choice_photos(start: Vector3, away: Vector3, files: String) -> void:
 	m.add_child(camera)
 	camera.make_current()
 	var foot: Vector3 = w.ground_under(w.surface_near(at), 2.0, 2.0)
+	# --long=7 --head=3.0,1.3: an animal 7 m long, head 3 m in front of its middle and 1.3 m high. A man stands beside it, for the size.
+	var long: float = float(m.args.get("long", 3.4))
+	var big: float = long / 3.4
+	var face: PackedStringArray = str(m.args.get("head", "1.35,1.58")).split(",")
+	var man: Node3D = null
+	if m.args.has("long"):
+		man = Node3D.new()
+		m.add_child(man)
+		var rig: BodyRig = BodyRig.new()
+		rig.setup(1, false)
+		rig.hold("spear", m.session.life.items)
+		man.add_child(rig)
+		rig.world = w
+		man.global_transform = Transform3D(Basis.looking_at(-away, up), w.ground_under(w.surface_near(foot + (-side).rotated(up, 0.45) * long * 0.62), 2.0, 2.0) + up * 0.9)
+		for i: int in 60:
+			rig.animate(0.02, 0.0, 0, 0.0)
 	for file: String in files.split(","):
 		var doc: GLTFDocument = GLTFDocument.new()
 		var state: GLTFState = GLTFState.new()
@@ -1340,12 +1360,14 @@ func _choice_photos(start: Vector3, away: Vector3, files: String) -> void:
 		# It looks to the left and a little towards the camera.
 		model.global_transform = Transform3D(Basis.looking_at((-side).rotated(up, 0.45), up), foot)
 		var ahead: Vector3 = -model.global_basis.z
-		var head: Vector3 = foot + ahead * 1.35 + up * 1.58
-		for view: Array in [["body", foot - away * 4.2 + up * 1.65, foot + up * 0.95, 40.0], ["head", head - away * 1.75 + ahead * 0.55 + up * 0.12, head - ahead * 0.05 + up * 0.03, 27.0]]:
+		var head: Vector3 = foot + ahead * float(face[0]) + up * float(face[1])
+		for view: Array in [["body", foot - away * 4.2 * big + up * 1.65, foot + up * 0.95, 40.0], ["side", foot + ahead.cross(up) * -4.6 * big + up * 1.3, foot + up * 0.8, 40.0], ["head", head - away * 1.75 + ahead * 0.55 + up * 0.12, head - ahead * 0.05 + up * 0.03, 27.0]]:
 			camera.fov = view[3]
 			camera.look_at_from_position(view[1], view[2], up)
 			await _look_photo(m.args.shot + "/%s_%s.png" % [file.get_file().get_basename(), view[0]])
 		model.queue_free()
+	if man != null:
+		man.queue_free()
 	m.player.camera.make_current()
 	camera.queue_free()
 

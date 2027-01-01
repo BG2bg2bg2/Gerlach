@@ -3,6 +3,7 @@ engine/godot/shared/
 build/
 __pycache__/
 engine/godot/art/*.png
+engine/godot/art/sounds/*.ogg
 engine/godot/art/models/*.glb
 engine/godot/art/models/*.png
 

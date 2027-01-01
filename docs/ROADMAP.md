@@ -2,7 +2,7 @@
 
 *Last updated: 31 December 2026. This is the shared work: the engine and the rules that every world uses. Each world has its own list in `worlds/ID/ROADMAP.md`.*
 
-**Newest version for playing: 1.0** (build 18), the first major version. What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
+**Newest version for playing: 2.1** (build 21). What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
 
 ## Now and next
 
@@ -96,7 +96,9 @@ Left over from Part 1: a test on a real 5600G or similar.
 - [x] `[C]` New player character with proper walking, swimming and working animations
 - [x] `[C]` Better raptor model and animations, as the example for later dinosaurs
 - [x] `[C]` Better trees, rocks, bushes and grass (version 13)
-- [ ] `[C]` First sounds: a sound system, footsteps, chopping, wind and sea. Calls of animals belong to each world
+- [x] `[C]` A sound system with a volume slider, and the sounds of the boss fight (`data/sounds.json`, `tools/sound/make_sounds.py`)
+- [x] `[C]` Settings in both menus: windowed, windowed fullscreen, fullscreen, resolution, graphics and sound
+- [x] `[C]` First sounds outside: footsteps, chopping, mining, digging, water, wind and sea (`world/outdoor_sounds.gd`). Calls of animals belong to each world
 
 **Done when**
 - [ ] James and Brett like how a screenshot looks
@@ -129,7 +131,7 @@ Built in three steps, each playable:
 - [x] `[C]` 7a. Hunt: wandering, fleeing, attacking and simple combat (raptor)
 - [ ] `[C]` 7b. Tame and ride: knock out, feed, protect, saddle and orders
 - [ ] `[C]` 7c. Breed: eggs, babies and the +1 rule
-- [ ] `[C]` **Any animal can have its own model and way of moving.** Today every creature looks and walks like the raptor (`CreatureViews`, `RaptorRig`)
+- [x] `[C]` **Any animal can have its own model and way of moving:** `CreatureViews.RIGS`, chosen by `rig` in `creatures.json`
 - [ ] `[L]` Species data: in each world's folder
 - [ ] `[L]` Automatic tests for the breeding rule
 - [ ] `[C]` Simpler behavior for distant creatures
@@ -150,9 +152,10 @@ Built in three steps, each playable:
 - [ ] James finds the first hour well paced
 
 ## Part 9. Bosses and lairs
-- [ ] `[C]` Boss framework: attacks, stages, weakness and group scaling
+- [x] `[C]` Boss framework: attacks, stages, weakness and group scaling (`spec/boss.md`)
 - [ ] `[C]` Clues and key items that lead to lairs
-- [ ] `[C]` The cave to the center of the Earth, and the hollow center. Changes the ground, so older saved worlds stop working: warn James first
+- [x] `[C]` The cave to the center of the Earth, and the hollow center (`spec/lair.md`). Older worlds still open
+- [ ] `[C]` The long way down: layers, dangers and resting places instead of the gate
 - [ ] `[C]` The jump: ship, flight around the world, arrival in the next time period
 - [ ] `[L]` Rewards, unlocks and lore fragments
 - [ ] `[A]` Boss concept art

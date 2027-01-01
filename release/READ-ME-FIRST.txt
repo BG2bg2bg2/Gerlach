@@ -1,5 +1,32 @@
-DINO SPACE GAME 1.0
+DINO SPACE GAME 2.1
 ===================
+New in version 2.1:
+- NEW DINOSAUR: Tenontosaurus, a plant-eater that lives in herds. It walks on
+  four legs and runs on two. Crouch to get close. Walk up to them standing and
+  the whole herd runs away.
+- Do not follow right behind a grown one: its tail hits hard.
+- Deinonychus hunts the young ones. You may come across a chase.
+- SOUND outdoors: steps, water, digging, chopping, wind, the sea, and the voice
+  of Deinonychus.
+- Your worlds from 1.0, 1.1 and 2.0 still open. To play together, you both
+  need 2.1.
+
+New in version 2.0:
+- THE FIRST BOSS: Suchomimus, almost 11 m long, waits at the center of the
+  Earth. Follow the pillar of light to a cave, walk down and press E at the gate.
+- Every attack has its own warning. Step aside when it charges, and it is worn
+  out for a moment and takes double damage.
+- SOUND for the boss fight. The rest of the game is still silent.
+- SETTINGS in the start menu and the Esc menu: windowed, windowed fullscreen or
+  fullscreen, resolution, graphics and sound.
+- Your worlds from 1.0 and 1.1 still open. To play together, you both need 2.0.
+
+New in version 1.1:
+- You always keep everything you carry when you die. No more bag to get back.
+  Bags that still lie around in older worlds go back to their owners.
+- More room for the name of a new world in the start menu.
+- Versions have names now, such as 1.1. To play together, you both need 1.1.
+
 New in version 1.0:
 - The game keeps itself up to date: it gets new stable versions by itself.
 - Choose a time period when you make a new world. "The first dinosaurs" is still
@@ -40,8 +67,7 @@ New in test version 12:
 - Too slow? Press Esc and pick Graphics: low.
 
 New in test version 11:
-- The test drill is part of your starting kit, like the scanner. It never drops
-  when you die, and you have it again when you wake up.
+- The test drill is part of your starting kit, like the scanner.
 
 New in test version 10:
 - The scanner reaches 200 m, and you choose the ore: hold R with the scanner in
@@ -51,7 +77,7 @@ New in test version 10:
 
 New in test version 9:
 - A RESOURCE SCANNER that everyone starts with. Hold it and left click to mark
-  ore for a minute. It never drops when you die.
+  ore for a minute.
 
 New in test version 8:
 - TREES. Chop them with a stone hatchet to get wood. No more wood on the ground.
@@ -107,6 +133,12 @@ The address above only works inside one home. First connect both computers with 
 private network app such as Tailscale (free for personal use), then join using the
 host's Tailscale address, which starts with 100.
 
+THE BOSS
+1. Craft claw spears first, and bring food.
+2. The top left corner shows how far away the pillar of light is, and where.
+3. Bite, claw: step back. Tail: stay in front. Charge: step aside. Stomp: jump.
+4. If you die you keep everything and wake up on the beach.
+
 CONTROLS
 WASD move          Shift run        Space jump, or swim up
 C crouch, or dive  X lie down or stand up
@@ -118,12 +150,12 @@ E            pick up, gather, or drink at the sea
 R            with the scanner: hold to choose an ore
 Mouse wheel  zoom, first or third person
 Shift + mouse wheel     hole size
-Esc          menu, graphics and saving     H hide the list of keys
+Esc          menu, settings and saving     H hide the list of keys
 Test keys: F fly   U unstuck   T jump to friend
 
 PLEASE TELL US
-1. Is Deinonychus the right difficulty now?
-2. Does throwing the spear feel good?
-3. Are there enough trees and rocks? Too many?
-4. Is the scanner useful? Are 10 marks too many, or too few?
+1. Is Suchomimus too easy, too hard, or just right?
+2. How many FPS do you get in the arena? It is in the top left corner.
+3. How does it sound?
+4. Do the window modes and resolutions work on your screen?
 5. Did anything break?

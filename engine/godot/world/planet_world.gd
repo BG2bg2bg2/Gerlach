@@ -21,6 +21,8 @@ var material: ShaderMaterial
 var ores: Dictionary = {}            # name -> where its deposits are, from data/ores.json
 var _ore_noise: Dictionary = {}
 var water_mesh: MeshInstance3D
+var lair: Lair                       # the hollow center, or null in a time period without a boss
+var lair_water: MeshInstance3D
 var _hills: ZN_FastNoiseLite
 var _lands: ZN_FastNoiseLite
 
@@ -38,6 +40,9 @@ func setup(p_kind: String, p_seed: int) -> void:
 	ground_names.resize(grounds.size())
 	for ground: String in grounds:
 		ground_names[int(grounds[ground].index)] = ground
+	if kind == "round" and WorldPack.boss() != "":
+		lair = Lair.new()
+		lair.setup(self)
 	terrain = VoxelLodTerrain.new()
 	var format: VoxelFormat = VoxelFormat.new()
 	format.indices_depth = VoxelBuffer.DEPTH_8_BIT
@@ -77,6 +82,8 @@ func up_at(pos: Vector3) -> Vector3:
 ## Finds the surface by walking down through the terrain values.
 func surface_near(pos: Vector3) -> Vector3:
 	var up: Vector3 = up_at(pos)
+	if in_lair(pos):
+		return lair.on_land(up)
 	var top: Vector3 = up * (ROUND_RADIUS + 140.0) if kind == "round" else Vector3(pos.x, 150.0, pos.z)
 	for i: int in 300:
 		var p: Vector3 = top - up * float(i)
@@ -118,6 +125,15 @@ func altitude(pos: Vector3) -> float:
 	return pos.length() - ROUND_RADIUS if kind == "round" else pos.y
 
 
+func in_lair(pos: Vector3) -> bool:
+	return lair != null and lair.inside(pos)
+
+
+## Height above the closest sea: the one outside, or the one in the hollow center.
+func sea_height(pos: Vector3) -> float:
+	return pos.length() - Lair.SEA if in_lair(pos) else altitude(pos)
+
+
 ## Height of the ground here before anyone dug, ignoring caves.
 func natural_height(pos: Vector3) -> float:
 	if kind == "round":
@@ -136,6 +152,8 @@ func ore_at(pos: Vector3, depth: float) -> String:
 
 
 func is_water(pos: Vector3) -> bool:
+	if in_lair(pos):
+		return pos.length() < Lair.SEA and pos.length() > Lair.SEA + lair.height(pos) - 6.0
 	var high: float = altitude(pos)
 	if high >= 0.0 or high < -200.0:
 		return false
@@ -147,7 +165,7 @@ func is_water(pos: Vector3) -> bool:
 func resting_place(pos: Vector3) -> Vector3:
 	var up: Vector3 = up_at(pos)
 	if is_water(pos):
-		return pos - up * (altitude(pos) + 0.2)
+		return pos - up * (sea_height(pos) + 0.2)
 	for i: int in 2000:
 		var p: Vector3 = pos - up * i * 0.1
 		if is_water(p):
@@ -185,17 +203,20 @@ func clear_line(from: Vector3, to: Vector3) -> bool:
 
 
 func near_water(pos: Vector3) -> bool:
-	if altitude(pos) > 2.2:
+	if sea_height(pos) > 2.2:
 		return false
 	var up: Vector3 = up_at(pos)
 	var side: Vector3 = up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
 	for i: int in 8:
-		if natural_height(pos + side.rotated(up, i * PI / 4.0) * 2.0) < 0.0:
+		var beside: Vector3 = pos + side.rotated(up, i * PI / 4.0) * 2.0
+		if (lair.height(beside) if in_lair(pos) else natural_height(beside)) < 0.0:
 			return true
 	return is_water(pos)
 
 
 func temperature(pos: Vector3) -> float:
+	if in_lair(pos):
+		return float(climate.lair)
 	var high: float = altitude(pos)
 	if high < natural_height(pos) - float(climate.underground_depth):
 		return float(climate.underground) if not is_water(pos) else float(climate.equator) - float(climate.water_drop)
@@ -329,10 +350,11 @@ func _make_generator() -> VoxelGeneratorGraph:
 	var cave_a: int = _noise3(f, _noise(11, 70.0, 2), [x, y, z])
 	var cave_b: int = _noise3(f, _noise(12, 70.0, 2), [x, y, z])
 	var halls: int = _noise3(f, _noise(13, 130.0, 2), [x, y, z])
+	var n: int = -1  # the direction from the middle of the planet, and the distance to it
 	var high: int  # natural height of the ground here
 	var ground: int
 	if kind == "round":
-		var n: int = f.create_node(VoxelGraphFunction.NODE_NORMALIZE_3D, Vector2.ZERO)
+		n = f.create_node(VoxelGraphFunction.NODE_NORMALIZE_3D, Vector2.ZERO)
 		for i: int in 3:
 			f.add_connection([x, y, z][i], 0, n, i)
 		var scaled: Array[int] = []
@@ -355,9 +377,6 @@ func _make_generator() -> VoxelGeneratorGraph:
 	var hall: int = _expr(f, "(n - 0.38) * 55.0 - 40.0 * clamp((22.0 + g) / 12.0, 0.0, 1.0) - 40.0 * clamp((0.0 - g - 160.0) / 20.0, 0.0, 1.0)", {"n": [halls, 0], "g": [ground, 0]})
 	var seal: int = _expr(f, "40.0 * clamp((4.0 - h) / 3.0, 0.0, 1.0) * clamp((18.0 + g) / 6.0, 0.0, 1.0)", {"h": [high, 0], "g": [ground, 0]})
 	var solid: int = _expr(f, "max(g, max(t, h) - s)", {"g": [ground, 0], "t": [tunnels, 0], "h": [hall, 0], "s": [seal, 0]})
-	var out: int = f.create_node(VoxelGraphFunction.NODE_OUTPUT_SDF, Vector2.ZERO)
-	f.add_connection(solid, 0, out, 0)
-
 	# Ground types, see spec/ground.md
 	var deep: int = _expr(f, "0.0 - g", {"g": [ground, 0]})
 	var dirt: int = _pick(f, 2.0, 3.0, [deep, 0], 5.0)
@@ -368,6 +387,12 @@ func _make_generator() -> VoxelGeneratorGraph:
 		var spots: int = _noise3(f, _ore_noise[ore], [x, y, z])
 		var here: int = _expr(f, "n - 5.0 * clamp(%.1f + g, 0.0, 1.0)" % float(ores[ore].from), {"n": [spots, 0], "g": [ground, 0]})
 		plain = _pick(f, [plain, 0], float(grounds[ore].index), [here, 0], float(ores[ore].rarity))
+	if lair != null:
+		var added: Array[int] = lair.add_to(self, f, n, [x, y, z], solid, plain, ground)
+		solid = added[0]
+		plain = added[1]
+	var out: int = f.create_node(VoxelGraphFunction.NODE_OUTPUT_SDF, Vector2.ZERO)
+	f.add_connection(solid, 0, out, 0)
 	var paint: int = f.create_node(VoxelGraphFunction.NODE_OUTPUT_SINGLE_TEXTURE, Vector2.ZERO)
 	f.add_connection(plain, 0, paint, 0)
 	var result: Dictionary = gen.compile()
@@ -425,6 +450,18 @@ func _add_water() -> void:
 		water.mesh = plane
 	water.material_override = Looks.sea(ROUND_RADIUS if kind == "round" else 0.0)
 	water_mesh = water
+	if lair != null:
+		lair_water = MeshInstance3D.new()
+		var inner: SphereMesh = SphereMesh.new()
+		inner.radius = Lair.SEA
+		inner.height = Lair.SEA * 2.0
+		inner.radial_segments = 256
+		inner.rings = 128
+		lair_water.mesh = inner
+		lair_water.material_override = Looks.sea(Lair.SEA)
+		lair_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lair_water.visible = false
+		add_child(lair_water)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 
@@ -433,3 +470,5 @@ func _add_water() -> void:
 func use_detail(detail: int) -> void:
 	material.shader = Looks.shader("res://world/terrain.gdshader", detail == 0)
 	water_mesh.material_override.shader = Looks.shader("res://world/water.gdshader", detail == 0)
+	if lair != null:
+		lair_water.material_override.shader = water_mesh.material_override.shader

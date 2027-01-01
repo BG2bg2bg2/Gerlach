@@ -3,13 +3,16 @@
 *Only James's side edits this file. Bugs and tasks are in the Issues tab on GitHub.*
 
 **Now:** choosing the 10 dinosaurs, one scale card at a time.
-**Next:** first sounds, then the model of Suchomimus.
+**Next:** the voice of Deinonychus, beach, wind and steps. Later the long way down to the center, and the spaceship after the boss.
 **Waiting for a decision:** what players keep when they jump through time.
 
 ## Finished
 
 | Version | What |
 |---|---|
+| 2.1 | Outdoor sounds and the voice of Deinonychus. Herds of Tenontosaurus: they graze, run away together and whip their tail. Deinonychus hunts the young ones |
+| 2.0 | Suchomimus, the first boss, with his sounds, his arena at the center of the Earth and the cave that leads there. Settings for window, resolution, graphics and sound |
+| 1.1 | Players always keep all their items when they die. More room for the name of a new world |
 | **1.0** | **First major version.** On GitHub, automatic updates, a choice of time periods. Everything below was a test version |
 | 17 | Feathered Deinonychus after current science, open eyes, smooth movement |
 | 16 | Hands no longer stuck to the pockets |
