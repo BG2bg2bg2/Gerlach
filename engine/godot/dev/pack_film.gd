@@ -128,7 +128,7 @@ func _walk() -> Dictionary:
 
 ## All of them running, seen from the side.
 func _run() -> Dictionary:
-	return {"seconds": 5.0, "before": 0.6, "luck": 21, "slow": 0.85, "lead": 5.0, "calls": [40], "loose": 0.8,
+	return {"seconds": 5.0, "before": 0.6, "luck": 21, "slow": 0.85, "lead": 5.0, "clear": true, "calls": [40], "loose": 0.8,
 		"man": func(t: float) -> Array: return [-26.0 + 6.6 * t, -1.5, 0.0],
 		"pack": [[1.2, 3.4], [-1.8, -2.4], [-1.2, 6.2], [-3.2, 2.2], [-5.4, -3.8], [-4.4, 5.2], [-5.8, -0.4], [-7.0, 3.0], [-8.8, -2.4], [-9.2, 1.0]],
 		"camera": func(k: float) -> Array:
@@ -247,7 +247,7 @@ func _begin(plan: Dictionary) -> void:
 	if pack.size() != PACK:
 		push_error("Only %d raptors came" % pack.size())
 	var luck: RandomNumberGenerator = RandomNumberGenerator.new()
-	luck.seed = int(m.args.get("luck", plan.get("luck", 1)))
+	luck.seed = int(m.args.get("luck_run" if plan.has("clear") else "luck", m.args.get("luck", plan.get("luck", 1))))
 	for i: int in pack.size():
 		var b: Creatures.Beast = c.beasts[pack[i]]
 		var start: Array = plan.pack[i]
@@ -289,7 +289,7 @@ func _play(plan: Dictionary, t: float, delta: float) -> void:
 	_stand_at(place + ahead * float(plan.get("lead", 0.0)))
 	c._process(delta)
 	views._process(delta)
-	_make_room(delta, t)
+	_make_room(delta, t, plan.has("clear"))
 	for id: int in pack:
 		_look_at_him(id, delta)
 		views.bars[id].hide()
@@ -301,7 +301,7 @@ func _play(plan: Dictionary, t: float, delta: float) -> void:
 
 ## In the game tames may brush against each other. Here they step aside a little, so that no body goes through another
 ## one or through the camera. This only shifts where they walk; where they go is still decided by net/tames.gd.
-func _make_room(delta: float, t: float) -> void:
+func _make_room(delta: float, t: float, clear: bool) -> void:
 	var spines: Array = pack.map(_spine)
 	var push: Array[Vector3] = []
 	push.resize(pack.size())
@@ -317,6 +317,13 @@ func _make_room(delta: float, t: float) -> void:
 					var way: Vector3 = _aside(two[0] - two[1], spines[i][2] - spines[j][2])
 					push[i] += way * (room - gap)
 					push[j] -= way * (room - gap)
+		if clear:
+			var feet: Vector3 = man.global_position - up * 0.9
+			for k: int in 4:
+				var two: PackedVector3Array = Geometry3D.get_closest_points_between_segments(spines[i][k], spines[i][k + 1], feet, feet + up * 1.7)
+				var gap: float = two[0].distance_to(two[1])
+				if gap < 1.1:
+					push[i] += _aside(two[0] - two[1], spines[i][2] - feet) * (1.1 - gap) * 2.0
 		if t > 0.0:
 			var eye: Vector3 = camera.global_position
 			var near: Vector3 = Geometry3D.get_closest_point_to_segment(eye, spines[i][0], spines[i][4])
