@@ -84,7 +84,8 @@ func _build_row(recipe: String) -> PanelContainer:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var name_label: Label = Label.new()
-	name_label.text = _display_name(recipe)
+	var makes: int = int(_recipes[recipe].get("makes", 1))
+	name_label.text = _display_name(recipe) + ("  x%d" % makes if makes > 1 else "")
 	name_label.add_theme_font_size_override("font_size", 17)
 
 	var needs_label: Label = Label.new()

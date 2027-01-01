@@ -6,6 +6,7 @@ var creatures: Creatures
 var rigs: Dictionary = {}          # id -> a rig, see RIGS
 var _followers: Dictionary = {}    # id -> Follower
 var bars: Dictionary = {}          # id -> HealthBar
+var sleep_bars: Dictionary = {}    # id -> HealthBar, purple, for drugged wild ones
 var aimed: int = 0                 # the creature under the crosshair
 var effects: BossEffects
 
@@ -58,6 +59,10 @@ func _add(id: int) -> void:
 	bar.position.y = float(creatures.kinds[b.kind].get("bar_height", 2.25)) * lerpf(1.0, b.size, 0.8)
 	rig.add_child(bar)
 	bars[id] = bar
+	var sleep_bar: HealthBar = HealthBar.new(true)
+	sleep_bar.position = bar.position
+	rig.add_child(sleep_bar)
+	sleep_bars[id] = sleep_bar
 	if rig.has_signal("stepped"):
 		# Your own giant should not shake the picture all day.
 		rig.connect("stepped", func(strength: float) -> void: effects.step(rig.global_position, strength * (0.25 if b.owner != 0 else 1.0)))
@@ -91,6 +96,7 @@ func _remove(id: int) -> void:
 		rigs.erase(id)
 		_followers.erase(id)
 		bars.erase(id)
+		sleep_bars.erase(id)
 
 
 func _goal(b: Creatures.Beast) -> Transform3D:
@@ -105,8 +111,14 @@ func _process(delta: float) -> void:
 		var b: Creatures.Beast = creatures.beasts[id]
 		var rig: BoneRig = rigs[id]
 		var big: bool = b.owner == 0 and creatures.kinds[b.kind].has("attacks")  # a boss has its bar at the top of the screen
-		# Shown once it is hurt or when you aim at it.
-		bars[id].visible = not big and b.state != Creatures.DEAD and (b.health < b.max_health - 0.5 or id == aimed)
+		var drugged: bool = b.torpor > 0.0 and b.owner == 0 and b.state != Creatures.DEAD
+		if drugged and not multiplayer.is_server():
+			creatures.session.tames.wear_off(b, delta)
+		sleep_bars[id].visible = drugged and not big
+		if drugged:
+			sleep_bars[id].show_health(b.torpor / creatures.session.tames.need(b, "torpor"))
+		# Shown once it is hurt or drugged, or when you aim at it.
+		bars[id].visible = not big and b.state != Creatures.DEAD and (b.health < b.max_health - 0.5 or id == aimed or drugged)
 		bars[id].show_health(b.health / b.max_health)
 		var goal: Transform3D = _goal(b)
 		if rig.global_position.distance_to(goal.origin) > (14.0 if creatures.kinds[b.kind].has("attacks") else 8.0):

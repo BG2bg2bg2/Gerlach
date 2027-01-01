@@ -33,17 +33,18 @@ func _init() -> void:
 	tip.modulate = Color(1, 1, 1, 0.7)
 	left.add_child(tip)
 	tabs = TabContainer.new()
-	tabs.custom_minimum_size = Vector2(390, 440)
+	tabs.custom_minimum_size = Vector2(420, 440)
 	columns.add_child(tabs)
 	crafts = CraftList.new()
 	tames = TameList.new()
-	for page: Array in [["Craft", crafts], ["Tames", tames]]:
-		var scroll: ScrollContainer = ScrollContainer.new()
-		scroll.name = page[0]
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		page[1].size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		scroll.add_child(page[1])
-		tabs.add_child(scroll)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "Craft"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	crafts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(crafts)
+	tabs.add_child(scroll)
+	tames.name = "Tames"  # it scrolls by itself, so that its two big buttons stay in sight
+	tabs.add_child(tames)
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
