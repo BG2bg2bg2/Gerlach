@@ -97,6 +97,7 @@ Left over from Part 1: a test on a real 5600G or similar.
 - [x] `[C]` Better raptor model and animations, as the example for later dinosaurs
 - [x] `[C]` Better trees, rocks, bushes and grass (version 13)
 - [x] `[C]` A sound system with a volume slider, and the sounds of the boss fight (`data/sounds.json`, `tools/sound/make_sounds.py`)
+- [x] `[C]` Settings in both menus: windowed, windowed fullscreen, fullscreen, resolution, graphics and sound
 - [ ] `[C]` First sounds outside: footsteps, chopping, wind and sea. Calls of animals belong to each world
 
 **Done when**

@@ -52,7 +52,12 @@ func _ready() -> void:
 	if args.has("pack") and not WorldPack.use(args.pack):
 		push_error("There is no time period called " + args.pack)
 	presets = GraphicsSettings.load_presets("res://shared/data/graphics_presets.json")
-	preset = args.get("preset", "medium")
+	# Automatic players always run with the same settings, whatever is chosen on this computer.
+	var by_hand: bool = not _automatic() and not args.has("keys") and not args.has("menu_shot") and DisplayServer.get_name() != "headless"
+	if by_hand:
+		DisplaySettings.load_all()
+		DisplaySettings.apply(get_window())
+	preset = args.get("preset", DisplaySettings.preset)
 	_make_sky()
 	get_window().size_changed.connect(_scale_text)
 	_scale_text()
@@ -70,6 +75,9 @@ func _ready() -> void:
 	hud.chosen.connect(_on_chosen)
 	hud.resume.connect(_set_paused.bind(false))
 	hud.preset_picked.connect(use_preset)
+	hud.settings.display_changed.connect(func() -> void:
+		DisplaySettings.apply(get_window())
+		_use_sharpness())
 	hud.leave.connect(_leave)
 	# Only the real program updates itself, never a copy that someone works on.
 	if OS.has_feature("template") and not _automatic() and not args.has("no_update"):
@@ -344,6 +352,7 @@ func use_preset(p: String) -> void:
 	preset = p
 	_view = 0
 	GraphicsSettings.apply(presets[p], get_viewport(), sun, env, session.world.terrain if session.world else null)
+	_use_sharpness()
 	var detail: int = int(presets[p].detail)
 	env.glow_enabled = detail >= 1
 	env.ssao_enabled = detail >= 2
@@ -358,9 +367,16 @@ func use_preset(p: String) -> void:
 	hud.say("Graphics: " + p, 1.5)
 
 
+## In fullscreen the chosen resolution says how finely the world is drawn, on top of the graphics setting.
+func _use_sharpness() -> void:
+	var screen: Vector2i = DisplayServer.screen_get_size(get_window().current_screen)
+	get_viewport().scaling_3d_scale = clampf(float(presets[preset].render_scale) * DisplaySettings.share(screen), 0.25, 2.0)
+
+
 ## Alone, the world really stops while the menu is open. With friends it keeps going.
 func _set_paused(on: bool) -> void:
 	_show_bag(false)
+	hud.settings_panel.hide()
 	hud.pause_box.visible = on
 	session.creatures.frozen = on and multiplayer.get_peers().is_empty() and multiplayer.is_server()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
@@ -376,7 +392,7 @@ func _show_bag(on: bool) -> void:
 
 ## Tab normally moves between buttons, so it is caught before the menus see it.
 func _input(e: InputEvent) -> void:
-	if player == null or _automatic() or hud.pause_box.visible or player.dead or not (e is InputEventKey and e.pressed and not e.echo):
+	if player == null or _automatic() or hud.pause_box.visible or hud.settings_panel.visible or player.dead or not (e is InputEventKey and e.pressed and not e.echo):
 		return
 	if e.physical_keycode == KEY_TAB:
 		_show_bag(not hud.bag.visible)
