@@ -166,9 +166,9 @@ def even_skin(m, top, chin):
 
 # --- Saving ---
 
-def save(name, m, bones, W, feathers=None):
+def save(name, m, bones, W, feathers=None, normals=None):
     f = lambda im, side=None: (lambda b: (im.resize(side, Image.LANCZOS) if side else im).save(b, 'PNG', optimize=True) or b.getvalue())(io.BytesIO())
-    P = m.P; N = smooth_normals(P, m.F); T = _tangents(P, N, m.UV, m.F); T[:, 3] *= -1  # the pictures from ComfyUI store their bumps the other way up
+    P = m.P; N = smooth_normals(P, m.F) if normals is None else normals; T = _tangents(P, N, m.UV, m.F); T[:, 3] *= -1  # the pictures from ComfyUI store their bumps the other way up
     order = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, order, 1); w[w < .015] = 0; w /= w.sum(1, keepdims=True); c = m.images['color'].size
     images = {'color': f(m.images['color']), 'orm': f(m.images['orm'], (c[0] // 2, c[1] // 2)), 'normal': f(m.images['normal'], c)}
     if m.images.get('glow') is not None: images['glow'] = f(m.images['glow'], (c[0] // 2, c[1] // 2))

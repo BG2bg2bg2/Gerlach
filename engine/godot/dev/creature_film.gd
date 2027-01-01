@@ -1,0 +1,115 @@
+class_name CreatureFilm
+extends RefCounted
+## Films Tenontosaurus in the landscape, picture by picture, without a graphics card. Used by tools/film.sh.
+## Every picture is 1/24 s, however long it takes to draw.
+
+const FPS: float = 24.0
+
+var m: Node
+var w: PlanetWorld
+var rig: TenontosaurusRig
+var camera: Camera3D
+var folder: String
+var frame: int = 0
+
+
+static func _wait(tree: SceneTree, seconds: float) -> void:
+	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await tree.process_frame
+
+
+func run(main: Node, at: Vector3, away: Vector3, to: String) -> void:
+	m = main
+	w = m.session.world
+	folder = to
+	var tree: SceneTree = m.get_tree()
+	RenderingServer.render_loop_enabled = false
+	await _wait(tree, 25.0)
+	var up: Vector3 = w.up_at(at)
+	var side: Vector3 = away.cross(up).normalized()
+	camera = Camera3D.new()
+	camera.fov = 42.0
+	m.add_child(camera)
+	camera.make_current()
+	rig = TenontosaurusRig.new()
+	rig.world = w
+	rig.setup(0)
+	m.add_child(rig)
+	var man: Node3D = Node3D.new()
+	m.add_child(man)
+	var body: BodyRig = BodyRig.new()
+	body.setup(1, false)
+	body.hold("spear", m.session.life.items)
+	man.add_child(body)
+	body.world = w
+	man.global_transform = Transform3D(Basis.looking_at((-side).rotated(up, -0.5), up), _ground(at + side * 1.6 + away * 2.6) + up * 0.9)
+	for i: int in 60:
+		body.animate(0.02, 0.0, 0, 0.0)
+	var A: Dictionary = TenontosaurusRig.Act
+	# 1. Grazing beside a man, then it hears something
+	var place: Vector3 = _ground(at)
+	var look: Vector3 = (-side).rotated(up, 0.35)
+	_settle(place, look, A.GRAZE, 160)
+	for i: int in int(5.0 * FPS):
+		_stand(place, look, A.GRAZE if i < 3.1 * FPS else A.ALERT)
+		await _shot(tree, place - away * (6.6 - i * 0.006) - side * 1.0 + up * 1.7, place - side * 0.5 + up * 1.0, 46.0)
+	# 2. Its head from close by, chewing
+	_settle(place, look, A.NONE, 120)
+	for i: int in int(3.5 * FPS):
+		_stand(place, look, A.NONE)
+		var head: Vector3 = rig.global_transform * (rig.model.transform * rig.spot("head", Vector3(0, 0.05, -0.18)))
+		await _shot(tree, place + look * 3.15 - away * 2.0 + up * 1.55, head, 30.0)
+	man.hide()
+	# 3. Walking and 4. running past, the camera goes along
+	for how: Array in [[1.2, 5.5, 3.6], [6.5, 3.6, 12.0]]:
+		var speed: float = how[0]
+		var spot: Vector3 = at + side * how[2]
+		for i: int in 100:
+			rig.animate(1.0 / FPS, speed, A.NONE)
+		var soft: Vector3 = _ground(spot)
+		for i: int in int(how[1] * FPS):
+			spot -= side * speed / FPS
+			var ground: Vector3 = _ground(spot)
+			soft = ground if i == 0 else Vector3(spot + up * lerpf((soft - spot).dot(up), (ground - spot).dot(up), 0.35))
+			rig.global_transform = Transform3D(Basis.looking_at(-side, up), soft)
+			rig.animate(1.0 / FPS, speed, A.NONE)
+			await _shot(tree, soft - away * 7.0 - side * lerpf(2.6, -0.6, i / (how[1] * FPS)) + up * 1.9, soft - side * 0.1 + up * 0.95, 48.0)
+	# 5. The tail as a weapon
+	look = side.rotated(up, -0.6)
+	_settle(place, look, A.NONE, 120)
+	for i: int in int(2.6 * FPS):
+		_stand(place, look, A.SWIPE if i > 0.4 * FPS else A.NONE)
+		await _shot(tree, place - look * 6.4 - away * 2.6 + up * 3.4, place - look * 1.0 + up * 0.8, 50.0)
+	print("FILM %d pictures" % frame)
+
+
+func _ground(at: Vector3) -> Vector3:
+	var g: Vector3 = w.ground_under(w.surface_near(at), 2.0, 3.0)
+	return g if g.is_finite() else w.surface_near(at)
+
+
+func _stand(place: Vector3, look: Vector3, act: int) -> void:
+	rig.global_transform = Transform3D(Basis.looking_at(look, w.up_at(place)), place)
+	rig.animate(1.0 / FPS, 0.0, act)
+
+
+func _settle(place: Vector3, look: Vector3, act: int, steps: int) -> void:
+	for i: int in steps:
+		_stand(place, look, act)
+
+
+func _shot(tree: SceneTree, from: Vector3, to: Vector3, fov: float) -> void:
+	# Never below the ground
+	var low: Vector3 = _ground(from)
+	var up: Vector3 = w.up_at(from)
+	if (from - low).dot(up) < 0.7:
+		from = low + up * 0.7
+	camera.fov = fov
+	camera.look_at_from_position(from, to, up)
+	RenderingServer.render_loop_enabled = true
+	await tree.process_frame
+	await RenderingServer.frame_post_draw
+	RenderingServer.render_loop_enabled = false
+	m.get_viewport().get_texture().get_image().save_jpg("%s/f%04d.jpg" % [folder, frame], 0.93)
+	frame += 1
