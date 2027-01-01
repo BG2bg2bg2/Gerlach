@@ -20,4 +20,6 @@ Numbers: `worlds/ID/data/creatures.json`. A creature with `attacks` is a boss. T
 7. **Leaving.** It never follows further than `arena` from the middle of the island. When nobody is left it goes back and is fully healed after `forget_s`.
 8. **Beaten.** The body stays for `body_s`. The boss returns after `returns_s`. The saved world remembers how often it was beaten.
 
+9. **Sounds.** Every warning has its own sound: bite hisses, claw growls, tail rumbles, stomp is a rising bellow, charge scrapes the ground.
+
 `tests/boss_test.gd` plays fights with pretend players: standing still must always lose, an average player must win sometimes, and a good one nearly always.

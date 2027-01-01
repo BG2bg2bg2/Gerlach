@@ -27,8 +27,8 @@
 - [x] The cave down, and the underground sea (first version: a gate covers most of the way)
 - [x] The fight, alone and with two players
 - [x] James picked its colors: ember
-- [ ] James has played it
-- [ ] Its voice and the sounds of the fight
+- [x] James has played it: "I like the boss fight and the arena. It's good. Keep it."
+- [x] Its voice and the sounds of the fight (James has not heard them yet)
 
 **Done when**
 - [ ] A new player can go from the beach to beating Suchomimus

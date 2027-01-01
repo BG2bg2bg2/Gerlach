@@ -108,10 +108,21 @@ func run() -> void:
 	ok(m.hud.boss_bar.visible, "its name and health are on the screen")
 	await _photo("5_it_wakes")
 	await a._equip("claw_spear", {"claw_spear": 3})
+	var tape: AudioEffectRecord = AudioEffectRecord.new()
+	AudioServer.add_bus_effect(0, tape)
+	m.sounds.played.clear()
+	tape.set_recording_active(true)
+	var tape_from: int = Time.get_ticks_msec()
 	await _fight(b)
 	ok(b.state == Creatures.DEAD, "beat the boss")
 	if b.state == Creatures.DEAD:
-		await _wait(2.5)
+		await _wait(4.5)
+		tape.set_recording_active(false)
+		if tape.get_recording() != null:
+			tape.get_recording().save_to_wav(str(m.args.shot) + "/fight.wav")
+		print("       heard in %.0f s: %s" % [(Time.get_ticks_msec() - tape_from) / 1000.0, m.sounds.played])
+		for what: String in ["roar", "hiss", "snap", "step", "rise", "stomp", "death", "fall"]:
+			ok(int(m.sounds.played.get("suchomimus_" + what, 0)) > 0, "heard its " + what)
 		await a._go(b.pos + w.up_at(b.pos) * 1.2 + b.dir.cross(w.up_at(b.pos)) * 4.0)
 		a._look_at(b.pos + w.up_at(b.pos))
 		await _photo("8_beaten")

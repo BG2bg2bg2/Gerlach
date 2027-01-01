@@ -156,6 +156,12 @@ func _initialize() -> void:
 				ok(attack in ["bite", "claw", "tail", "charge", "stomp"] and ["damage", "windup", "rest", "every", "reach"].all(func(k: String) -> bool: return beasts[beast].attacks[attack].has(k)), "%s: %s can %s" % [p.id, beast, attack])
 			for item: String in beasts[beast].get("loot", {}):
 				ok(things.has(item), "%s: %s drops a real item (%s)" % [p.id, beast, item])
+		var heard: Dictionary = WorldPack.read("sounds", p.id)
+		for name_: String in heard:
+			ok(heard[name_].files.size() > 0 and heard[name_].files.all(func(f: String) -> bool: return ResourceLoader.exists(Sounds.FOLDER + f + ".ogg")), "%s: sound %s has its recordings" % [p.id, name_])
+		if WorldPack.boss(p.id) != "":
+			for what: String in LairSounds.WARNINGS.values() + LairSounds.STRIKES.values() + ["step", "splash", "death", "fall", "breath", "hurt"]:
+				ok(heard.has(WorldPack.boss(p.id) + "_" + what) or heard.has(what), "%s: the boss has a sound for %s" % [p.id, what])
 		ok(WorldPack.boss(p.id) == "" or beasts.get(WorldPack.boss(p.id), {}).has("attacks"), "%s: the boss of this period exists" % p.id)
 		var plans: Dictionary = WorldPack.read("recipes", p.id)
 		for made: String in plans:

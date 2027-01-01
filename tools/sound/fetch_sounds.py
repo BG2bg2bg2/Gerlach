@@ -5,6 +5,9 @@ OUT = os.path.expanduser('~/games/tools/sounds/'); H = {'User-Agent': 'DinoSpace
 PACKS = {'kenney_impact': 'https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip', 'kenney_interface': 'https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip'}
 PAGES = ['different-steps-on-wood-stone-leaves-gravel-and-mud', 'water-splash-and-sand-footsteps', '50-rpg-sound-effects', 'fantozzis-footsteps-grasssand-stone', 'nature-sounds-pack', 'swish-bamboo-stick-weapon-swhoshes', '37-hitspunches', 'beach-ocean-waves', 'wind', 'wind-whoosh-loop', 'forest-ambience', 'ambient-bird-sounds', 'sound-effects-pack', 'man-hurt-sounds', '100-cc0-sfx-2', '30-cc0-sfx-loops', '40-cc0-water-splash-slime-sfx', '100-cc0-metal-and-wood-sfx']
 
+# Listed as public domain, but its own page says the edit is CC-BY-SA 2.5.
+NOT_FREE = {'Alligatorbellowedit.ogg'}
+
 
 def get(url):
     """Asks politely: a pause before every Wikimedia request, and a longer one when the server says it is too much."""
@@ -48,7 +51,7 @@ def animals():
             i = p['imageinfo'][0]; m = i.get('extmetadata', {}); lic = m.get('LicenseShortName', {}).get('value', '?')
             if not re.match(r'(?i)(cc0|public domain|pd)', lic) or i.get('duration', 0) > 400 or i.get('size', 0) > 60e6: continue
             name = re.sub(r'[^\w.-]+', '_', p['title'][5:])[:90]
-            if name in log: continue
+            if name in log or name in NOT_FREE: continue
             try: open(d + name, 'wb').write(get(i['url'])); log[name] = dict(page=i['descriptionurl'], license=lic, by=re.sub('<[^>]+>', '', m.get('Artist', {}).get('value', ''))[:80], seconds=round(i.get('duration', 0), 1), word=word); print(word, '|', name, '|', lic, '|', log[name]['seconds'], 's |', log[name]['by'][:40].strip())
             except Exception as e: print(name, 'FAILED', str(e)[:60])
     json.dump(log, open(OUT + 'animals.json', 'w'), indent=1)

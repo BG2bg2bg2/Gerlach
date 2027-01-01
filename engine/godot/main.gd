@@ -20,6 +20,8 @@ var creature_views: CreatureViews
 var scanner: Scanner
 var grass_views: GrassViews
 var lair_views: LairViews
+var sounds: Sounds
+var _swings: int = 0
 var scan_choices: Array[String] = [""]   # in the order of the wheel, "" is all ore
 var target: Dictionary = {}   # what E would do now
 var died_at: int = 0
@@ -90,7 +92,7 @@ func _ready() -> void:
 	session.life.changed.connect(func() -> void: hud.show_life(session.life))
 	session.life.moved_to.connect(_on_gate)
 	session.creatures.boss_fell.connect(_on_boss_fell)
-	session.life.hurt.connect(func() -> void: hud.flash())
+	session.life.hurt.connect(_on_hurt)
 	var autoplay: Autoplay = Autoplay.new()
 	autoplay.m = self
 	add_child(autoplay)
@@ -256,6 +258,12 @@ func _on_world_ready() -> void:
 	add_child(lair_views)
 	lair_views.setup(session.world)
 	lair_views.use_detail(int(presets[preset].detail))
+	sounds = Sounds.new()
+	sounds.name = "Sounds"
+	add_child(sounds)
+	var lair_sounds: LairSounds = LairSounds.new()
+	add_child(lair_sounds)
+	lair_sounds.setup(sounds, creature_views)
 	scanner = Scanner.new()
 	add_child(scanner)
 	scanner.setup(session, player)
@@ -448,6 +456,7 @@ func _process(delta: float) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if player.covered > 0.5 else Environment.REFLECTION_SOURCE_SKY
 	sun.light_energy = lerpf(SUNLIGHT, SUNLIGHT if sun.shadow_enabled else 0.15, player.covered)
 	_update_lair(delta)
+	_update_sound()
 	_update_avatars(delta)
 	_hud_timer += delta
 	if _hud_timer > 0.25:
@@ -475,9 +484,26 @@ func _update_lair(delta: float) -> void:
 	player.camera.v_offset = sin(Time.get_ticks_msec() * 0.083 + 1.0) * shake * 0.22
 
 
+func _update_sound() -> void:
+	Sounds.use_place(player.eye_under, lair_views.inside > 0.0)
+	if player.hands.swings + player.hands.throws != _swings:
+		_swings = player.hands.swings + player.hands.throws
+		sounds.play("swing", player.head() - player.camera.global_basis.z * 0.8, player)
+
+
+## Hunger and cold hurt a little all the time. Only a real blow is heard.
+func _on_hurt() -> void:
+	hud.flash()
+	var before: float = float(session.life.stats.get("health", 100.0))
+	await get_tree().process_frame
+	if sounds != null and before - float(session.life.stats.get("health", 100.0)) > 4.0:
+		sounds.play_flat("ouch")
+
+
 ## A gate took me somewhere else: dark for a moment, until the ground there is ready.
 func _on_gate(at: Vector3) -> void:
 	hud.travelling = true
+	sounds.play_flat("gate")
 	await get_tree().create_timer(0.35).timeout
 	player.flying = false
 	player.place(at + session.world.up_at(at) * 1.3)

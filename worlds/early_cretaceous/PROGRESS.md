@@ -4,7 +4,7 @@
 
 **Now:** choosing the 10 dinosaurs, one scale card at a time.
 **Being tried out:** the center of the Earth and the fight against Suchomimus.
-**Next:** first sounds, also for Suchomimus.
+**Next:** James listens to the sounds of the boss fight. Then the voice of Deinonychus, beach, wind and steps.
 **Waiting for a decision:** what players keep when they jump through time.
 
 ## Finished

@@ -40,7 +40,9 @@ var red: ColorRect
 var death_box: PanelContainer
 var death_text: Label
 var travelling: bool = false
+var volume: HSlider
 var _message_left: float = 0.0
+var _volume: float = 0.8
 var _update_text: Label
 var _update_button: Button
 
@@ -151,9 +153,22 @@ func _ready() -> void:
 	_button(box2, "Keep playing", func() -> void: resume.emit())
 	for p: String in ["low", "medium", "high"]:
 		_button(box2, "Graphics: " + p, func() -> void: preset_picked.emit(p))
+	var row: HBoxContainer = HBoxContainer.new()
+	box2.add_child(row)
+	row.add_child(_label(16, "Sound", false))
+	volume = HSlider.new()
+	volume.max_value = 1.0
+	volume.step = 0.05
+	volume.value = _volume
+	volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	volume.custom_minimum_size = Vector2(0, 34)
+	volume.value_changed.connect(func(v: float) -> void: Sounds.use_volume(v))
+	volume.drag_ended.connect(func(_changed: bool) -> void: save_me())
+	row.add_child(volume)
 	_button(box2, "Save and go to the menu", func() -> void: leave.emit(false))
 	_button(box2, "Save and quit", func() -> void: leave.emit(true))
 	pause_box.hide()
+	Sounds.use_volume(_volume)
 	in_game(false)
 
 
@@ -283,11 +298,11 @@ func _who_am_i(box: VBoxContainer) -> void:
 		woman = b
 
 
-## Remembers your name and body for next time.
+## Remembers your name, body and volume for next time.
 func save_me() -> void:
 	var f: FileAccess = FileAccess.open(ME, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"name": player_name.text.strip_edges(), "woman": woman.button_pressed}))
+		f.store_string(JSON.stringify({"name": player_name.text.strip_edges(), "woman": woman.button_pressed, "volume": volume.value}))
 
 
 func _load_me() -> void:
@@ -296,5 +311,6 @@ func _load_me() -> void:
 	var me: Variant = JSON.parse_string(FileAccess.get_file_as_string(ME))
 	if me is Dictionary:
 		player_name.text = str(me.get("name", ""))
+		_volume = clampf(float(me.get("volume", _volume)), 0.0, 1.0)
 		if bool(me.get("woman", false)):
 			woman.button_pressed = true
