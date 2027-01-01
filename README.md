@@ -2,6 +2,17 @@
 
 The home for Brett and James's shared game ideas. Anyone can read it; only Brett and James can edit it.
 
+## Play our dinosaur game
+
+<p align="center">
+  <a href="https://github.com/BG2bg2bg2/Gerlach/blob/James%27s-world/docs/FILM.md"><img src="https://raw.githubusercontent.com/BG2bg2bg2/Gerlach/James%27s-world/docs/pictures/tenontosaurus.gif" width="640" alt="A Tenontosaurus grazes, walks on four legs, runs on two and whips its tail"></a><br>
+  <b>Coming soon: Tenontosaurus.</b> <a href="https://github.com/BG2bg2bg2/Gerlach/blob/James%27s-world/docs/FILM.md">Watch the full film</a>
+</p>
+
+**[Download for Windows](https://github.com/BG2bg2bg2/Gerlach/releases/download/dino-stable/DinoSpaceGame.zip)** (free, early test version) | [How to install](https://github.com/BG2bg2bg2/Gerlach/blob/James%27s-world/docs/INSTALL.md) | [More about the game](https://github.com/BG2bg2bg2/Gerlach/tree/James%27s-world)
+
+## What is in this project
+
 | Where | What goes there |
 |---|---|
 | [`ideas/brett/`](ideas/brett/) | Brett's ideas, in his own words |
