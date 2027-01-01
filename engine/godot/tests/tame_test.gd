@@ -352,6 +352,7 @@ func _helping() -> void:
 
 func _boss_hits() -> void:
 	_fresh({})
+	c._rng.seed = 1  # the same fight every time
 	_stand(w.lair.on_land(Vector3.UP))
 	for i: int in 3:
 		t.give(c.beasts[c.spawn("raptor", w.lair.on_land(Vector3.UP))], 1, 0.0)
