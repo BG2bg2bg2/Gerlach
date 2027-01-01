@@ -2,13 +2,13 @@
 
 *Last updated: 31 December 2026. This is the shared work: the engine and the rules that every world uses. Each world has its own list in `worlds/ID/ROADMAP.md`.*
 
-**Newest version for playing: 18.** What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
+**Newest version for playing: 1.0** (build 18), the first major version. What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
 
 ## Now and next
 
 | | What | Who |
 |---|---|---|
-| Done | On GitHub, two worlds side by side, automatic updates (version 18) | James's side |
+| Done | On GitHub, two worlds side by side, automatic updates (version 1.0) | James's side |
 | Next | First sounds (Part 4b) | James's side |
 | Next | The game can show more animals than Deinonychus (Part 7) | Shared: world 2 needs it |
 | Then | Snap-together building (Part 6) | open |

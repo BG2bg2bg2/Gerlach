@@ -156,7 +156,7 @@ func _initialize() -> void:
 		for made: String in plans:
 			ok(things.has(made) and plans[made].needs.keys().all(func(n: String) -> bool: return things.has(n)), "%s: recipe %s uses real items" % [p.id, made])
 
-	ok(Updater.version() >= 18, "the game knows its version")
+	ok(Updater.version() >= 18 and Updater.title().contains("."), "the game knows its version")
 	var v: Dictionary = {"version": 99.0, "terrain": 2.0, "zip": "https://github.com/a/b/releases/download/c/d.zip", "sha256": "0".repeat(64)}
 	ok(Updater.good(v), "a good update is accepted")
 	for wrong: Dictionary in [{"zip": "https://example.com/d.zip"}, {"zip": "https://github.com.example.com/d.zip"}, {"zip": "http://github.com/d.zip"}, {"sha256": "abc"}, {"version": "99"}, {"terrain": null}]:
