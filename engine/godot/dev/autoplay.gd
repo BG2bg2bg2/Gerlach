@@ -338,21 +338,13 @@ func life_test() -> void:
 	_keys()
 	await get_tree().create_timer(1.0).timeout
 	ok.call(causes == ["drowning"], "died of %s" % [causes])
-	ok.call(life.inventory.is_empty() and life.bags.size() == 1, "everything went into a bag")
-	ok.call(carried.has("scanner") and carried.has("drill") and not life.bag_items.values()[0].has("scanner") and not life.bag_items.values()[0].has("drill"), "except the scanner and the drill")
+	ok.call(carried.size() > 2 and life.inventory == carried, "kept everything while dead %s" % life.inventory)
 	await photo(m.args.shot + "/life_6_death.png")
 	life.ask("wake")
 	await _until(func() -> bool: return p.settled and not p.dead, 25.0)
 	await get_tree().create_timer(1.0).timeout
 	ok.call(float(life.stats.health) == 100.0 and p.global_position.distance_to(start) < 15.0, "woke up on the beach with full health")
-	ok.call(life.inventory == {"scanner": 1, "drill": 1}, "woke up with the scanner and the drill")
-	var bag_at: Vector3 = life.bags.values()[0].pos
-	await _go(bag_at + w.up_at(bag_at) * 1.5)
-	m.target = m.find_target()
-	ok.call(m.target.get("what", "") == "bag", "can reach the bag")
-	m.use_target()
-	await get_tree().create_timer(0.4).timeout
-	ok.call(life.inventory == carried and life.bags.is_empty(), "got everything back %s" % life.inventory)
+	ok.call(life.inventory == carried, "woke up with everything %s" % life.inventory)
 
 	# Falling
 	await _go(start)
@@ -365,10 +357,6 @@ func life_test() -> void:
 	await _until(func() -> bool: return p.dead, 10.0)
 	ok.call(causes == ["drowning", "fall"], "a 45 m fall is deadly")
 	await get_tree().create_timer(1.2).timeout
-	await photo(m.args.shot + "/life_7_bag.png")
-	var fallen: Vector3 = life.bags.values()[0].pos
-	var above: float = p._ray(fallen + up * 0.5, fallen - up * 5.0).get("position", fallen - up * 5.0).distance_to(fallen)
-	ok.call(above < 0.5, "the bag lies on the ground (%.2f m gap)" % above)
 	life.ask("wake")
 	await _until(func() -> bool: return p.settled and not p.dead, 25.0)
 

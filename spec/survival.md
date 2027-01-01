@@ -28,4 +28,4 @@ Test cases: `survival_cases.json`
 The sea fills places where the natural ground is below sea level, down to 6 m under the sea floor. Holes dug on land stay dry, however deep.
 
 ## Death
-At 0 health the player dies. Everything they carried goes into a bag where they died (bags float to the top in water), and anyone can pick it up. They wake up on the starting beach with full stats and empty hands.
+At 0 health the player dies. **They keep everything they carry, always** (James, 31 December 2026). They wake up on the starting beach with full stats, also when they left the game while dead. Nothing is dropped, and nobody else can take anything. Things that were thrown and lie on the ground stay where they are.

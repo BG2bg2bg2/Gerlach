@@ -48,13 +48,13 @@ Left over from Part 1: a test on a real 5600G or similar.
 - [x] `[C]` First and third person camera switch
 - [x] `[L]` Health, stamina, hunger, thirst and temperature
 - [x] `[L]` Simple on-screen bars
-- [x] `[C]` Death, dropped items and respawning
+- [x] `[C]` Death and respawning. Players keep everything
 
 **Done when**
 - [ ] Moving feels good to James in both views
-- [x] You can die, respawn and recover your items
+- [x] You can die and respawn, and keep your items
 
-**Who decides what:** the server decides health, hunger, items, digging, death and bags. Each player's own computer moves them, so that movement feels instant, and it reports hard landings. Server checks against movement cheating come with Part 14 and 15.
+**Who decides what:** the server decides health, hunger, items, digging and death. Each player's own computer moves them, so that movement feels instant, and it reports hard landings. Server checks against movement cheating come with Part 14 and 15.
 
 **Placeholders to replace later:** the blocky body (Part 13), berries, wood and stones near the beach (Part 5), drinking sea water, and the flying test key.
 
