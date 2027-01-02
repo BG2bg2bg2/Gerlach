@@ -159,12 +159,16 @@ func _phase_one() -> void:
 			var low: float = 1e9
 			var high: float = -1e9
 			var dry: bool = true
-			for a: int in 4:
-				for c: int in 5:
-					var q: Vector3 = w.surface_near(spot + right * (a * 1.5 - 1.0) + way * (c * 1.5 - 5.0))
-					low = minf(low, w.altitude(q))
-					high = maxf(high, w.altitude(q))
-					dry = dry and not w.is_water(q + u * 0.3) and not s.nature.blocked(q + u * 1.5, 1.5) and not s.nature.blocked(q + u * 3.5, 1.5)
+			# The whole house with a margin: 2 x 2 cells of 3 m, walls on every edge.
+			for a: int in 6:
+				for c: int in 6:
+					var q: Vector3 = w.surface_near(spot + right * (a * 1.5 - 2.5) + way * (c * 1.5 - 6.0))
+					if a > 0 and a < 5 and c > 0 and c < 5:
+						low = minf(low, w.altitude(q))
+						high = maxf(high, w.altitude(q))
+					for h: float in [1.0, 2.5, 4.0]:
+						dry = dry and not s.nature.blocked(q + u * h, 1.5)
+					dry = dry and not w.is_water(q + u * 0.3)
 			if dry and high - low < flattest - 0.2:
 				flattest = high - low
 				ground = spot
