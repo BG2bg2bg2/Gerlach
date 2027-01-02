@@ -19,5 +19,10 @@
   "raptor_bite": {"files": ["raptor_bite_1", "raptor_bite_2"], "volume": 0, "size": 6, "far": 50, "pitch": 0.06},
   "raptor_hurt": {"files": ["raptor_hurt_1", "raptor_hurt_2"], "volume": -4, "size": 7, "far": 70, "pitch": 0.07},
   "raptor_death": {"files": ["raptor_death"], "volume": -2, "size": 9, "far": 100, "pitch": 0.04},
-  "raptor_step": {"files": ["raptor_step_1", "raptor_step_2", "raptor_step_3", "raptor_step_4"], "volume": -12, "size": 4, "far": 28, "pitch": 0.08}
+  "raptor_step": {"files": ["raptor_step_1", "raptor_step_2", "raptor_step_3", "raptor_step_4"], "volume": -12, "size": 4, "far": 28, "pitch": 0.08},
+  "sauroposeidon_call": {"files": ["sauroposeidon_call_1", "sauroposeidon_call_2", "sauroposeidon_call_3"], "volume": 1, "size": 24, "far": 280, "pitch": 0.05},
+  "sauroposeidon_alert": {"files": ["sauroposeidon_alert_1", "sauroposeidon_alert_2"], "volume": 1, "size": 20, "far": 220, "pitch": 0.04},
+  "sauroposeidon_hurt": {"files": ["sauroposeidon_hurt_1", "sauroposeidon_hurt_2"], "volume": -1, "size": 16, "far": 140, "pitch": 0.06},
+  "sauroposeidon_death": {"files": ["sauroposeidon_death"], "volume": 2, "size": 22, "far": 260, "pitch": 0.02},
+  "sauroposeidon_step": {"files": ["sauroposeidon_step_1", "sauroposeidon_step_2", "sauroposeidon_step_3"], "volume": -3, "size": 12, "far": 110, "pitch": 0.07}
 }
