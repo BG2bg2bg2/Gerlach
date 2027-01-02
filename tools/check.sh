@@ -13,6 +13,8 @@ for t in settings_test lair_test boss_test scene_test plant_eaters_test tame_tes
 bash tools/net_boss_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
 bash tools/net_tame_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
 bash tools/net_scene_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
+bash tools/net_build_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
+bash tools/build_test.sh | grep -E '^FAIL|BUILD TEST|^FRAME|SCRIPT ERROR'; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
 if command -v python3 >/dev/null 2>&1 && python3 -c 1 2>/dev/null; then bash tools/update_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1; fi
 if [ $bad = 0 ]; then echo "ALL CHECKS PASSED"; else echo "SOMETHING IS BROKEN, see above"; fi
 exit $bad

@@ -9,6 +9,7 @@ const SLOTS: int = 8
 
 var session: Session
 var player: Player
+var builder: Builder
 var bar: Array[String] = ["", "", "", "", "", "", "", ""]
 var slot: int = 0
 var busy: bool = false             # swinging or digging right now
@@ -36,6 +37,11 @@ func setup(p_session: Session, p_player: Player) -> void:
 	player = p_player
 	session.life.changed.connect(_on_items)
 	session.life.bar_came.connect(_use_saved_bar)
+	builder = Builder.new()
+	builder.name = "Builder"
+	builder.session = session
+	builder.player = player
+	player.add_child.call_deferred(builder)
 	_use_saved_bar()
 
 
@@ -80,7 +86,7 @@ func _tell() -> void:
 
 
 func _handy(item: String) -> bool:
-	return session.life.tools.has(item) or session.creatures.weapons.has(item) or session.life.items[item].has("eat") or session.life.items[item].has("scan")
+	return session.life.tools.has(item) or session.creatures.weapons.has(item) or session.life.items[item].has("eat") or session.life.items[item].has("scan") or session.life.items[item].has("build")
 
 
 ## New things go to the first free slot by themselves: tools, weapons and food first.
@@ -130,9 +136,20 @@ func use(delta: float, left: bool, right: bool) -> void:
 	if player.dead or player.flying and not player.auto.has("hold"):
 		_stop()
 		_let_go()
+		if builder.is_inside_tree():
+			builder.hide_all()
 		return
 	if _throwing(delta, weapon, left, right):
 		return
+	if life.items.get(item, {}).has("build"):
+		player.show_marker = false
+		if builder.is_inside_tree():
+			builder.use(left, right)
+		ground_text = builder.text
+		_stop()
+		return
+	if builder.is_inside_tree():
+		builder.hide_all()
 	if life.items.get(item, {}).has("scan"):
 		player.show_marker = false
 		ground_text = "Left click to scan for %s   Hold R to choose" % (str(session.world.grounds[scan_for].name).to_lower() if scan_for != "" else "all ore")

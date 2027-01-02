@@ -4,5 +4,6 @@
   "stone_pick": {"makes": 1, "needs": {"wood": 2, "stone": 3}},
   "claw_spear": {"makes": 1, "needs": {"wood": 3, "claw": 2, "hide": 1}},
   "tranq_dart": {"makes": 6, "needs": {"berry": 4, "fiber": 2, "stone": 1}},
-  "saddle":     {"makes": 1, "needs": {"hide": 5, "fiber": 6, "wood": 2}}
+  "saddle":     {"makes": 1, "needs": {"hide": 5, "fiber": 6, "wood": 2}},
+  "build_plan": {"makes": 1, "needs": {"fiber": 3}}
 }

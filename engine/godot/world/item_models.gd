@@ -60,6 +60,11 @@ static func held(item: String, color: Color) -> Node3D:
 			rod(root, Vector3(0, 0.2, 0), Vector3(PI * 0.5, 0, 0), 0.07, 0.12, Color("4a5058"))
 			rod(root, Vector3(0, 0.2, 0.02), Vector3(PI * 0.5, 0, 0), 0.07, 0.095, color)
 			cone(root, Vector3(0, 0.38, 0), Vector3.ZERO, 0.14, 0.03, color.lightened(0.3))
+		"build_plan":
+			# A rolled-up drawing with a band around it.
+			rod(root, Vector3(0, 0.2, 0), Vector3.ZERO, 0.42, 0.045, color)
+			rod(root, Vector3(0, 0.2, 0), Vector3.ZERO, 0.05, 0.05, Color("e9e4d4"))
+			rod(root, Vector3(0, 0.43, 0), Vector3.ZERO, 0.02, 0.03, color.lightened(0.4))
 		"drill":
 			rod(root, Vector3(0, 0.15, 0), Vector3.ZERO, 0.45, 0.09, Color("3a3d42"))
 			rod(root, Vector3(0, 0.42, 0), Vector3.ZERO, 0.14, 0.11, color)

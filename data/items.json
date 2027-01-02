@@ -19,5 +19,6 @@
   "stone_pick": {"name": "Stone pick",  "color": "8b8d91", "stack": 1,   "pick": 1},
   "drill":      {"name": "Test drill",  "color": "e0a030", "stack": 1,   "pick": 1, "kit": true},
   "tranq_dart": {"name": "Tranquilizer dart", "color": "7a4fc0", "stack": 60, "pick": 1},
-  "saddle":     {"name": "Saddle",      "color": "6b3f22", "stack": 20,  "pick": 1}
+  "saddle":     {"name": "Saddle",      "color": "6b3f22", "stack": 20,  "pick": 1},
+  "build_plan": {"name": "Building plan", "color": "3f8fd9", "stack": 1, "pick": 1, "build": true}
 }

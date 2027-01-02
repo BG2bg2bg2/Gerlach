@@ -13,7 +13,7 @@ const PORT: int = 24565
 const MAX_PLAYERS: int = 8
 const SAVE_EVERY: float = 30.0
 const DIGS_PER_FRAME: int = 1500  # when rebuilding a world, so the window keeps responding
-const VERSION: int = 16  # raise when players need the same new build
+const VERSION: int = 17  # raise when players need the same new build
 
 const REFUSALS: Dictionary = {
 	"too_far": "Too far away",
@@ -29,6 +29,17 @@ const REFUSALS: Dictionary = {
 	"no_ground": "There is no dry ground near you to summon it on",
 	"missing_tame": "That tame cannot come here",
 	"heart": "Nothing can change the heart of the Earth",
+	"in_building": "A building is in the way",
+	"no_room": "Something is already there",
+	"no_support": "Nothing holds it up",
+	"holds_up": "Other parts rest on it",
+	"too_many": "Too many building parts",
+	"too_big": "Too far from the rest of the base",
+	"unknown": "That does not fit there",
+	"first_floor": "Start with a floor",
+	"near_base": "Too close to another base. Build onto it instead",
+	"in_ground": "The ground is in the way",
+	"tree": "A tree or rock is in the way",
 }
 
 var world: PlanetWorld
@@ -36,6 +47,7 @@ var creatures: Creatures
 var nature: Nature
 var drops: Drops
 var tames: Tames
+var building: Building
 var life: Life
 var scenes: Scenes
 var ops: Array[PackedInt32Array] = []
@@ -85,6 +97,10 @@ func _ready() -> void:
 	scenes.name = "Scenes"
 	scenes.session = self
 	add_child(scenes)
+	building = Building.new()
+	building.name = "Building"
+	building.session = self
+	add_child(building)
 	multiplayer.peer_connected.connect(_on_joined)
 	multiplayer.peer_disconnected.connect(_on_left)
 	multiplayer.connected_to_server.connect(func() -> void: status.emit("Connected. Receiving the world..."))
@@ -129,6 +145,7 @@ func _open(kind: String, world_seed: int, all_ops: PackedInt32Array, save: Dicti
 	world.setup(kind, world_seed)
 	creatures.setup()
 	nature.setup()
+	building.setup()
 	life.setup()  # Before the digs, so that everyone scatters the same pickups.
 	for i: int in range(0, all_ops.size(), DigRules.SIZE):
 		var op: PackedInt32Array = all_ops.slice(i, i + DigRules.SIZE)
@@ -284,6 +301,8 @@ func _request_dig(op: PackedInt32Array) -> void:
 	var result: String = DigRules.check(op, pose.origin + pose.basis.y * 0.7, since, middles, wait_ms, reach, max_r)
 	if result == "ok" and not testing:
 		result = str(job.problem)
+	if result == "ok" and building.touches_dig(DigRules.center(op), DigRules.radius(op)):
+		result = "in_building"
 	if result != "ok":
 		_tell_refused.rpc_id(id, result)
 		return

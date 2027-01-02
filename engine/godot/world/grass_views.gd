@@ -10,6 +10,7 @@ const PLANTS: Array[String] = ["small_fern", "broadleaf", "flower"]
 
 var world: PlanetWorld
 var player: Player
+var building: Building             # no grass under floors
 var distance: float = 30.0         # 0 turns grass off
 var density: float = 1.5           # tufts per square metre
 var shown: Dictionary = {}         # cell -> Node3D, or null if nothing grows there
@@ -29,6 +30,20 @@ func setup(p_world: PlanetWorld, p_player: Player) -> void:
 	_material.set_shader_parameter("noise_tex", Looks.texture("noise"))
 	_tuft = _make_tuft()
 	world.dug.connect(_on_dug)
+
+
+## Grass grows again around a base after a floor is added or taken away.
+func watch(p_building: Building) -> void:
+	building = p_building
+	building.changed.connect(func(base: int) -> void:
+		if building.bases.has(base):
+			var reach: float = 0.0
+			for c: Vector2i in building.bases[base].get("floors", {}):
+				reach = maxf(reach, Vector2(c).length() * BuildRules.CELL)
+			_on_dug(building.bases[base].at.origin, reach + BuildRules.CELL)
+		else:
+			for id: int in shown.keys():
+				_remove(id))
 
 
 func use(p_distance: float, p_density: float) -> void:
@@ -121,6 +136,8 @@ func _grow(id: int) -> void:
 					continue
 				# Nothing dug away here, and not under a rock or a fill.
 				if world.tool.get_voxel_f_interpolated(at - up * 0.35) > 0.0 or world.tool.get_voxel_f_interpolated(at + up * 0.45) < 0.0:
+					continue
+				if building != null and building.covers(at):
 					continue
 				var size: float = rng.randf_range(0.7, 1.35)
 				var turned: Basis = PlanetWorld.turn_to(Vector3.UP, up) * Basis(Vector3.UP, rng.randf() * TAU)

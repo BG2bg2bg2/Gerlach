@@ -12,6 +12,7 @@ A world is a folder with two files. Planets are never stored, only the seed and 
 - `taken`: `number`, `back_in_s`
 - `nature`: `id`, `back_in_s` of felled trees and mined rocks (`nature.md`)
 - `drops`: `item`, `pos`, `dir` of things lying around (`throwing.md`)
+- `bases`: what players built (`building.md`): `id`, `at` (12 numbers: where the first floor lies, then the three directions of the base, x, up and z) and `pieces`: `id`, `kind`, `x`, `y`, `z`, `side`, `g` (touches the ground). Missing in worlds from before building; parts this version does not know are left out
 
 **Player key:** each computer keeps a random secret. The host stores only a short hash of it, so nobody can pretend to be someone else by using their name.
 

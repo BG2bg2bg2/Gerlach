@@ -265,6 +265,10 @@ func _on_world_ready() -> void:
 	add_child(nature_views)
 	nature_views.setup(session.nature, player)
 	nature_views.use(float(presets[preset].nature_distance), float(presets[preset].model_distance))
+	var building_views: BuildingViews = BuildingViews.new()
+	building_views.name = "BuildingViews"
+	add_child(building_views)
+	building_views.setup(session.building)
 	var drop_views: DropViews = DropViews.new()
 	add_child(drop_views)
 	drop_views.setup(session.drops)
@@ -272,6 +276,7 @@ func _on_world_ready() -> void:
 	grass_views.name = "GrassViews"
 	add_child(grass_views)
 	grass_views.setup(session.world, player)
+	grass_views.watch(session.building)
 	grass_views.use(float(presets[preset].grass_distance), float(presets[preset].grass_density))
 	lair_views = LairViews.new()
 	lair_views.name = "LairViews"
@@ -462,6 +467,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				player.lie_down(not player.wants_flat)
 			KEY_E:
 				use_target()
+			KEY_Q:
+				player.hands.builder.next_snap()
 			KEY_H:
 				hud.help.visible = not hud.help.visible
 			KEY_R:
