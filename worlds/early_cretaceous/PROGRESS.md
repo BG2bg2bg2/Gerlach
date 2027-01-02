@@ -10,7 +10,7 @@
 
 | Version | What |
 |---|---|
-| next | Taming, and one special ability for each tame |
+| 3.0 | Taming of every creature, one special ability for each tame, three new dinosaurs (Borealopelta, Sauroposeidon, Ouranosaurus), an entrance for the boss, 20 times as much breath under water |
 | 2.1 | Outdoor sounds and the voice of Deinonychus. Herds of Tenontosaurus: they graze, run away together and whip their tail. Deinonychus hunts the young ones |
 | 2.0 | Suchomimus, the first boss, with his sounds, his arena at the center of the Earth and the cave that leads there. Settings for window, resolution, graphics and sound |
 | 1.1 | Players always keep all their items when they die. More room for the name of a new world |
