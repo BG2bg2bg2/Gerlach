@@ -13,6 +13,23 @@ A beach, nearly naked, with a scanner and a drill. This is the first world anyon
 - **Deinonychus** hunts players from the start. Health 160. Drops meat, hide and claws. Runs faster than you walk, slower than you run.
 - 10 dinosaurs in total, James is choosing them: see `DINOSAURS.md`.
 
+### What each tame can do
+
+James chose one ability for each, 1 January 2027. Rules: `spec/abilities.md`.
+
+| Animal | Ability |
+|---|---|
+| Deinonychus | Boss flanker: waits behind a boss and bites after each missed attack |
+| Tenontosaurus | Taunt: everything attacks it first, it runs in circles and its tail wears them down |
+| Suchomimus | Claw hold: pins an enemy for a few seconds, bosses are only slowed |
+| Borealopelta | Reflect: half of the damage it takes goes back to the attacker |
+| Sauroposeidon | Moving camp: rest beside it, and wake up there when you die |
+| Ouranosaurus | Climate sail: nobody near it freezes or overheats |
+
+## Vehicles
+
+No tech tree for vehicles in this world. Every vehicle stays locked until the boss that gives it is defeated (James, 1 January 2027).
+
 ## The boss: Suchomimus
 
 - Lives at the center of the Earth. Players find the cave, follow it down and fight it there.

@@ -46,8 +46,7 @@ func _ready() -> void:
 	window_mode.item_selected.connect(func(i: int) -> void:
 		DisplaySettings.mode = DisplaySettings.MODES[i]
 		# Fullscreen starts as sharp as the screen can show; a window keeps a size that fits.
-		if DisplaySettings.mode != "windowed":
-			DisplaySettings.size = DisplaySettings.choices_now(get_window()).back()
+		DisplaySettings.size = DisplaySettings.start_size(get_window())
 		_display())
 	resolution.item_selected.connect(func(i: int) -> void:
 		DisplaySettings.size = _sizes[i]
@@ -74,9 +73,12 @@ func refresh() -> void:
 	_sizes = DisplaySettings.choices_now(get_window())
 	resolution.clear()
 	for s: Vector2i in _sizes:
-		resolution.add_item("%d x %d" % [s.x, s.y])
+		resolution.add_item("%d x %d%s" % [s.x, s.y, " (4K)" if s == DisplaySettings.UHD else ""])
 	resolution.select(_sizes.find(DisplaySettings.closest(DisplaySettings.size, _sizes)))
 	_note.text = "The size of the window." if DisplaySettings.mode == "windowed" else "How sharp the world is drawn. Lower is faster; menus and text always stay sharp."
+	var n: int = get_window().current_screen
+	if DisplaySettings.share(DisplayServer.screen_get_size(n), DisplayServer.screen_get_usable_rect(n).size) > 1.001:
+		_note.text = "Larger than fits here, so the world is drawn extra finely and shown smaller. Needs a fast graphics card."
 	graphics.select(["low", "medium", "high"].find(DisplaySettings.preset))
 	volume.set_value_no_signal(DisplaySettings.volume)
 

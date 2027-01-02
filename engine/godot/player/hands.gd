@@ -29,6 +29,7 @@ var _used: bool = false            # the button must be let go before eating aga
 var _known: Dictionary = {}
 var _pull_time: float = 0.0
 var _pull_off: bool = false        # cancelled; wait until the right button is let go
+var _left_off: bool = false        # the left button cancelled a dart; it must be let go before it throws
 
 
 func setup(p_session: Session, p_player: Player) -> void:
@@ -160,7 +161,7 @@ func use(delta: float, left: bool, right: bool) -> void:
 		return
 	var fights: bool = foe != 0 or bool(weapon.get("only_attacks", false)) or thing >= 0
 	player.show_marker = not fights and not life.items.get(item, {}).has("eat")
-	ground_text = ""
+	ground_text = "Left click to throw, or hold right click to aim" if weapon.get("quick", false) else ""
 	if thing >= 0:
 		ground_text = session.nature.describe(thing, weapon)
 	if left and life.items.get(item, {}).has("eat"):
@@ -180,9 +181,17 @@ func use(delta: float, left: bool, right: bool) -> void:
 func _throwing(delta: float, weapon: Dictionary, left: bool, right: bool) -> bool:
 	if not right:
 		_pull_off = false
+	if not left:
+		_left_off = false
 	if not weapon.has("throw"):
 		_let_go()
 		return false
+	if weapon.get("quick", false) and left and _pull_time == 0.0:
+		# Darts also fly with a simple left click.
+		_stop()
+		if _rest <= 0.0 and not _left_off:
+			_throw_now(weapon, 1.0)
+		return true
 	if right and not left and not _pull_off and _rest <= 0.0:
 		_stop()
 		_pull_time += delta
@@ -197,15 +206,22 @@ func _throwing(delta: float, weapon: Dictionary, left: bool, right: bool) -> boo
 		_let_go()
 		progress = 0.0
 		if not cancelled:
-			_rest = float(weapon.seconds)
-			_swing_left = 0.2
-			throws += 1
-			# Aim from the head at whatever is under the crosshair, in either camera.
-			var ahead: Vector3 = -player.camera.global_basis.z
-			var point: Vector3 = player.camera.global_position + ahead * 40.0
-			session.drops.ask_throw(player.head(), point - player.head(), power)
+			_throw_now(weapon, power)
+			return true
+		if weapon.get("quick", false):
+			_left_off = left
 			return true
 	return false
+
+
+func _throw_now(weapon: Dictionary, power: float) -> void:
+	_rest = float(weapon.seconds)
+	_swing_left = 0.2
+	throws += 1
+	# Aim from the head at whatever is under the crosshair, in either camera.
+	var ahead: Vector3 = -player.camera.global_basis.z
+	var point: Vector3 = player.camera.global_position + ahead * 40.0
+	session.drops.ask_throw(player.head(), point - player.head(), power)
 
 
 func _let_go() -> void:
@@ -224,6 +240,13 @@ func _attack(weapon: Dictionary) -> void:
 		session.creatures.ask_attack(foe)
 	elif thing >= 0 and weapon.has(session.nature.rules.kinds[session.nature.thing(thing).kind].by):
 		session.nature.ask_work(thing)
+
+
+## Puts everything down at once, without throwing it.
+func rest() -> void:
+	_swing_left = 0.0
+	_let_go()
+	_stop()
 
 
 func _stop() -> void:

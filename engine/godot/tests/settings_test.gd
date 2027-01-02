@@ -16,13 +16,22 @@ func _initialize() -> void:
 	var c: Array[Vector2i] = DisplaySettings.choices("fullscreen", big, big)
 	ok(c.back() == big and c.has(Vector2i(1920, 1080)) and c.has(Vector2i(2560, 1440)) and not c.has(Vector2i(1920, 1200)), "a 4K screen offers its own shape only: %s" % [c])
 	c = DisplaySettings.choices("windowed", big, Vector2i(3840, 2064))
-	ok(c.has(Vector2i(1920, 1200)) and not c.has(big), "a window is never larger than the screen")
-	ok(DisplaySettings.choices("windowed", small, Vector2i(1366, 720)).size() == 1, "a small laptop still gets one size")
-	ok(DisplaySettings.choices("borderless", small, small).back() == small, "and its own size in fullscreen")
-	ok(DisplaySettings.closest(big, DisplaySettings.choices("fullscreen", Vector2i(1920, 1080), Vector2i(1920, 1040))) == Vector2i(1920, 1080), "4K becomes 1080p on a 1080p screen")
+	ok(c.has(Vector2i(1920, 1200)) and c.back() == big, "4K can be picked in a window too")
+	ok(DisplaySettings.choices("windowed", small, Vector2i(1366, 720)).size() == 2, "a small laptop gets one size that fits, and 4K")
+	ok(DisplaySettings.fitting("borderless", small, small).back() == small, "and its own size in fullscreen")
+	for m: String in DisplaySettings.MODES:
+		for s: Vector2i in [small, Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440), big, Vector2i(5120, 2880)]:
+			ok(DisplaySettings.choices(m, s, s - Vector2i(0, 48)).count(big) == 1, "4K is offered once: %s on %s" % [m, s])
+	var real: Vector2i = DisplaySettings.window_size(big, Vector2i(3840, 2064))
+	ok(real.x <= 3840 and real.y <= 2024 and absf(float(real.x) / real.y - 16.0 / 9.0) < 0.01, "a 4K window shrinks to fit: %s" % real)
+	ok(DisplaySettings.closest(big, DisplaySettings.choices("fullscreen", Vector2i(1920, 1080), Vector2i(1920, 1040))) == big, "4K stays 4K on a 1080p screen")
 	DisplaySettings.mode = "fullscreen"
 	DisplaySettings.size = Vector2i(1920, 1080)
 	ok(is_equal_approx(DisplaySettings.share(big), 0.5), "1080p on a 4K screen draws at half the sharpness")
+	DisplaySettings.size = big
+	ok(is_equal_approx(DisplaySettings.share(Vector2i(1920, 1080)), 2.0), "4K on a 1080p screen draws twice as finely")
+	ok(is_equal_approx(DisplaySettings.share(big), 1.0), "4K on a 4K screen is exactly the screen")
+	DisplaySettings.size = Vector2i(1920, 1080)
 	DisplaySettings.file = "user://settings_test.json"
 	DisplaySettings.preset = "high"
 	DisplaySettings.volume = 0.35
@@ -75,6 +84,12 @@ func _in_the_menu() -> void:
 				await process_frame
 				ok(main.get_viewport().scaling_3d_scale < 0.99, "a lower resolution draws the world less finely: %.2f" % main.get_viewport().scaling_3d_scale)
 				await _photo("settings_fullscreen")
+		h.settings.resolution.item_selected.emit(h.settings._sizes.find(DisplaySettings.UHD))
+		for k: int in 20:
+			await process_frame
+		ok(DisplaySettings.size == DisplaySettings.UHD and h.settings.resolution.text == "3840 x 2160 (4K)", "4K can be picked in the menu: %s" % h.settings.resolution.text)
+		ok(root.size.y * main.get_viewport().scaling_3d_scale > root.size.y * 1.2, "and the window %s draws finer, %.2f" % [root.size, main.get_viewport().scaling_3d_scale])
+		await _photo("settings_4k")
 		h.settings.resolution.item_selected.emit(0)
 		for k: int in 20:
 			await process_frame

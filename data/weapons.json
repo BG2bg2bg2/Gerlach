@@ -4,5 +4,6 @@
   "stone_pick": {"damage": 9,  "seconds": 0.9, "range": 2.8, "mine": 25},
   "drill":      {"damage": 9,  "seconds": 0.6, "range": 2.8, "mine": 60},
   "spear":      {"damage": 20, "seconds": 0.8, "range": 3.6, "only_attacks": true, "throw": 40},
-  "claw_spear": {"damage": 32, "seconds": 0.8, "range": 3.6, "only_attacks": true, "throw": 64}
+  "claw_spear": {"damage": 32, "seconds": 0.8, "range": 3.6, "only_attacks": true, "throw": 64},
+  "tranq_dart": {"damage": 1,  "seconds": 0.5, "range": 2.4, "only_attacks": true, "throw": 2, "torpor": 40, "quick": true}
 }

@@ -5,6 +5,7 @@ extends RefCounted
 ## Whoever gets too close behind a grown one is hit by its tail (James, 1 January 2027: run with the herd, but whip).
 
 class Herd:
+	var kind: String
 	var middle: Vector3            # the herd grazes around this place
 	var goal: Vector3
 	var move_in: float = 40.0      # seconds until it goes to another place
@@ -70,7 +71,9 @@ func _side(up: Vector3) -> Vector3:
 func populate(kind: String, rules: Dictionary, living: Array) -> void:
 	for id: int in living:
 		var near: Vector3 = _c.session.poses[id].origin
-		if all.size() >= int(rules.most_herds) or all.values().any(func(h: Herd) -> bool: return h.middle.distance_to(near) < float(rules.spawn_far) + 60.0):
+		# Each kind counts for itself, or the first one would keep all others away.
+		var same: Array = all.values().filter(func(h: Herd) -> bool: return h.kind == kind)
+		if same.size() >= int(rules.most_herds) or same.any(func(h: Herd) -> bool: return h.middle.distance_to(near) < float(rules.spawn_far) + 60.0):
 			continue
 		var spot: Vector3 = _c._spawn_spot(near, rules)
 		if spot != Vector3.INF:
@@ -80,6 +83,7 @@ func populate(kind: String, rules: Dictionary, living: Array) -> void:
 func call_herd(kind: String, at: Vector3) -> int:
 	var rules: Dictionary = _c.kinds[kind]
 	var h: Herd = Herd.new()
+	h.kind = kind
 	h.middle = at
 	var number: int = _next
 	_next += 1
@@ -119,6 +123,7 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 	if not all.has(b.herd):
 		all[b.herd] = Herd.new()
 		all[b.herd].middle = b.pos
+		all[b.herd].kind = b.kind
 	var h: Herd = all[b.herd]
 	b.whip_in -= dt
 	b.look_in -= dt
@@ -163,7 +168,7 @@ func _dangers(b: Creatures.Beast, rules: Dictionary) -> Array:
 		var scare: float = float(rules.scare_lying) if doing & Player.FLAG_LIE else (float(rules.scare_crouched) if doing & Player.FLAG_CROUCH else float(rules.scare))
 		out.append({"at": pose.origin, "far": b.pos.distance_to(pose.origin), "scare": scare, "player": id})
 	for o: Creatures.Beast in _c.beasts.values():
-		if o.state != Creatures.DEAD and o.herd == 0 and not _c.kinds[o.kind].has("attacks") and b.pos.distance_to(o.pos) < 40.0:
+		if o.state not in [Creatures.DEAD, Creatures.ASLEEP] and o.herd == 0 and (o.owner == 0 or o.foe != 0) and not _c.kinds[o.kind].has("attacks") and b.pos.distance_to(o.pos) < 40.0:
 			out.append({"at": o.pos, "far": b.pos.distance_to(o.pos), "scare": float(rules.scare_hunter), "beast": o})
 	return out
 
@@ -228,7 +233,7 @@ func _swing(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 		if d.has("player"):
 			_c.session.life.hurt_player(d.player, float(rules.tail.damage), b.kind)
 		else:
-			_c.whipped(d.beast, float(rules.tail.damage_hunters), b.pos)
+			_c.whipped(d.beast, float(rules.tail.damage_hunters), b.pos, b)
 	_c._set_state(b, Creatures.FLEE, 0.0)
 
 

@@ -77,6 +77,7 @@ func is_alive(id: int) -> bool:
 func forget(id: int) -> void:
 	if multiplayer.is_server() and players.has(id):
 		away[players[id].key] = _pack(id)
+		session.tames.pack_up(id)
 	players.erase(id)
 	held.erase(id)
 
@@ -95,7 +96,7 @@ func introduce(id: int, key: String, player_name: String) -> void:
 		key += "+"
 	var old: Dictionary = away.get(key, {})
 	away.erase(key)
-	players[id] = {"key": key, "name": player_name, "stats": SurvivalRules.fresh(cfg), "items": {}, "alive": true, "pos": Vector3.ZERO, "drank": 0, "bar": ["", "", "", "", "", "", "", ""], "slot": 0}
+	players[id] = {"key": key, "name": player_name, "stats": SurvivalRules.fresh(cfg), "items": {}, "alive": true, "pos": Vector3.ZERO, "drank": 0, "bar": ["", "", "", "", "", "", "", ""], "slot": 0, "tames": []}
 	if _good_bar(old.get("bar", [])):
 		players[id].bar = old.bar
 		players[id].slot = clampi(int(old.get("slot", 0)), 0, Hands.SLOTS - 1)
@@ -118,6 +119,7 @@ func introduce(id: int, key: String, player_name: String) -> void:
 	for other: int in held:
 		_held_is.rpc_id(id, other, held[other])
 	session.creatures.send_all_to(id)
+	session.tames.introduce(id, old.get("tames", []))
 	if id != 1:
 		session.nature.send_all_to(id)
 		session.drops.send_all_to(id)
@@ -134,7 +136,7 @@ func _pack(id: int) -> Dictionary:
 	if session.poses.has(id):
 		pose = {"pos": session.poses[id].origin, "low": int(session.flags.get(id, 0)) & Player.FLAG_CROUCH != 0, "flat": int(session.flags.get(id, 0)) & Player.FLAG_LIE != 0}
 	var at: Array = [pose.pos.x, pose.pos.y, pose.pos.z] if pose.has("pos") else []
-	return {"name": p.name, "stats": p.stats, "items": p.items, "alive": p.alive, "pos": at, "low": pose.get("low", false), "flat": pose.get("flat", false), "bar": p.bar, "slot": p.slot}
+	return {"name": p.name, "stats": p.stats, "items": p.items, "alive": p.alive, "pos": at, "low": pose.get("low", false), "flat": pose.get("flat", false), "bar": p.bar, "slot": p.slot, "tames": p.get("tames", [])}
 
 
 func to_save() -> Dictionary:
@@ -330,8 +332,8 @@ func _tick_player(id: int, dt: float) -> void:
 	var speed: float = (moved - up * moved.dot(up)).length() / dt
 	var full_speed: float = moved.length() / dt
 	p.pos = at
-	if int(session.flags.get(id, 0)) & Player.FLAG_FLYING:
-		return  # Flying is a test mode, so the body takes a break.
+	if int(session.flags.get(id, 0)) & Player.FLAG_FLYING or session.scenes.safe(at):
+		return  # Flying is a test mode, so the body takes a break. So it does during a scene.
 	var wet: bool = session.world.is_water(at + up * Player.CHEST)
 	var limit: float = 3.8 if wet else 6.5
 	var doing: int = int(session.flags.get(id, 0))
@@ -342,7 +344,13 @@ func _tick_player(id: int, dt: float) -> void:
 		"head_under": session.world.is_water(at + up * eye),
 		"env_temp": session.world.temperature(at),
 	}
+	var sail: Dictionary = session.tames.abilities.sail_at(at)
+	if not sail.is_empty():
+		input.env_temp = clampf(input.env_temp, float(sail.low), float(sail.high))
+		p.stats.warmth = Abilities.warmed(float(p.stats.warmth), sail, dt)
 	p.stats = SurvivalRules.tick(p.stats, input, dt, cfg)
+	if float(p.stats.health) > 0.0:
+		p.stats.health = minf(100.0, float(p.stats.health) + session.tames.abilities.rest_heal(at, full_speed) * dt)
 	if float(p.stats.health) <= 0.0:
 		var why: PackedStringArray = SurvivalRules.causes(p.stats, cfg)
 		_die(id, why[0] if why.size() > 0 else "injury")
@@ -356,6 +364,7 @@ func _die(id: int, cause: String) -> void:
 	p.stats.health = 0.0
 	_vitals.rpc_id(id, p.stats)
 	_you_died.rpc_id(id, cause)
+	session.tames.call_back_all(id, true)
 
 
 # --- Asking the server ---
@@ -381,7 +390,8 @@ func _request(what: String, number: int, item: String) -> void:
 			_give_kit(id)
 			_send_items(id)
 			_vitals.rpc_id(id, p.stats)
-			_wake_up.rpc_id(id, session.world.find_spawn())
+			var camp: Vector3 = session.tames.abilities.wake_place(id)
+			_wake_up.rpc_id(id, camp if camp.is_finite() else session.world.find_spawn())
 		return
 	if not p.alive:
 		return
@@ -415,6 +425,8 @@ func _request(what: String, number: int, item: String) -> void:
 				_send_items(id)
 			else:
 				session._tell_refused.rpc_id(id, answer)
+		"feed", "summon", "call_back", "summon_all", "call_back_all", "saddle":
+			session.tames.request(id, what, number)
 		"drop":
 			session.drops.pick_up(number, id, at)
 		"boss_test":
@@ -445,7 +457,7 @@ static func test_build() -> bool:
 
 ## Server: a creature hurt this player.
 func hurt_player(id: int, damage: float, cause: String) -> void:
-	if not is_alive(id) or not session.poses.has(id):
+	if not is_alive(id) or not session.poses.has(id) or session.scenes.safe(session.poses[id].origin):
 		return
 	var p: Dictionary = players[id]
 	p.stats.health = maxf(0.0, float(p.stats.health) - damage)
@@ -471,7 +483,7 @@ func report_landing(speed: float) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _landed(speed: float) -> void:
 	var id: int = multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or not is_alive(id) or not session.poses.has(id) or not is_finite(speed):
+	if not multiplayer.is_server() or not is_alive(id) or not session.poses.has(id) or not is_finite(speed) or session.scenes.safe(session.poses[id].origin):
 		return
 	var p: Dictionary = players[id]
 	p.stats.health = maxf(0.0, float(p.stats.health) - SurvivalRules.fall_damage(speed, cfg))

@@ -57,7 +57,7 @@ func _ready() -> void:
 	stats.position = Vector2(14, 10)
 	help = _label(15)
 	help.position = Vector2(14, 128)
-	help.text = "H   hide this list\nWASD   move\nShift   run\nSpace   jump, swim up\nC   crouch, dive\nX   lie down, stand up\nLeft mouse   use what you hold\nRight mouse   fill with sand, dirt or stone\n   with a spear: hold to aim, let go to throw\n1 to 8   switch items\nTab   inventory and crafting\nE   pick up, gather, drink\nWheel   zoom, first or third person\nShift + wheel   hole size\nR   with the scanner: hold to choose an ore\nBuilding plan: left mouse builds, right mouse\n   picks the part, Q turns it or picks the spot\nEsc   menu\n\nTest keys\nF fly   U unstuck   T to friend" + ("\nB   go to the boss with spears" if Life.test_build() else "")
+	help.text = "H   hide this list\nWASD   move\nShift   run\nSpace   jump, swim up\nC   crouch, dive\nX   lie down, stand up\nLeft mouse   use what you hold\nRight mouse   fill with sand, dirt or stone\n   with a spear or dart: hold to aim, let go to throw\n1 to 8   switch items\nTab   inventory, crafting and tames\nE   pick up, gather, drink, feed\nWheel   zoom, first or third person\nShift + wheel   hole size\nR   with the scanner: hold to choose an ore\nBuilding plan: left mouse builds, right mouse\n   picks the part, Q turns it or picks the spot\nEsc   menu\n\nTest keys\nF fly   U unstuck   T to friend" + ("\nB   go to the boss with spears" if Life.test_build() else "")
 	message = _label(20)
 	message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	message.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -91,6 +91,7 @@ func _ready() -> void:
 	corner.position -= Vector2(18, 14)
 	prompt = _label(20)
 	prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	prompt.position.y += 74
 	boss_bar = BossBar.new()
@@ -121,7 +122,7 @@ func _ready() -> void:
 	var box3: VBoxContainer = death_box.get_child(0).get_child(0)
 	death_text = _label(26, " ", false)
 	box3.add_child(death_text)
-	box3.add_child(_label(16, "You keep everything you carry.", false))
+	box3.add_child(_label(16, "You keep everything you carry, and your tames.", false))
 	box3.add_child(_label(18, "Press Space to wake up on the beach", false))
 	death_box.hide()
 	menu = _panel()
@@ -241,6 +242,9 @@ func say(text: String, seconds: float = 3.0) -> void:
 
 
 func _process(delta: float) -> void:
+	# While the inventory is open, messages stand above it, and the list of keys does not shine through.
+	message.position.y = bag.position.y - 32.0 if bag.visible else 118.0
+	help.modulate.a = 0.0 if bag.visible else 1.0
 	red.color.a = move_toward(red.color.a, 0.0, delta * 0.7)
 	fade.color.a = move_toward(fade.color.a, 1.0 if travelling else 0.0, delta * (4.0 if travelling else 1.1))
 	if _message_left > 0.0:

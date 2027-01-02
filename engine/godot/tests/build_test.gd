@@ -52,7 +52,10 @@ func _look_at(point: Vector3) -> void:
 	var flat: Vector3 = (away - up * away.dot(up)).normalized()
 	p.global_basis = Basis.looking_at(flat, up)
 	p.pitch = asin(clampf(away.normalized().dot(up), -1.0, 1.0))
-	await _frames(3)
+	# The camera turns in the physics step, and without a window many frames can pass before one.
+	for i: int in 2:
+		await physics_frame
+	await _frames(2)
 
 
 func _click(button: int) -> void:
@@ -236,7 +239,12 @@ func _phase_one() -> void:
 	ok(s.ops.size() == digs, "digging into the house is refused")
 
 	# Take down one roof and put it back: everything it cost comes back.
-	await _look_at(_spot(0.0, 0.0, BuildRules.HIGH + 0.1))
+	for i: int in 5:
+		await _look_at(_spot(0.0, 0.0, BuildRules.HIGH + 0.1))
+		if b.target.has("piece") and b.target.p.kind == "thatch_roof":
+			break
+		print("     looking up at the roof found %s, pitch %.2f; again" % [b.text, p.pitch])
+		await create_timer(0.3).timeout
 	ok(b.target.has("piece") and b.target.said == "ok", "a roof can be taken down: %s" % b.text)
 	await _click(DigRules.DIG)
 	ok(await _until(func() -> bool: return s.building.piece_count() == 15, 15.0) and life.inventory.get("fiber", 0) == 4, "taking it down gave back its cost %s" % life.inventory)
