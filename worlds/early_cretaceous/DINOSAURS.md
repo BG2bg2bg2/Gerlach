@@ -11,9 +11,11 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
 | Tenontosaurus | yes, design 3 (River) | yes | yes, in herds |
-| Borealopelta | on the working list | yes | yes |
+| Borealopelta | on the working list; a big one is also the 1st smaller boss | yes | yes |
 | Sauroposeidon | yes | yes | yes, one or two with a young one |
 | Ouranosaurus | yes, with the climate sail | yes | yes, in small groups |
+| Sarcosuchus (not a dinosaur) | 2nd smaller boss | no | no |
+| Tropeognathus (pterosaur, not a dinosaur) | 3rd smaller boss | no | no |
 
 **Next card:** Sauropelta.
 
@@ -122,3 +124,31 @@ Lived in what is now Niger, in the same rocks as Suchomimus. **The date only jus
 **Hip height:** Open Paleo gives 2.2 m. In our model the hip joint is at 1.5 m and the back without the sail at 2.0 m, so it stands lower than that estimate.
 
 **Voice:** nobody knows how it sounded. Ours has booms with a closed mouth, honks through the long nose and hisses, made from a real alligator. No roar.
+## The three smaller bosses
+
+James chose them on 1 January 2027. All three lived at the same time as our world; two of them on other continents, as Suchomimus already does. Ages and sizes were read from Wikipedia summaries of the studies on 1 January 2027; `tools/research/check_ages.py` could not reach Wikipedia from the computer that did this, so run it again when you can.
+
+### Borealopelta (1st smaller boss)
+
+The science is in the Borealopelta section above. The boss is one old, large animal of the same kind, in a burned forest growing back, where its last meal shows it fed.
+
+### Sarcosuchus (2nd smaller boss)
+
+| Finding | Source | For our model |
+|---|---|---|
+| *S. imperator* lived about 112 million years ago in Niger, in the same rivers as Suchomimus, Ouranosaurus and Nigersaurus | Sereno and others 2001, Science 294:1516 | Yes |
+| First estimate about 11-12 m and 8 tonnes; the newer estimate is nearly 9 m and 3.5 tonnes, up to 9.5 m and 4.3 tonnes | Sereno and others 2001; O'Brien and others 2019 (Wikipedia summary) | About 9 m, after the newer study |
+| Long narrow snout with a round bony bulge at the tip, seen in every known skull; its use is unknown | Sereno and others 2001 | Yes |
+| One unbroken shield of armor plates from the neck to the middle of the tail | Sereno and others 2001 | Yes |
+| A 2014 study doubts that it could do the death roll of living crocodiles | Wikipedia summary | Our fight has no death roll |
+
+### Tropeognathus (3rd smaller boss)
+
+| Finding | Source | For our model |
+|---|---|---|
+| Lived at the end of the Aptian or start of the Albian, about 113-112 million years ago, in northeastern Brazil (Romualdo Formation) | Kellner and others 2013, Anais da Academia Brasileira de Ciências 85:113 | Yes |
+| Wingspan about 8.3 m for the large specimen, at most about 8.7 m. A 12 m claim from a TV companion book is not supported | Kellner and others 2013 | About 8.3 m |
+| Rounded, keel-shaped crests on the tip of the upper and lower jaw ("keel jaw"); larger in males | Kellner and others 2013 | Yes |
+| Pterosaurs had a fuzzy coat (pycnofibres) | General for pterosaurs | A fine fuzz on the body |
+
+Colors of Sarcosuchus and Tropeognathus are our choice. Concept pictures of all three were painted with Z-Image Turbo (Apache-2.0, see `docs/LICENSES.md`) on James's ComfyUI; they are not in the game.

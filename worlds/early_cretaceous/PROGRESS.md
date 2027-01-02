@@ -3,7 +3,7 @@
 *Only James's side edits this file. Bugs and tasks are in the Issues tab on GitHub.*
 
 **Now:** choosing the 10 dinosaurs, one scale card at a time.
-**Next:** the voice of Deinonychus, beach, wind and steps. Later the long way down to the center, and the spaceship after the boss.
+**Next:** the voice of Deinonychus, beach, wind and steps. Later the three smaller bosses James chose (Borealopelta, Sarcosuchus, Tropeognathus), the long way down to the center, and the spaceship after the boss.
 **Waiting for a decision:** what players keep when they jump through time.
 
 ## Finished

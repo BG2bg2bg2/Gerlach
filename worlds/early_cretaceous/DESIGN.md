@@ -42,13 +42,19 @@ No tech tree for vehicles in this world. Every vehicle stays locked until the bo
 
 ## Smaller bosses on the way
 
-This world has extra bosses. (proposed) They give what players need to survive the way down:
+This world has three smaller bosses. James chose them on 1 January 2027 from five real animals of this time. They give what players need to survive the way down, and each one opens the way to the next. Science and sources: `DINOSAURS.md`.
 
-| Boss | Unlocks (proposed) |
-|---|---|
-| 1st | Metal tools and stronger bases |
-| 2nd | Engines and the first vehicle |
-| 3rd | Electricity and advanced materials |
+| Order | Boss | Lair | Fight | Unlocks |
+|---|---|---|---|---|
+| 1st | **Borealopelta**, armored plant-eater | A burned forest growing back, near the coast | Stone tools bounce off its armor. It swings its big shoulder spines at players beside it; hit it from behind when it turns | Metal tools and stronger bases. It drops armor plates |
+| 2nd | **Sarcosuchus**, giant crocodile relative | A wide muddy river with sandbars, at the crossing players need | It waits in the water and lunges at players who cross; they fight from the sandbars. No death roll | Engines and the first vehicle, a motor boat. The river is safe afterwards |
+| 3rd | **Tropeognathus**, giant flying reptile (a pterosaur, not a dinosaur) | A storm-beaten sea cliff where lightning strikes | It dives after a warning screech; players dodge on narrow ledges and hit it when it lands | Electricity, caught from the lightning tower it nests on |
+
+(proposed) The Borealopelta boss sends back half of the damage it takes, like a tamed one, so players learn to hit it from behind while it turns.
+
+(proposed) The fight details follow `spec/boss.md`: a warning pose and sound for every attack, and an opening after a miss. Each lair may need its own arena rules, decided when we build it.
+
+Not chosen, kept for later: Kronosaurus (sea giant) and Sauroposeidon (giant long-neck).
 
 ## Look
 
