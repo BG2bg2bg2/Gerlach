@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="docs/FILM.md"><img src="docs/pictures/tenontosaurus.gif" width="640" alt="A Tenontosaurus grazes, walks on four legs, runs on two and whips its tail"></a><br>
-  <b>Coming soon: Tenontosaurus.</b> Filmed in the game world. <a href="docs/FILM.md">Watch the full film</a>
+  <b>New in version 2.1: Tenontosaurus.</b> Filmed in the game world. <a href="docs/FILM.md">Watch the full film</a>
 </p>
 
 Wake up nearly naked on a prehistoric beach, grow strong, follow a cave to the center of the Earth and beat the boss there. Then a spaceship throws you through time, to a new age with new dinosaurs, and it starts again. *(Working title, early test version. The cave and the first boss are in the game since version 2.0. The time jump is planned, not built yet.)*

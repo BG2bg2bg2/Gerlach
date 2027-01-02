@@ -1,5 +1,16 @@
-DINO SPACE GAME 2.0
+DINO SPACE GAME 2.1
 ===================
+New in version 2.1:
+- NEW DINOSAUR: Tenontosaurus, a plant-eater that lives in herds. It walks on
+  four legs and runs on two. Crouch to get close. Walk up to them standing and
+  the whole herd runs away.
+- Do not follow right behind a grown one: its tail hits hard.
+- Deinonychus hunts the young ones. You may come across a chase.
+- SOUND outdoors: steps, water, digging, chopping, wind, the sea, and the voice
+  of Deinonychus.
+- Your worlds from 1.0, 1.1 and 2.0 still open. To play together, you both
+  need 2.1.
+
 New in version 2.0:
 - THE FIRST BOSS: Suchomimus, almost 11 m long, waits at the center of the
   Earth. Follow the pillar of light to a cave, walk down and press E at the gate.

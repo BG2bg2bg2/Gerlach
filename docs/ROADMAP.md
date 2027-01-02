@@ -2,7 +2,7 @@
 
 *Last updated: 31 December 2026. This is the shared work: the engine and the rules that every world uses. Each world has its own list in `worlds/ID/ROADMAP.md`.*
 
-**Newest version for playing: 1.1** (build 19). What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
+**Newest version for playing: 2.1** (build 21). What is new in each version is in `worlds/early_cretaceous/PROGRESS.md`.
 
 ## Now and next
 
@@ -98,7 +98,7 @@ Left over from Part 1: a test on a real 5600G or similar.
 - [x] `[C]` Better trees, rocks, bushes and grass (version 13)
 - [x] `[C]` A sound system with a volume slider, and the sounds of the boss fight (`data/sounds.json`, `tools/sound/make_sounds.py`)
 - [x] `[C]` Settings in both menus: windowed, windowed fullscreen, fullscreen, resolution, graphics and sound
-- [ ] `[C]` First sounds outside: footsteps, chopping, wind and sea. Calls of animals belong to each world
+- [x] `[C]` First sounds outside: footsteps, chopping, mining, digging, water, wind and sea (`world/outdoor_sounds.gd`). Calls of animals belong to each world
 
 **Done when**
 - [ ] James and Brett like how a screenshot looks

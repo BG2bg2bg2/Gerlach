@@ -1,6 +1,6 @@
 # Film: Tenontosaurus
 
-*Coming soon to the game. This is our own 3D model, filmed in the game world. It loops, and may take a few seconds to load.*
+*In the game since version 2.1. This is our own 3D model, filmed in the game world. It loops, and may take a few seconds to load.*
 
 <p align="center"><img src="pictures/tenontosaurus-film.webp" width="768" alt="A Tenontosaurus grazes beside a man, looks up, walks on four legs, runs on two and whips its tail"></p>
 
