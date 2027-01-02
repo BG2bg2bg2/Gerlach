@@ -388,8 +388,10 @@ func use_preset(p: String) -> void:
 
 ## In fullscreen the chosen resolution says how finely the world is drawn, on top of the graphics setting.
 func _use_sharpness() -> void:
-	var screen: Vector2i = DisplayServer.screen_get_size(get_window().current_screen)
-	get_viewport().scaling_3d_scale = clampf(float(presets[preset].render_scale) * DisplaySettings.share(screen), 0.25, 2.0)
+	var n: int = get_window().current_screen
+	var screen: Vector2i = DisplayServer.screen_get_size(n)
+	var room: Vector2i = DisplayServer.screen_get_usable_rect(n).size
+	get_viewport().scaling_3d_scale = clampf(float(presets[preset].render_scale) * DisplaySettings.share(screen, room), 0.25, 2.0)
 
 
 ## Alone, the world really stops while the menu is open. With friends it keeps going.

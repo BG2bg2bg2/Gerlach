@@ -1,5 +1,10 @@
-DINO SPACE GAME 3.0
-===================
+DINO SPACE GAME 3.0.1
+=====================
+New in version 3.0.1:
+- SETTINGS: the resolution 3840 x 2160 (4K) can now always be picked, in every
+  window mode and on every screen. Where it is larger than fits, the world is
+  drawn extra finely. That needs a fast graphics card.
+
 New in version 3.0:
 - TAME EVERY DINOSAUR, even the boss. Easy: throw tranquilizer darts until it
   sleeps, then feed it with E. Hard: never hurt it, and feed it by hand with E
