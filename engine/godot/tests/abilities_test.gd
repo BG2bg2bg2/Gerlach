@@ -332,6 +332,11 @@ func _camp() -> void:
 	s.life.woke.connect(func(at: Vector3) -> void: woke.append(at))
 	s.life.ask("wake")
 	ok(woke.size() == 1 and woke[0].distance_to(b.pos) < 13.0 and woke[0].distance_to(w.surface_near(woke[0])) < 3.0, "you wake %.0f m from it, on the ground" % woke[0].distance_to(b.pos))
+	ok(not t.line_of(1, other.tame).is_empty(), "the other tame is still in the list")
+	# The long neck carries no saddle, so none may be used up for it.
+	s.life.players[1].items["saddle"] = 1
+	t.request(1, "saddle", b.tame)
+	ok(int(s.life.players[1].items.get("saddle", 0)) == 1 and not t.line_of(1, b.tame).saddle, "an animal that carries no saddle does not use one up")
 	t.call_back(1, b.tame)
 	s.life._die(1, "fall")
 	s.life.ask("wake")

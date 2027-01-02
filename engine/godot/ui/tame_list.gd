@@ -56,6 +56,7 @@ func show_tames(all: Array, kinds: Dictionary, saddles: int) -> void:
 		if not _by_id.has(id):
 			_by_id[id] = _make_row(id)
 		_fill(_by_id[id], t, str(kinds.get(t.kind, {}).get("name", t.kind)), saddles)
+		_by_id[id].saddle.visible = not t.saddle and kinds.get(t.kind, {}).has("saddle")  # some animals cannot carry one
 		var skill: Dictionary = kinds.get(t.kind, {}).get("ability", {})
 		_by_id[id].skill.visible = not skill.is_empty()
 		_by_id[id].skill.text = "%s: %s" % [skill.get("name", ""), skill.get("text", "")]

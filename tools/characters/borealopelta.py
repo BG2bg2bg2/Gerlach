@@ -86,8 +86,15 @@ def measure(P, F):
     for k in range(6): z = RINGS[0] + k * RINGS[1]; print('      ' + str([round(float(np.quantile(far[(np.abs(way - t) < 7.5) & (np.abs(Q[:, 2] - z) < .07)], .99)), 3) for t in range(0, 181, 15)]) + ',')
 
 
+def long_spines(P):
+    """The spine at each shoulder is the longest piece of armour in the fossil, but the picture shows it from its end, so the raw model has only a stub there.
+    This draws the stub out to about 60 cm, outwards and then curving backwards. Returns which points belong to it."""
+    x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; off = np.hypot((y - .845) / .15, (z + 1.25) / .20); t = np.clip((x - .53) / .26, 0, 1) * A.ramp(off, 1.15, .75); s = np.sign(P[:, 0])
+    P[:] = P + np.c_[s * .20 * t, .05 * t ** 2, .44 * t ** 1.7]; print('  shoulder spines: %d points, tip %.2f m from the middle and %.2f m further back' % ((t > 0).sum(), np.abs(P[t > .8, 0]).max(), .44)); return t > 0
+
+
 def build():
-    print('borealopelta'); m, _ = load(A.RAW + SOURCE); turn(face_front(m)); stand(m, long=LONG); m.P[:, 0] -= np.median(m.P[np.abs(m.P[:, 2]) < 1, 0]); whole = (m.P.copy(), m.F.copy()); raw = volume(m.P, m.F); names = list(BONES)
+    print('borealopelta'); m, _ = load(A.RAW + SOURCE); turn(face_front(m)); stand(m, long=LONG); m.P[:, 0] -= np.median(m.P[np.abs(m.P[:, 2]) < 1, 0]); long_spines(m.P); whole = (m.P.copy(), m.F.copy()); raw = volume(m.P, m.F); names = list(BONES)
     # One picture for the whole animal, with a strip for the mouth and the eyes at the bottom.
     S, bar = 2048, 64; flats = {'gum': ('3a1a1c', .45), 'tongue': ('8a4a4c', .4), 'lid': ('4a3a30', .6), 'rim': ('14100f', .35), 'eye': ('000000', .05)}; patch = {n: ((i + .5) / 5, 1 - bar / S / 2) for i, n in enumerate(flats)}; sheets = {}
     E.PLACE, E.R, E.TILT, E.PUPIL, E.INNER, E.OUTER = EYE_AT, EYE, 2, (.46, .42), (150, 92, 40.), (78, 42, 20.)
@@ -103,7 +110,7 @@ def build():
     before = m.P.copy(); q2, uv2, f2 = E.build(m, patch, bar / S / 2); q2, uv2, f2 = real_skin(m, before, uv2, f2, q2, patch['lid']); f = np.concatenate([f, f2 + len(q)]); q = np.concatenate([q, q2]); uv = np.concatenate([uv, uv2]); low = np.r_[low, np.zeros(len(q2), bool)]
     bones = [(a, -1 if PARENT[a] is None else names.index(PARENT[a]), BONES[a]) for a in names]; at = {a: i for i, a in enumerate(names)}; never = np.zeros((len(m.P), len(names)), bool)
     for a in names:
-        if a[:-1] in LEGS: never[:, at[a]] = (m.P[:, 0] * (-1 if a[-1] == '0' else 1) < .04) | (m.P[:, 1] > 1.25)
+        if a[:-1] in LEGS: never[:, at[a]] = (m.P[:, 0] * (-1 if a[-1] == '0' else 1) < .04) | (m.P[:, 1] > 1.25) | ((np.abs(m.P[:, 0]) > .58) & (m.P[:, 1] > .68) & (m.P[:, 2] < -.6))  # the shoulder spines stay with the chest
     W = A.weigh(m.P, m.F, bones, cores(), .024, .060, whole, never); x, y, z = m.P.T
     up = A.ramp(z, -2.06, -2.20); W = W * (1 - up)[:, None]; W[:, at['head']] += up; chin = np.where(jaw, A.ramp(z, CORNER + .05, CORNER - .05), 0); W = W * (1 - chin)[:, None]; W[:, at['jaw']] += chin
     for i, k in (('0', -1), ('1', 1)):

@@ -4,8 +4,10 @@ cd "$(dirname "$0")/.."; . tools/engine.sh; bad=0
 bash tools/test.sh || bad=1
 limit 280 "$G" --headless --path engine/godot -s tests/start_packs.gd 2>&1 | grep -E 'PACK|SCRIPT ERROR|ERROR: This' || true
 [ "${PIPESTATUS[0]}" = 0 ] || bad=1
-limit 120 "$G" --headless --path engine/godot -s dev/tenontosaurus_check.gd 2>&1 | grep -E 'FAIL|TENONTOSAURUS|SCRIPT ERROR' || true
-[ "${PIPESTATUS[0]}" = 0 ] || bad=1
+for who in tenontosaurus borealopelta sauroposeidon ouranosaurus; do
+  limit 200 "$G" --headless --path engine/godot -s dev/${who}_check.gd 2>&1 | grep -E "FAIL|${who^^}|SCRIPT ERROR" || true
+  [ "${PIPESTATUS[0]}" = 0 ] || bad=1
+done
 bash tools/net_life_test.sh | tail -2; [ "${PIPESTATUS[0]}" = 0 ] || bad=1
 for t in settings_test lair_test boss_test scene_test plant_eaters_test tame_test tame_menu_test abilities_test outdoor_test; do limit 420 "$G" --headless --path engine/godot -s tests/$t.gd 2>&1 | grep -E '^FAIL|SCRIPT ERROR|ALL GOOD|PROBLEMS' || true; [ "${PIPESTATUS[0]}" = 0 ] || bad=1; done
 bash tools/net_boss_test.sh | tail -1; [ "${PIPESTATUS[0]}" = 0 ] || bad=1

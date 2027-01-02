@@ -290,7 +290,7 @@ func request(peer: int, what: String, number: int) -> void:
 		"saddle":
 			var line: Dictionary = line_of(peer, number)
 			var own: Dictionary = life.players[peer].items
-			if line.is_empty() or bool(line.saddle):
+			if line.is_empty() or bool(line.saddle) or not session.creatures.kinds.get(line.kind, {}).has("saddle"):
 				return
 			if int(own.get("saddle", 0)) < 1:
 				session._tell_refused.rpc_id(peer, "no_saddle")

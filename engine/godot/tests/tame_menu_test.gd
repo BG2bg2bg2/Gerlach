@@ -85,7 +85,7 @@ func _clicks() -> void:
 	var all: Array = []
 	for i: int in 10:
 		all.append({"id": i + 1, "kind": "raptor", "size": 1.0, "bonus": 0.0, "saddle": false, "out": false})
-	var show: Callable = func(saddles: int) -> void: list.show_tames(all.duplicate(true), {"raptor": {"name": "Deinonychus"}}, saddles)
+	var show: Callable = func(saddles: int) -> void: list.show_tames(all.duplicate(true), {"raptor": {"name": "Deinonychus", "saddle": {"size": 1.0}}}, saddles)
 	show.call(1)
 	await create_timer(0.5).timeout
 	var tries: Array = [["Summon", "summon", 3], ["Saddle", "saddle", 2], ["Summon all", "summon_all", 0]]
