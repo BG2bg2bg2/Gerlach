@@ -4,7 +4,7 @@ Everything is measured on the raw body at 5.5 m, head towards -Z.    usage: bore
 import numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
-from meshes import Mesh, load, face_front, stand
+from meshes import Mesh, load, face_front, stand, solid
 from preview_any import turn
 import assemble as A
 import raptor_parts as R
@@ -12,7 +12,7 @@ import raptor_eyes as E
 
 SOURCE = 'borealopelta/raw_11.glb'
 LONG = 5.5
-SLIM, LOW, BELLY = .82, .96, .78        # width, height, and how much of the depth below the middle stays: the raw body would weigh 2.2 tonnes
+SLIM, LOW, BELLY = .88, .94, .70        # width, height, and how much of the depth below the middle stays: the raw body would weigh 2.2 tonnes
 FAT = .97                               # density of a living animal compared with water
 # The mouth line as seen from the side: how far forward, and how high. The corner is the last one.
 MOUTH = np.array([(-2.76, .748), (-2.68, .753), (-2.62, .761), (-2.58, .768), (-2.54, .776), (-2.50, .788), (-2.47, .799), (-2.43, .810), (-2.38, .818)])
@@ -22,6 +22,7 @@ BONES = {'body': (0, 1.02, -.32), 'chest': (0, .98, -.95), 'neck': (0, .92, -1.6
     'tail0': (0, 1.02, .22), 'tail1': (0, .95, .72), 'tail2': (0, .88, 1.22), 'tail3': (0, .85, 1.72), 'tail4': (0, .85, 2.20),
     'arm0': (-.33, .92, -1.52), 'fore0': (-.34, .54, -1.40), 'hand0': (-.34, .15, -1.56), 'thigh0': (-.34, 1.04, -.24), 'shin0': (-.37, .60, -.30), 'foot0': (-.35, .21, -.02), 'toes0': (-.35, .08, -.14),
     'arm1': (.33, .92, -1.36), 'fore1': (.34, .54, -1.26), 'hand1': (.33, .15, -1.38), 'thigh1': (.36, 1.04, -.34), 'shin1': (.41, .60, -.40), 'foot1': (.37, .21, -.22), 'toes1': (.39, .08, -.34)}
+MID, RINGS = .96, (-1.19, .14)           # height of the middle of the trunk, and where the saddle is measured: first place and step
 LEGS = ('arm', 'fore', 'hand', 'thigh', 'shin', 'foot', 'toes')
 PARENT = {'body': None, 'chest': 'body', 'neck': 'chest', 'neck2': 'neck', 'head': 'neck2', 'jaw': 'head', 'tail0': 'body', **{'tail%d' % i: 'tail%d' % (i - 1) for i in range(1, 5)},
     **{a + str(i): b + (str(i) if b not in ('body', 'chest') else '') for i in (0, 1) for a, b in (('arm', 'chest'), ('fore', 'arm'), ('hand', 'fore'), ('thigh', 'body'), ('shin', 'thigh'), ('foot', 'shin'), ('toes', 'foot'))}}
@@ -31,7 +32,7 @@ TIP = np.array([0, .855, 2.70])
 def cores():
     """The rods inside the body that belong to each joint: from, to, thickness."""
     g = lambda n: np.array(BONES[n], float)
-    c = {'body': [((0, 1.00, -.70), (0, 1.02, .05), .30)], 'chest': [((0, .95, -1.45), (0, .98, -.95), .28)], 'neck': [(g('neck'), g('neck2'), .15)], 'neck2': [(g('neck2'), g('head'), .13)],
+    c = {'body': [((0, 1.04, -.62), (0, 1.06, .05), .30), ((0, .80, -.66), (0, .86, -.10), .33)], 'chest': [((0, .98, -1.45), (0, 1.00, -.95), .28), ((0, .80, -1.35), (0, .80, -1.0), .30)], 'neck': [(g('neck'), g('neck2'), .15)], 'neck2': [(g('neck2'), g('head'), .13)],
         'head': [((0, .88, -2.24), (0, .86, -2.62), .07)], 'jaw': [((0, .73, -2.42), (0, .73, -2.60), .03)]}
     for i in range(5): c['tail%d' % i] = [(g('tail%d' % i), g('tail%d' % (i + 1)) if i < 4 else TIP, (.24, .18, .12, .08, .05)[i])]
     for i in '01':
@@ -75,6 +76,16 @@ def volume(P, F):
     a, b, c = (P[F[:, i]] for i in range(3)); return abs(np.einsum('ij,ij', a, np.cross(b, c))) / 6
 
 
+def measure(P, F):
+    """Numbers for creatures.json: the thickness along the body, and the outline of the trunk for the saddle (the farthest skin every 15 degrees)."""
+    g, lo = solid(P, F, .02); c = lo + (np.argwhere(g) + .5) * .02
+    for z in (-2.45, -1.95, -1.45, -.95, -.45, .05, .55, 1.1, 1.7, 2.3):
+        q = c[(np.abs(c[:, 2] - z) < .05) & ((c[:, 1] > .5) | (np.abs(c[:, 0]) < .12))]; print('  forward %5.2f: from %.2f to %.2f m high, middle %.2f, half width %.2f, as a round piece %.2f' % (-z, q[:, 1].min(), q[:, 1].max(), q[:, 1].mean(), np.abs(q[:, 0]).max(), np.sqrt(len(q) * 8e-6 / .1 / np.pi)))
+    rng = np.random.default_rng(1); a, b, c = (P[F[:, i]] for i in range(3)); size = np.linalg.norm(np.cross(b - a, c - a), axis=1); f = rng.choice(len(F), 900000, p=size / size.sum()); u, v = rng.random((2, 900000)); s = u + v > 1; u[s], v[s] = 1 - u[s], 1 - v[s]
+    Q = a[f] + (b - a)[f] * u[:, None] + (c - a)[f] * v[:, None]; way = np.degrees(np.arctan2(np.abs(Q[:, 0]), Q[:, 1] - MID)); far = np.hypot(Q[:, 0], Q[:, 1] - MID)
+    for k in range(6): z = RINGS[0] + k * RINGS[1]; print('      ' + str([round(float(np.quantile(far[(np.abs(way - t) < 7.5) & (np.abs(Q[:, 2] - z) < .07)], .99)), 3) for t in range(0, 181, 15)]) + ',')
+
+
 def build():
     print('borealopelta'); m, _ = load(A.RAW + SOURCE); turn(face_front(m)); stand(m, long=LONG); m.P[:, 0] -= np.median(m.P[np.abs(m.P[:, 2]) < 1, 0]); whole = (m.P.copy(), m.F.copy()); raw = volume(m.P, m.F); names = list(BONES)
     # One picture for the whole animal, with a strip for the mouth and the eyes at the bottom.
@@ -105,7 +116,7 @@ def build():
     m.P *= [SLIM, LOW, 1]; J *= [SLIM, LOW, 1]; bones = [(a, p, tuple(j)) for (a, p, _), j in zip(bones, J)]
     now = volume(m.P, m.F[:body]); P = m.P; mid = np.abs(P[:, 2] + .6) < .5; print('  volume %.2f m3 (raw %.2f), about %.0f kg; %.2f long, back %.2f m high, %.2f m wide, belly at %.2f m; hip joint at %.2f m, shoulder joint at %.2f m' % (now, raw, now * 1000 * FAT, np.ptp(P[:, 2]), P[:, 1].max(), np.ptp(P[:, 0]), P[mid & (np.abs(P[:, 0]) < .1), 1].min(), J[at['thigh0'], 1], J[at['arm0'], 1]))
     for a in ('hand0', 'hand1', 'toes0', 'toes1', 'head'): print('   ', a, J[at[a]].round(2).tolist())
-    A.save('borealopelta', m, bones, W)
+    A.save('borealopelta', m, bones, W); measure(m.P, m.F[:body])
 
 
 if __name__ == '__main__': build()
