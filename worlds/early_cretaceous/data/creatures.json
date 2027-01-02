@@ -80,7 +80,7 @@
     "tame": {"torpor": 240, "sleep_s": 180, "diet": "plants", "food": 10, "trust": 12, "trust_every_s": 8, "damage": 24, "reach": 2.4, "stay": 4.5}
   },
   "sauroposeidon": {
-    "name": "Sauroposeidon", "rig": "tenontosaurus", "health": 800, "heal": 1.0,
+    "name": "Sauroposeidon", "health": 800, "heal": 1.0,
     "walk": 1.3, "run": 4.5, "turn": 0.6, "hop": 2.5, "wade": 2.5, "roam": 45, "apart": 10.0, "middle": 5.0,
     "herd": {"grown": [1, 2], "young": [0, 1], "spread": 26, "young_size": [0.35, 0.45], "young_health": 0.34, "young_speed": 0.9, "young_loot": 0.3},
     "scare": 9, "scare_crouched": 5, "scare_lying": 3, "scare_hunter": 8, "notice": 2.5, "alert_s": 5.0,

@@ -105,7 +105,7 @@ def build(seed='s11'):
     colors = {'lid': ('%02x%02x%02x' % tuple(int(v) for v in lid), .75), 'rim': ('14100f', .4), 'eye': ('000000', .05)}; patch = {c: ((i + .5) / 4, 1 - bar / S / 2) for i, c in enumerate(colors)}; q, uv, f = eyes(m, patch, bar / S / 2)
     bones = [(a, -1 if PARENT[a] is None else names.index(PARENT[a]), BONES[a]) for a in names]; at = {a: i for i, a in enumerate(names)}; never = np.zeros((n, len(names)), bool)
     for a in LEGS: never[:, at[a]] = m.P[:, 0] * (-1 if a[-1] == '0' else 1) < .05
-    W = A.weigh(m.P, m.F, bones, cores(), .09, .20, whole, never); y, z = m.P[:, 1], m.P[:, 2]
+    W = A.weigh(m.P, m.F, bones, cores(), .09, .34, whole, never); y, z = m.P[:, 1], m.P[:, 2]
     for i, s in (('0', -1), ('1', 1)):
         for a in ('hand', 'foot'):
             t = A.ramp(y, 1.0, .5) * ((m.P[:, 0] * s > 0) & ((z > -.5) == (a == 'foot'))); W = W * (1 - t)[:, None]; W[:, at[a + i]] += t
