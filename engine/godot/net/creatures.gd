@@ -378,7 +378,7 @@ func _after_tame(b: Beast) -> bool:
 func _find_prey(b: Beast, rules: Dictionary) -> void:
 	var best: float = float(rules.prey_sight)
 	for o: Beast in beasts.values():
-		if o.herd != 0 and o.size < 1.0 and o.state != DEAD and o.pos.distance_to(b.pos) < best:
+		if o.herd != 0 and o.size < 1.0 and o.state != DEAD and o.pos.distance_to(b.pos) < best and o.pos.distance_to(_start) > float(rules.safe_start):
 			best = o.pos.distance_to(b.pos)
 			b.prey = o.id
 	if b.prey != 0:
@@ -396,7 +396,9 @@ func _stop_hunt(b: Beast, hungry_in: float, rest: float) -> void:
 func _hunt_prey(b: Beast, rules: Dictionary, dt: float) -> void:
 	b.hunt_s -= dt
 	var p: Beast = beasts.get(b.prey)
-	if p == null or p.state == DEAD or b.hunt_s <= 0.0 or b.pos.distance_to(p.pos) > float(rules.prey_sight) * 1.6:
+	# The starting beach stays safe, also when its prey runs there. A tame fights wherever it is.
+	var at_start: bool = p != null and p.owner == 0 and minf(b.pos.distance_to(_start), p.pos.distance_to(_start)) < float(rules.safe_start)
+	if p == null or p.state == DEAD or at_start or b.hunt_s <= 0.0 or b.pos.distance_to(p.pos) > float(rules.prey_sight) * 1.6:
 		_stop_hunt(b, 50.0, 3.0)
 		return
 	# A player close by is more interesting.
