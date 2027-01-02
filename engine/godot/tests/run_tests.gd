@@ -127,8 +127,9 @@ func _initialize() -> void:
 	var ways: Array = [Vector2(0, -1), Vector2(1, -0.3), Vector2(0.6, 1), Vector2(-0.6, 1), Vector2(-1, -0.3), Vector2(-0.1, -1)]
 	ok(ways.map(func(v: Vector2) -> int: return ScanWheel.segment_at(v, 5)) == [0, 1, 2, 3, 4, 0], "directions on the wheel")
 
-	var recipes: Dictionary = WorldPack.read("recipes")
-	var item_list: Dictionary = WorldPack.read("items")
+	# The rule cases use the shared numbers, so that a time period may change its own recipes.
+	var recipes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldPack.SHARED + "recipes.json"))
+	var item_list: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldPack.SHARED + "items.json"))
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://shared/spec/crafting_cases.json")):
 		var own: Dictionary = c.own.duplicate()
 		var said: String = CraftRules.check(own, c.recipe, recipes, item_list)

@@ -8,6 +8,7 @@ extends Node3D
 ##   --look --shot=FOLDER [--seed=N] [--preset=P]   the same views every time, to compare graphics
 ##   --portraits --shot=FOLDER   close-up photos of the raptor in every pose
 ##   --hunt --shot=FOLDER   from empty hands to hunting a raptor and crafting the claw spear
+##   --first_hour [--seed=N]   times the way from waking up to every stone tool, walking like a player
 ##   --marathon=SECONDS [--seed=N] [--at=X,Y,Z]   plays at random, looking for falls through the ground
 ##   --save_test=1|2 [--shot=FOLDER]   makes and saves a world, then (2) checks it after a restart
 ##   --life --shot=FOLDER   plays through eating, swimming, drowning and falling
@@ -155,6 +156,13 @@ func _ready() -> void:
 		taming.a = autoplay
 		add_child(taming)
 		taming.run()
+	elif args.has("first_hour"):
+		session.start_solo("round", int(args.get("seed", "7")))
+		var fh: FirstHour = FirstHour.new()
+		fh.m = self
+		fh.a = autoplay
+		add_child(fh)
+		fh.run()
 	elif args.has("hunt"):
 		session.start_solo("round", int(args.get("seed", "7")))
 		autoplay.hunt_test()
@@ -364,7 +372,7 @@ func _notification(what: int) -> void:
 
 
 func _automatic() -> bool:
-	return args.has("bench") or args.has("walk") or args.has("life") or args.has("join_shot") or args.has("save_test") or args.has("marathon") or args.has("tour") or args.has("hunt") or args.has("boss") or args.has("portraits") or args.has("look") or args.has("scan")
+	return args.has("bench") or args.has("walk") or args.has("life") or args.has("join_shot") or args.has("save_test") or args.has("marathon") or args.has("tour") or args.has("hunt") or args.has("boss") or args.has("portraits") or args.has("look") or args.has("scan") or args.has("first_hour")
 
 
 func use_preset(p: String) -> void:

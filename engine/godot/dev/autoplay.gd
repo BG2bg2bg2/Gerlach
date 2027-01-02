@@ -422,7 +422,7 @@ func save_test() -> void:
 		s.save_id = ""
 		DirAccess.remove_absolute(note)
 	else:
-		await _equip("", {"wood": 2, "stone": 3})
+		await _equip("", life.recipes.stone_pick.needs)
 		life.ask("craft", 0, "stone_pick")
 		await get_tree().create_timer(0.3).timeout
 		ok.call(life.inventory.has("stone_pick") and life.inventory.has("drill"), "crafted a pick, and has the drill")
@@ -758,7 +758,13 @@ func hunt_test() -> void:
 	life.ask("craft", 0, "spear")
 	await get_tree().create_timer(0.3).timeout
 	ok.call(not life.inventory.has("spear"), "no spear without materials")
-	for want: Array in [["fiber", 4], ["stone", 5]]:
+	# Enough for the hatchet and the spear, whatever this time period asks for them.
+	var wants: Dictionary = {}
+	for made: String in ["hatchet", "spear"]:
+		for n: String in life.recipes[made].needs:
+			if n != "wood":
+				wants[n] = int(wants.get(n, 0)) + int(life.recipes[made].needs[n])
+	for want: Array in [["fiber", int(wants.get("fiber", 0))], ["stone", int(wants.get("stone", 0))]]:
 		for i: int in life.pickups.size():
 			if int(life.inventory.get(want[0], 0)) >= int(want[1]):
 				break
@@ -766,7 +772,7 @@ func hunt_test() -> void:
 				await _go(life.pickups[i].pos + w.up_at(life.pickups[i].pos) * 1.4)
 				life.ask("pickup", i)
 				await get_tree().create_timer(0.2).timeout
-	ok.call(int(life.inventory.get("fiber", 0)) >= 4 and int(life.inventory.get("stone", 0)) >= 5 and not life.inventory.has("wood"), "gathered %s, no wood lying around" % life.inventory)
+	ok.call(int(life.inventory.get("fiber", 0)) >= int(wants.get("fiber", 0)) and int(life.inventory.get("stone", 0)) >= int(wants.get("stone", 0)) and not life.inventory.has("wood"), "gathered %s, no wood lying around" % life.inventory)
 	ok.call(m.hud.gains.get_child_count() > 0, "the screen shows what I got")
 	life.ask("craft", 0, "hatchet")
 	await get_tree().create_timer(0.3).timeout
@@ -780,7 +786,7 @@ func hunt_test() -> void:
 	m.hud.bag.crafts._rows["spear"].button.pressed.emit()
 	await get_tree().create_timer(0.4).timeout
 	m.hud.bag.hide()
-	ok.call(life.inventory.get("spear", 0) == 1 and int(life.inventory.get("wood", 0)) == wood - 3, "crafted a spear, now carrying %s" % life.inventory)
+	ok.call(life.inventory.get("spear", 0) == 1 and int(life.inventory.get("wood", 0)) == wood - int(life.recipes.spear.needs.wood), "crafted a spear, now carrying %s" % life.inventory)
 	ok.call(hands.bar.has("spear"), "the spear went to the hotbar %s" % [hands.bar])
 	hands.select(hands.bar.find("berry"))
 	life.players[1].stats.food = 50.0
