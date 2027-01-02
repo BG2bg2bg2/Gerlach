@@ -335,6 +335,38 @@ def last_groan():
 def pad_step(i): return mix((warm(thump(88 - 3 * i, 46, 0.34, 10), 1.8), 0.8, 0), (level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.34), 0.62), 90, 3200)), 0.55, 0.01))
 
 
+# --- Sauroposeidon: dozens of tonnes. Very deep booms with the mouth shut, felt more than heard, and heavy air. No roar. ---
+
+def deep_boom(i, k, cut=None):
+    """An alligator bellow about two octaves down and dull, as through a closed mouth and a neck of 11 metres. Soft overtones keep it alive on small speakers."""
+    a, b = BELLOWS[i]; a += onset(load(B2, a, b)); x = slow(fade(load(B2, a, b if cut is None else a + cut), 0.06, 0.12), k); n = len(x) / SR
+    x = level(band(x, 26, 420, 2)); body = band(warm(x, 2.2), 40, 620, 2); t = np.arange(len(x)) / SR
+    tone = sum(loud * np.sin(2 * np.pi * np.cumsum(f * (1 + 0.10 * np.sin(np.pi * np.clip(t / n, 0, 1)))) / SR) for f, loud in ((41, 1.0), (82, 0.55), (123, 0.22)))
+    return shape(mix((level(body), 1.0, 0), (level(tone * (0.25 + envelope(x, 5) / envelope(x, 5).max())), 0.55, 0)), [(0, 0), (n * 0.16, 1), (n * 0.6, 0.85), (n, 0)])
+
+
+def sauro_call(i): return mix((deep_boom((0, 2, 3)[i - 1], (0.40, 0.36, 0.43)[i - 1]), 1.0, 0), (level(breath_out(1 + i % 2)), 0.05, 0.3))
+
+
+def sauro_alert(i):
+    """Two short hard booms and a long breath through the nose."""
+    x = deep_boom((1, 4)[i - 1], 0.50, 0.55); return mix((x, 1.0, 0), (x, 0.8, 1.0), (level(slow(hiss(9.2, 10.0, 0.6), 0.8)), 0.13, 1.7))
+
+
+def sauro_hurt(i): return mix((deep_boom((0, 3)[i - 1], 0.58 + 0.06 * i, 0.5), 1.0, 0), (level(breath_out(i)), 0.14, 0.15))
+
+
+def sauro_death():
+    """A last boom that sinks, air, and then the body comes down when the one on the screen does."""
+    x = deep_boom(4, 0.36); n = np.arange(len(x)) / len(x); x = np.interp(np.cumsum(1.0 - 0.45 * n ** 1.2), np.arange(len(x)), x)
+    return mix((fade(x, 0.02, 0.8), 1.0, 0), (level(breath_out(2)), 0.16, 1.6), (level(stomp()), 0.75, 3.1))
+
+
+def sauro_step(i):
+    earth = level(band(slow(load(WOOD + 'wood_slam_04.ogg'), 0.30 + 0.02 * i), 50, 700)); grit = level(band(slow(load(S2 + 'stones_0%d.ogg' % (1 + i % 3)), 0.42), None, 2600))
+    return mix((warm(thump(78 - 4 * i, 38, 0.85, 5.0), 4.0), 0.75, 0), (earth, 0.95, 0), (level(band(slow(load(S2 + 'hit_02.ogg'), 0.34), 60, 1200)), 0.55, 0), (grit, 0.24, 0.05), (thump(58, 30, 0.6, 6), 0.30, 0.10))
+
+
 # name: (folder, maker, loudest peak)
 ALL = {
     'suchomimus_roar_1': (WORLD, lambda: roar(0, 0.50), .95), 'suchomimus_roar_2': (WORLD, lambda: roar(2, 0.47), .95), 'suchomimus_roar_3': (WORLD, lambda: roar(3, 0.53), .95),
@@ -361,6 +393,9 @@ for _name, _make, _count, _folder, _peak in (('step_sand', step_sand, 6, SHARED,
     for _i in range(1, _count + 1): ALL['%s_%d' % (_name, _i)] = (_folder, lambda f=_make, i=_i: f(i), _peak)
 ALL.update({'tree_falls': (SHARED, tree_falls, .95), 'rock_breaks': (SHARED, rock_breaks, .95), 'plunge': (SHARED, plunge, .9), 'wind_loop': (SHARED, wind, .7), 'sea_loop': (SHARED, sea, .8),
     'raptor_hurt_1': (WORLD, lambda: small_bellow(0, 1.75, 0.45), .9), 'raptor_hurt_2': (WORLD, lambda: small_bellow(3, 1.6, 0.42), .9), 'raptor_death': (WORLD, last_call, .9), 'borealopelta_death': (WORLD, last_groan, .9)})
+for _name, _make, _count, _folder, _peak in (('sauroposeidon_call', sauro_call, 3, WORLD, .95), ('sauroposeidon_alert', sauro_alert, 2, WORLD, .95), ('sauroposeidon_hurt', sauro_hurt, 2, WORLD, .9), ('sauroposeidon_step', sauro_step, 3, WORLD, .9),):
+    for _i in range(1, _count + 1): ALL['%s_%d' % (_name, _i)] = (_folder, lambda f=_make, i=_i: f(i), _peak)
+ALL.update({'sauroposeidon_death': (WORLD, sauro_death, .95)})
 
 
 def save(name):
