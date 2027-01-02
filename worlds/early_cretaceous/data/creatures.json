@@ -93,7 +93,7 @@
     "tame": {"health": 1200, "torpor": 480, "sleep_s": 180, "diet": "plants", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 36, "reach": 6.0, "stay": 13.0}
   },
   "ouranosaurus": {
-    "name": "Ouranosaurus", "rig": "tenontosaurus", "health": 700, "heal": 1.0,
+    "name": "Ouranosaurus", "health": 700, "heal": 1.0,
     "walk": 1.7, "run": 6.9, "turn": 1.5, "hop": 1.8, "roam": 36, "apart": 4.2, "middle": 1.7,
     "herd": {"grown": [2, 3], "young": [0, 1], "spread": 14, "young_size": [0.42, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
     "scare": 10, "scare_crouched": 4.5, "scare_lying": 2.5, "scare_hunter": 11, "notice": 2.1, "alert_s": 4.0,

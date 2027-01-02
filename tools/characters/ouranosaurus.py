@@ -71,15 +71,17 @@ def sizes(P):
 def build():
     print('ouranosaurus'); m, _ = load(A.RAW + 'ouranosaurus/body7.glb'); face_front(m); stand(m, long=LONG); m.P[:, 2] -= (m.P[:, 2].max() + m.P[:, 2].min()) / 2; c = m.P[m.P[:, 1] > 2.3, 0]; m.P[:, 0] -= (c.max() + c.min()) / 2; whole = (m.P.copy(), m.F.copy())
     T.scales(m, lambda p: .019 + .010 * A.ramp(p[:, 1], .5, .2) - .006 * A.ramp(p[:, 2], -2.6, -3.0), .09, 2)
+    # Where the sail can glow when it warms or cools: brighter towards its upper edge, following its own pattern. The rig gives it a color; without that it is off.
+    who, gy, gx, gp = T.pixels(m); skin = np.asarray(m.images['color']).astype(float).mean(2); glow = np.zeros(skin.shape); up = gp[:, 1] - np.interp(gp[:, 2], BACK[:, 0], BACK[:, 1]); glow[gy, gx] = sail_share(gp) * (.35 + .65 * A.ramp(up, .0, .7)) * np.clip(skin[gy, gx] / max(np.median(skin[gy, gx][up > .2]), 1), .5, 1.5) / 1.5; m.images['glow'] = Image.fromarray((T.spread(glow, who) * 255).clip(0, 255).astype(np.uint8)).convert('RGB')
     # The jaw: the head is bent until its mouth line is flat and level, cut there, and bent back.
     fit = np.polyfit(MOUTH[:, 0] + 3.4, MOUTH[:, 1], 3); R.LIP, R.CORNER = 1.85, CORNER; bend = lambda P, s: P + np.c_[np.zeros(len(P)), s * (np.polyval(fit, np.clip(P[:, 2], -3.60, CORNER + .05) + 3.4) - R.LIP), np.zeros(len(P))]
     S, bar = 2048, 64; names = list(BONES); colors = {'gum': ('3a1a1c', .45), 'tongue': ('8a4a4c', .4), 'lid': ('4a4d44', .55), 'rim': ('14100f', .35), 'eye': ('000000', .05)}; patch = {n: ((i + .5) / 5, 1 - bar / S / 2) for i, n in enumerate(colors)}
     m.P = bend(m.P, -1); m, jaw, edge = R.cut_mouth(m); q, uv, f, low = R.mouth_inside(edge, patch, teeth=False); m.P = bend(m.P, 1); q = bend(q, 1)
     q2, uv2, f2 = E.build(m, patch, bar / S / 2); q2, uv2, f2, rings = real_lids(m, q2, uv2, f2, patch['lid'], S, bar); f = np.concatenate([f, f2 + len(q)]); q = np.concatenate([q, q2]); uv = np.concatenate([uv, uv2]); low = np.r_[low, np.zeros(len(q2), bool)]; print('  mouth cut through %d triangles; body %d + mouth and eyes %d triangles' % (len(edge), len(m.F), len(f)))
     sheets = {}
-    for key in ('color', 'orm', 'normal'):
-        a = Image.new('RGB', (S, S), (128, 128, 255) if key == 'normal' else (255, 90, 0)); a.paste(m.images[key].convert('RGB').resize((S, S - bar), Image.LANCZOS), (0, 0))
-        if key != 'normal': [a.paste('#' + c if key == 'color' else (255, int(r * 255), 0), (i * S // 5, S - bar, (i + 1) * S // 5, S)) for i, (c, r) in enumerate(colors.values())]
+    for key in ('color', 'orm', 'normal', 'glow'):
+        a = Image.new('RGB', (S, S), {'normal': (128, 128, 255), 'glow': (0, 0, 0)}.get(key, (255, 90, 0))); a.paste(m.images[key].convert('RGB').resize((S, S - bar), Image.LANCZOS), (0, 0))
+        if key in ('color', 'orm'): [a.paste('#' + c if key == 'color' else (255, int(r * 255), 0), (i * S // 5, S - bar, (i + 1) * S // 5, S)) for i, (c, r) in enumerate(colors.values())]
         if key == 'color': [a.paste(r, p) for r, p in rings]; a.paste(E.iris(bar), (int(patch['eye'][0] * S) - bar // 2, S - bar))
         sheets[key] = a
     orm = np.asarray(sheets['orm']).copy(); orm[..., 2] //= 8; orm[:S - bar, :, 1] = np.clip(orm[:S - bar, :, 1], 150, 235); sheets['orm'] = Image.fromarray(orm)
@@ -87,7 +89,10 @@ def build():
     bones = [(a, -1 if PARENT[a] is None else names.index(PARENT[a]), BONES[a]) for a in names]; at = {a: i for i, a in enumerate(names)}; never = np.zeros((n, len(names)), bool); sail = sail_share(P)
     for a in names:
         if a[:-1] in ('arm', 'fore', 'hand', 'thigh', 'shin', 'foot', 'toes'): never[:, at[a]] = (P[:, 0] * (-1 if a[-1] == '0' else 1) < .02) | (sail > .5)
-    W = A.weigh(P, m.F[(m.F < n).all(1)], bones, cores(), .028, .065, whole, never)
+    W = A.weigh(P, m.F[(m.F < n).all(1)], bones, cores(), .028, .080, whole, never)
+    # The middle of the belly belongs to the body and not to one of the legs, or the skin between them is pulled apart in a walk.
+    for a in names:
+        if a[:-1] in ('arm', 'fore', 'thigh', 'shin'): off = W[:, at[a]] * (1 - A.ramp(P[:, 0] * (-1 if a[-1] == '0' else 1), .03, .24)) * A.ramp(y, .50, .60); W[:, at[a]] -= off; W[:, at['chest' if a[0] in 'af' else 'body']] += off
     # The sail is one sheet over three joints. Its share of each only depends on how far back a point is, so nothing tears or folds.
     a, b = A.ramp(z, -1.45, -.55), A.ramp(z, .05, .95); Z = np.zeros_like(W); Z[:, at['chest']] = 1 - a; Z[:, at['body']] = a * (1 - b); Z[:, at['tail0']] = b; W = W * (1 - sail)[:, None] + Z * sail[:, None]
     up = A.ramp(z, -2.74, -2.94) * A.ramp(y, 1.55, 1.68); W = W * (1 - up)[:, None]; W[:, at['head']] += up; chin = np.where(jaw, A.ramp(z, CORNER + .05, CORNER - .05), 0); W = W * (1 - chin)[:, None]; W[:, at['jaw']] += chin
