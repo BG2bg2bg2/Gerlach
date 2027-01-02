@@ -11,6 +11,7 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
 | Tenontosaurus | yes, design 3 (River) | yes | yes, in herds |
+| Borealopelta | on the working list | yes | yes |
 
 **Next card:** Sauropelta.
 
@@ -64,3 +65,22 @@ Lived 115-108 million years ago in western North America, the same time and plac
 Scaly skin is likely from relatives. Colors are our choice.
 
 **Our model:** 6.5 m long, back 1.80 m high, about 1.5 tonnes by volume. That is heavier than the newest estimate (about 1 tonne) but inside the range of all studies. It walks on four legs up to about 2 m/s and runs on two.
+
+## Borealopelta
+
+Lived about 110-112 million years ago (Albian) in what is now Alberta, Canada. Everything we know comes from one animal, found in 2011 with its armour and skin in place. Its tail and most of its hind legs are missing.
+
+| | Finding | Source | For our model |
+|---|---|---|---|
+| Known | Armour in rows across neck, back and hips: 3 rows on the neck, 12 on the trunk, at least 8 over the hips, with small scales between them | [Brown 2017, PeerJ 5:e4066](https://pmc.ncbi.nlm.nih.gov/articles/PMC5712211/) | Rows of armour over the whole back. The exact number per row comes from the picture and was not counted |
+| Known | The spine beside the shoulder is the largest piece of armour. It curves backward and points to the side and rear. Its horn makes it about 1.3 times as long as the bone | [Brown 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5712211/); [Open Paleo](https://open-paleo.org/genus/borealopelta/) | Not right yet: the pale pair at the shoulders sticks out only about 0.26 m, and some side spikes near the hips are longer (up to 0.49 m) |
+| Known | A pointed horn on each cheek, longer at its base than the eye socket | [Open Paleo](https://open-paleo.org/genus/borealopelta/) | Pale cheek horns below the eye |
+| Known | Its last meal was mostly ferns (leaves 88%, and 85% of those ferns), with 6% charcoal: it ate where a forest had burned | [Brown and others 2020, R. Soc. Open Sci. 7:200305](https://pmc.ncbi.nlm.nih.gov/articles/PMC7353971/) | It grazes with its beak at the ground |
+| Likely | Reddish brown, darker above and paler below, as camouflage. Worked out from chemistry, and still debated | [Brown and others 2017, Current Biology 27:2514](https://pubmed.ncbi.nlm.nih.gov/28781051/) (summary only); [Wikipedia](https://en.wikipedia.org/wiki/Borealopelta) | Yes |
+| Likely | 5.5 m long, about 1.3 tonnes, hips about 1.3 m. Estimates, because the rear of the body is missing | [Open Paleo](https://open-paleo.org/genus/borealopelta/); [Wikipedia](https://en.wikipedia.org/wiki/Borealopelta) | 5.5 m long |
+| Likely | A straight tail without a club, as in its relatives | [Wikipedia](https://en.wikipedia.org/wiki/Borealopelta) | Yes |
+| Our choice | Exact colours, face, length of the tail, every movement, the speed, and the swing of the tail as a weapon | | |
+
+**Our model:** 5.5 m long, back 1.51 m high with its armour, 1.65 m wide with the side spikes, about 1.7 tonnes by volume. That is about 30% heavier than the usual estimate. The hip joint is at 0.98 m, and the hips with their armour reach about 1.4 m. It stays on four legs at every speed.
+
+**Voice:** nobody knows how it sounded. Ours are soft booms with a closed mouth, grunts and hisses, made from real alligator recordings (see Suchomimus above for the reasons).

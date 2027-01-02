@@ -70,18 +70,26 @@
       [0.800, 0.700, 0.662, 0.671, 0.613, 0.547, 0.517, 0.506, 0.506, 0.506, 0.506, 0.506, 0.506]]}
   },
   "borealopelta": {
-    "name": "Borealopelta", "rig": "tenontosaurus", "health": 520, "heal": 1.0,
-    "walk": 1.1, "run": 4.6, "turn": 1.4, "hop": 1.2, "roam": 30, "apart": 3.4, "middle": 0.9,
+    "name": "Borealopelta", "health": 520, "heal": 1.0,
+    "walk": 1.1, "run": 4.6, "turn": 1.4, "hop": 1.2, "roam": 30, "apart": 3.4, "middle": 1.07,
     "herd": {"grown": [1, 1], "young": [0, 0], "spread": 9, "young_size": [0.45, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
     "scare": 7, "scare_crouched": 3.5, "scare_lying": 2.0, "scare_hunter": 8, "notice": 2.1, "alert_s": 4.0,
     "run_s": 5, "limp_below": 0.25, "limp": 0.7,
     "tail": {"near": 3.2, "reach": 3.8, "not_ahead": 0.45, "damage": 16, "damage_hunters": 30, "windup": 0.6, "every": 3.0},
-    "parts": [[0.0, 0.85, 0.72], [0.9, 0.85, 0.66], [1.8, 0.8, 0.38], [-0.9, 0.85, 0.60], [-1.9, 0.75, 0.30]],
+    "parts": [[0.35, 0.97, 0.58], [1.15, 0.93, 0.56], [1.9, 0.85, 0.34], [2.45, 0.8, 0.26], [-0.4, 0.98, 0.5], [-1.15, 0.87, 0.3], [-2.0, 0.8, 0.2]],
     "bar_height": 1.95, "body_size": 1.4,
     "loot": {"raw_meat": 12, "hide": 12}, "body_s": 240,
     "most_herds": 3, "spawn_near": 50, "spawn_far": 100, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
     "ability": {"id": "reflect", "name": "Reflect", "text": "Half of the damage it takes goes back to the attacker.", "near": 5, "share": 0.5},
-    "tame": {"torpor": 240, "sleep_s": 180, "diet": "plants", "food": 10, "trust": 12, "trust_every_s": 8, "damage": 24, "reach": 2.4, "stay": 4.5}
+    "tame": {"torpor": 240, "sleep_s": 180, "diet": "plants", "food": 10, "trust": 12, "trust_every_s": 8, "damage": 24, "reach": 2.4, "stay": 4.5},
+    "saddle": {"pad": [-1.12, -0.52], "drape": 62, "seat": -0.82, "size": 1.10, "girths": [-1.05], "stirrup": -0.87, "leg": 0.72, "wide": 0.76,
+      "middle": 0.96, "from": -1.19, "step": 0.14, "rings": [
+      [0.481, 0.456, 0.470, 0.483, 0.508, 0.532, 0.546, 0.710, 0.553, 0.526, 0.706, 0.495, 0.459],
+      [0.484, 0.476, 0.478, 0.519, 0.508, 0.596, 0.554, 0.500, 0.540, 0.539, 0.500, 0.493, 0.467],
+      [0.503, 0.504, 0.503, 0.529, 0.483, 0.535, 0.524, 0.700, 0.527, 0.503, 0.481, 0.475, 0.466],
+      [0.525, 0.523, 0.525, 0.554, 0.567, 0.615, 0.667, 0.699, 0.504, 0.464, 0.466, 0.466, 0.466],
+      [0.524, 0.531, 0.530, 0.559, 0.542, 0.647, 0.721, 0.470, 0.466, 0.448, 0.458, 0.460, 0.459],
+      [0.548, 0.536, 0.524, 0.553, 0.520, 0.550, 0.627, 0.519, 0.559, 0.621, 0.583, 0.440, 0.439]]}
   },
   "sauroposeidon": {
     "name": "Sauroposeidon", "rig": "tenontosaurus", "health": 800, "heal": 1.0,
