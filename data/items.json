@@ -1,6 +1,6 @@
 {
-  "berry":      {"name": "Berries",     "color": "c0304f", "stack": 50,  "pick": 3, "with": {"fiber": 2}, "eat": {"food": 12, "water": 6}},
-  "raw_meat":   {"name": "Raw meat",    "color": "b8433f", "stack": 50,  "pick": 1, "eat": {"food": 22}},
+  "berry":      {"name": "Berries",     "color": "c0304f", "stack": 50,  "pick": 3, "with": {"fiber": 2}, "diet": "plants", "eat": {"food": 12, "water": 6}},
+  "raw_meat":   {"name": "Raw meat",    "color": "b8433f", "stack": 50,  "pick": 1, "diet": "meat", "eat": {"food": 22}},
   "fiber":      {"name": "Plant fiber", "color": "a8b368", "stack": 999, "pick": 1},
   "hide":       {"name": "Hide",        "color": "96683f", "stack": 999, "pick": 1},
   "wood":       {"name": "Wood",        "color": "8a5a33", "stack": 999, "pick": 2},
@@ -17,5 +17,7 @@
   "hatchet":    {"name": "Stone hatchet", "color": "8b8d91", "stack": 1, "pick": 1},
   "scanner":    {"name": "Resource scanner", "color": "3fb6c9", "stack": 1, "pick": 1, "kit": true, "scan": 200},
   "stone_pick": {"name": "Stone pick",  "color": "8b8d91", "stack": 1,   "pick": 1},
-  "drill":      {"name": "Test drill",  "color": "e0a030", "stack": 1,   "pick": 1, "kit": true}
+  "drill":      {"name": "Test drill",  "color": "e0a030", "stack": 1,   "pick": 1, "kit": true},
+  "tranq_dart": {"name": "Tranquilizer dart", "color": "7a4fc0", "stack": 60, "pick": 1},
+  "saddle":     {"name": "Saddle",      "color": "6b3f22", "stack": 20,  "pick": 1}
 }

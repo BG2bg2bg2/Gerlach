@@ -24,6 +24,7 @@ var _wet: Dictionary = {}           # peer id -> was swimming
 var _in_air: Dictionary = {}        # peer id -> was in the air
 var _states: Dictionary = {}        # creature id -> last state
 var _calls: Dictionary = {}         # creature id -> seconds until it calls again
+var _hurts: Dictionary = {}         # creature id -> time in ms from when it cries out again
 var _look_in: float = 0.0
 var _wind_db: float = 0.0
 var _sea_db: float = 0.0
@@ -39,6 +40,7 @@ func setup(p_sounds: Sounds, p_session: Session, p_player: Player, p_views: Crea
 	session.nature.shaken.connect(_on_shaken)
 	session.nature.fell.connect(_on_fell)
 	world.dug.connect(_on_dug)
+	session.creatures.hit.connect(_on_hurt)
 	if sounds.has("wind"):
 		wind = sounds.endless_flat("wind")
 		_wind_db = wind.volume_db
@@ -205,6 +207,7 @@ func _hear_animals(delta: float) -> void:
 	for id: int in _states.keys():
 		if not herd.beasts.has(id):
 			_states.erase(id)
+			_hurts.erase(id)
 			_calls.erase(id)
 			_steps.erase(-id)
 	for b: Creatures.Beast in herd.beasts.values():
@@ -227,11 +230,20 @@ func _hear_animals(delta: float) -> void:
 			if b.state in [Creatures.IDLE, Creatures.ROAM]:
 				_say(b, "call")
 		var rig: Node3D = views.rigs.get(b.id)
-		if rig != null and "_step" in rig and not rig.has_signal("stepped"):
+		if rig != null and "_step" in rig:
 			var step: int = floori(float(rig.get("_step")) / PI + 0.5)
 			if _steps.has(-b.id) and step != int(_steps[-b.id]) and b.state != Creatures.DEAD:
 				_near(b.kind + "_step", b.pos)
 			_steps[-b.id] = step
+
+
+## Somebody was hit. Not every time, or a long fight would be one long scream.
+func _on_hurt(id: int) -> void:
+	var b: Creatures.Beast = session.creatures.beasts.get(id)
+	if b == null or b.state == Creatures.DEAD or session.creatures.kinds[b.kind].has("attacks") or Time.get_ticks_msec() < int(_hurts.get(id, 0)):
+		return
+	_hurts[id] = Time.get_ticks_msec() + 1500
+	_say(b, "hurt")
 
 
 func _say(b: Creatures.Beast, what: String) -> void:

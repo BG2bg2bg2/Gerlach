@@ -88,7 +88,7 @@ func _wave(at: Vector3, up: Vector3, far: float) -> void:
 	_waves.append([ring, 0.0, far])
 
 
-func _dust(at: Vector3, count: int, wide: float) -> void:
+func _dust(at: Vector3, count: int, wide: float) -> CPUParticles3D:
 	var up: Vector3 = creatures.session.world.up_at(at)
 	var wet: bool = creatures.session.world.is_water(at + up * 0.5)
 	var p: CPUParticles3D = CPUParticles3D.new()
@@ -122,6 +122,7 @@ func _dust(at: Vector3, count: int, wide: float) -> void:
 		p.global_position += up * maxf(0.0, -creatures.session.world.sea_height(at))
 	p.emitting = true
 	get_tree().create_timer(2.5).timeout.connect(p.queue_free)
+	return p
 
 
 static var _soft: GradientTexture2D

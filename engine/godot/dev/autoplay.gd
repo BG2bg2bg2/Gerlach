@@ -1033,10 +1033,10 @@ func keys_test() -> void:
 		await _mouse(MOUSE_BUTTON_WHEEL_UP, Vector2.ZERO, true)
 	ok.call(not p.third_person, "scrolling in goes back to first person")
 	await _press(KEY_X)
-	await get_tree().create_timer(0.5).timeout
+	await _until(func() -> bool: return p.lying, 30.0)
 	ok.call(p.lying, "X lies down")
 	await _press(KEY_X)
-	await get_tree().create_timer(0.5).timeout
+	await _until(func() -> bool: return not p.lying, 30.0)
 	ok.call(not p.lying, "X stands up")
 	var size: float = p.brush
 	await _mouse(MOUSE_BUTTON_WHEEL_DOWN, Vector2.ZERO, true, true)
@@ -1246,7 +1246,9 @@ func look_tour() -> void:
 		await _cast_photo(start, land)
 	if m.args.has("models"):
 		await _choice_photos(start, land, str(m.args.models))
-	if m.args.has("film"):
+	if m.args.has("film") and m.args.has("raptors"):
+		await PackFilm.new().run(m, m.args.shot)
+	elif m.args.has("film"):
 		var open: Vector3 = _open_place(start, land)
 		await _go(open - land * 7.0 + w.up_at(open) * 1.5)
 		await CreatureFilm.new().run(m, open, land, m.args.shot)

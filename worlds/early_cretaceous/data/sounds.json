@@ -19,5 +19,20 @@
   "raptor_bite": {"files": ["raptor_bite_1", "raptor_bite_2"], "volume": 0, "size": 6, "far": 50, "pitch": 0.06},
   "raptor_hurt": {"files": ["raptor_hurt_1", "raptor_hurt_2"], "volume": -4, "size": 7, "far": 70, "pitch": 0.07},
   "raptor_death": {"files": ["raptor_death"], "volume": -2, "size": 9, "far": 100, "pitch": 0.04},
-  "raptor_step": {"files": ["raptor_step_1", "raptor_step_2", "raptor_step_3", "raptor_step_4"], "volume": -12, "size": 4, "far": 28, "pitch": 0.08}
+  "raptor_step": {"files": ["raptor_step_1", "raptor_step_2", "raptor_step_3", "raptor_step_4"], "volume": -12, "size": 4, "far": 28, "pitch": 0.08},
+  "borealopelta_call": {"files": ["borealopelta_call_1", "borealopelta_call_2", "borealopelta_call_3"], "volume": -2, "size": 12, "far": 130, "pitch": 0.05},
+  "borealopelta_alert": {"files": ["borealopelta_alert_1", "borealopelta_alert_2"], "volume": -1, "size": 10, "far": 90, "pitch": 0.05},
+  "borealopelta_hurt": {"files": ["borealopelta_hurt_1", "borealopelta_hurt_2", "borealopelta_hurt_3"], "volume": -3, "size": 9, "far": 80, "pitch": 0.06},
+  "borealopelta_death": {"files": ["borealopelta_death"], "volume": -1, "size": 12, "far": 120, "pitch": 0.03},
+  "borealopelta_step": {"files": ["borealopelta_step_1", "borealopelta_step_2", "borealopelta_step_3", "borealopelta_step_4"], "volume": -8, "size": 7, "far": 45, "pitch": 0.07},
+  "sauroposeidon_call": {"files": ["sauroposeidon_call_1", "sauroposeidon_call_2", "sauroposeidon_call_3"], "volume": 1, "size": 24, "far": 280, "pitch": 0.05},
+  "sauroposeidon_alert": {"files": ["sauroposeidon_alert_1", "sauroposeidon_alert_2"], "volume": 1, "size": 20, "far": 220, "pitch": 0.04},
+  "sauroposeidon_hurt": {"files": ["sauroposeidon_hurt_1", "sauroposeidon_hurt_2"], "volume": -1, "size": 16, "far": 140, "pitch": 0.06},
+  "sauroposeidon_death": {"files": ["sauroposeidon_death"], "volume": 2, "size": 22, "far": 260, "pitch": 0.02},
+  "sauroposeidon_step": {"files": ["sauroposeidon_step_1", "sauroposeidon_step_2", "sauroposeidon_step_3"], "volume": -3, "size": 12, "far": 110, "pitch": 0.07},
+  "ouranosaurus_call": {"files": ["ouranosaurus_call_1", "ouranosaurus_call_2", "ouranosaurus_call_3"], "volume": -2, "size": 13, "far": 170, "pitch": 0.05},
+  "ouranosaurus_alert": {"files": ["ouranosaurus_alert_1", "ouranosaurus_alert_2"], "volume": 0, "size": 12, "far": 140, "pitch": 0.05},
+  "ouranosaurus_hurt": {"files": ["ouranosaurus_hurt_1", "ouranosaurus_hurt_2"], "volume": -3, "size": 10, "far": 100, "pitch": 0.06},
+  "ouranosaurus_death": {"files": ["ouranosaurus_death"], "volume": -1, "size": 12, "far": 140, "pitch": 0.03},
+  "ouranosaurus_step": {"files": ["ouranosaurus_step_1", "ouranosaurus_step_2", "ouranosaurus_step_3", "ouranosaurus_step_4"], "volume": -9, "size": 7, "far": 55, "pitch": 0.07}
 }

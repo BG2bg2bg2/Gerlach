@@ -5,6 +5,7 @@ render_mode cull_disabled, depth_draw_never, specular_schlick_ggx;
 uniform sampler2D wave_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform float round_radius = 0.0;
+uniform float murk = 0.0;  // 1 in scenes: dark water that hides what is in it
 varying vec3 wpos;
 
 vec3 paint(vec3 c) { return pow(c, vec3(2.2)); }
@@ -38,6 +39,8 @@ void fragment() {
 	vec3 n = normalize(up + bump * mix(0.42, 0.12, smoothstep(20.0, 500.0, away)));
 	vec3 shallow = paint(vec3(0.16, 0.76, 0.70));
 	vec3 deep = paint(vec3(0.02, 0.30, 0.42));
+	shallow = mix(shallow, deep * 0.6, murk);
+	deep *= 1.0 - 0.6 * murk;
 	if (!FRONT_FACING) {
 		// Seen from below
 		ALBEDO = mix(deep, shallow, 0.6);
@@ -64,6 +67,7 @@ void fragment() {
 		float tint = 1.0 - exp(-thick * 0.22);
 		ALBEDO = mix(mix(shallow, deep, tint), vec3(0.93, 0.96, 0.94), foam);
 		ALPHA = clamp(mix(1.0 - exp(-thick * 0.62), 1.0, foam * 0.85) + pow(1.0 - max(dot(VIEW, normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz)), 0.0), 5.0) * 0.5, 0.0, 0.97);
+		ALPHA = mix(ALPHA, 0.985, murk * smoothstep(0.0, 0.5, thick));
 		ROUGHNESS = mix(mix(0.07, 0.22, smoothstep(50.0, 900.0, away)), 0.8, foam);
 		SPECULAR = 0.5;
 		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);

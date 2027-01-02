@@ -36,7 +36,7 @@ func _initialize() -> void:
 					h._populate()
 				for b: Creatures.Beast in h.beasts.values():
 					h._think(b, 0.05)
-					if b.state == Creatures.ALERT and found < 0.0:
+					if b.state == Creatures.ALERT and b.herd == 0 and found < 0.0:  # a grazing animal that looks up hunts nobody
 						found = tick / 20.0
 				if seen < 0.0 and tick % 20 == 0:
 					for b: Creatures.Beast in h.beasts.values():
@@ -44,7 +44,10 @@ func _initialize() -> void:
 							seen = tick / 20.0
 				if found >= 0.0:
 					break
-			line += "   %s: in view after %.0f s, hunted after %.0f s" % [place[0], seen, found]
+			var kinds: Dictionary = {}
+			for b: Creatures.Beast in h.beasts.values():
+				kinds[b.kind] = int(kinds.get(b.kind, 0)) + 1
+			line += "   %s: in view after %.0f s, hunted after %.0f s, around: %s" % [place[0], seen, found, kinds]
 			bad += int((found >= 0.0) == (place[0] == "beach"))
 		print(line, "   (-1 = not within 5 minutes)")
 		main.free()

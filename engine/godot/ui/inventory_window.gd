@@ -9,6 +9,8 @@ var hands: Hands
 var icons: ItemIcons
 var hovered: String = ""           # item under the mouse, for the 1 to 8 keys
 var crafts: CraftList
+var tames: TameList
+var tabs: TabContainer
 var _grid: GridContainer
 var _slots: Array[ItemSlot] = []
 
@@ -30,10 +32,19 @@ func _init() -> void:
 	tip.add_theme_font_size_override("font_size", 14)
 	tip.modulate = Color(1, 1, 1, 0.7)
 	left.add_child(tip)
-	var right: VBoxContainer = _column(columns, "Craft")
+	tabs = TabContainer.new()
+	tabs.custom_minimum_size = Vector2(420, 440)
+	columns.add_child(tabs)
 	crafts = CraftList.new()
-	crafts.custom_minimum_size.x = 340
-	right.add_child(crafts)
+	tames = TameList.new()
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = "Craft"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	crafts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(crafts)
+	tabs.add_child(scroll)
+	tames.name = "Tames"  # it scrolls by itself, so that its two big buttons stay in sight
+	tabs.add_child(tames)
 
 
 func _column(parent: Control, title: String) -> VBoxContainer:
@@ -53,7 +64,9 @@ func setup(p_life: Life, p_hands: Hands, p_icons: ItemIcons) -> void:
 	icons = p_icons
 	crafts.setup(life.recipes, life.items)
 	crafts.craft_requested.connect(func(recipe: String) -> void: life.ask("craft", 0, recipe))
-	for i: int in COLUMNS * 3:
+	tames.wanted.connect(func(what: String, tame: int) -> void: life.ask(what, tame))
+	life.session.tames.changed.connect(refresh)
+	for i: int in COLUMNS * 4:
 		var slot: ItemSlot = ItemSlot.new()
 		slot.dropped.connect(_on_dropped)
 		slot.mouse_entered.connect(func() -> void: hovered = slot.item)
@@ -72,6 +85,7 @@ func refresh() -> void:
 		_slots[i].place = {"own": item}
 		_slots[i].show_item(item, life.items[item].name if item != "" else "", int(life.inventory.get(item, 0)), icons.icons.get(item))
 	crafts.show_owned(life.inventory)
+	tames.show_tames(life.session.tames.mine, life.session.creatures.kinds, int(life.inventory.get("saddle", 0)))
 	for item: String in icons.icons:
 		crafts.set_icon(item, icons.icons[item])
 
