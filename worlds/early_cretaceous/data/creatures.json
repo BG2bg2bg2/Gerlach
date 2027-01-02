@@ -8,7 +8,17 @@
     "loot": {"raw_meat": 4, "hide": 3, "claw": 2}, "body_s": 180,
     "near_player": 3, "spawn_near": 45, "spawn_far": 80, "smell": 120, "spawn_every_s": 15, "leave_beyond": 230,
     "safe_start": 60, "most": 16,
-    "prey_sight": 42, "prey_patience_s": 30, "prey_damage": 16, "brave": 0.40
+    "prey_sight": 42, "prey_patience_s": 30, "prey_damage": 16, "brave": 0.40,
+    "ability": {"id": "flank", "name": "Boss flanker", "text": "Waits behind a boss and bites after every attack that misses.", "wait": 8.2, "run": 9.5, "dash": 12.0, "windup": 0.2, "most": 3, "bite": 0.5},
+    "tame": {"torpor": 100, "sleep_s": 120, "diet": "meat", "food": 5, "trust": 8, "trust_every_s": 6, "damage": 18, "reach": 1.8, "stay": 3.0},
+    "saddle": {"pad": [-0.50, -0.05], "drape": 86, "seat": -0.28, "size": 0.85, "girths": [-0.43], "tuck": 0.030, "stirrup": -0.38, "leg": 0.46, "wide": 0.41,
+      "middle": 1.02, "from": -0.56, "step": 0.1, "rings": [
+      [0.346, 0.354, 0.331, 0.318, 0.303, 0.288, 0.292, 0.297, 0.298, 0.298, 0.298, 0.298, 0.298],
+      [0.373, 0.382, 0.366, 0.333, 0.326, 0.323, 0.322, 0.277, 0.258, 0.257, 0.276, 0.309, 0.311],
+      [0.411, 0.381, 0.354, 0.319, 0.306, 0.310, 0.326, 0.352, 0.330, 0.310, 0.313, 0.339, 0.353],
+      [0.423, 0.422, 0.370, 0.345, 0.341, 0.355, 0.379, 0.407, 0.360, 0.333, 0.332, 0.354, 0.376],
+      [0.377, 0.390, 0.393, 0.368, 0.370, 0.399, 0.402, 0.408, 0.392, 0.354, 0.343, 0.357, 0.381],
+      [0.364, 0.377, 0.374, 0.379, 0.383, 0.414, 0.402, 0.393, 0.388, 0.383, 0.379, 0.375, 0.380]]}
   },
   "tenontosaurus": {
     "name": "Tenontosaurus", "health": 420, "heal": 1.0,
@@ -20,7 +30,17 @@
     "parts": [[0.1, 1.28, 0.58], [0.85, 1.15, 0.58], [1.6, 1.15, 0.50], [2.35, 1.4, 0.34], [-0.75, 1.3, 0.42], [-1.6, 1.25, 0.28]],
     "bar_height": 2.35, "body_size": 1.4,
     "loot": {"raw_meat": 14, "hide": 9}, "body_s": 240,
-    "most_herds": 3, "spawn_near": 50, "spawn_far": 95, "spawn_every_s": 15, "leave_beyond": 240, "safe_start": 42
+    "most_herds": 3, "spawn_near": 50, "spawn_far": 95, "spawn_every_s": 15, "leave_beyond": 240, "safe_start": 42,
+    "ability": {"id": "taunt", "name": "Taunt", "text": "Enemies attack it first. It runs in circles just ahead of them and hits them with its tail.", "far": 35, "circle": 11, "run": 8.2, "turn": 2.4, "gap": 2.7, "reach": 4.6, "every": 3.0, "runs": 13, "rests": 4, "slow": 0.62},
+    "tame": {"torpor": 160, "sleep_s": 150, "diet": "plants", "food": 8, "trust": 10, "trust_every_s": 6, "damage": 30, "reach": 2.6, "stay": 5.0},
+    "saddle": {"pad": [-1.68, -1.06], "drape": 84, "seat": -1.38, "size": 1.10, "girths": [-1.53, -1.32], "stirrup": -1.43, "leg": 0.72,
+      "middle": 1.28, "from": -1.85, "step": 0.17, "rings": [
+      [0.372, 0.347, 0.312, 0.300, 0.309, 0.309, 0.329, 0.344, 0.350, 0.350, 0.350, 0.350, 0.350],
+      [0.422, 0.382, 0.345, 0.335, 0.327, 0.327, 0.342, 0.371, 0.430, 0.465, 0.512, 0.580, 0.649],
+      [0.469, 0.413, 0.377, 0.362, 0.339, 0.338, 0.355, 0.391, 0.427, 0.473, 0.528, 0.625, 0.672],
+      [0.495, 0.434, 0.395, 0.369, 0.343, 0.332, 0.332, 0.347, 0.383, 0.437, 0.500, 0.601, 0.692],
+      [0.508, 0.444, 0.403, 0.352, 0.306, 0.283, 0.275, 0.283, 0.304, 0.351, 0.441, 0.599, 0.682],
+      [0.514, 0.453, 0.423, 0.373, 0.352, 0.340, 0.340, 0.340, 0.340, 0.340, 0.340, 0.340, 0.340]]}
   },
   "suchomimus": {
     "name": "Suchomimus", "health": 1600, "health_per_friend": 0.6, "heal": 0.0,
@@ -36,6 +56,67 @@
       "charge": {"damage": 30, "windup": 1.30, "rest": 1.2, "every": 9.0, "near": 11.0, "reach": 34.0, "ahead": 0.90, "turn": 1.0, "speed": 15.0, "seconds": 2.2},
       "stomp":  {"damage": 20, "windup": 1.25, "rest": 1.1, "every": 8.0, "reach": 10.0, "turn": 0.0, "jump": true, "from_stage": 2}
     },
-    "loot": {"raw_meat": 40, "hide": 24, "thumb_claw": 1}, "body_s": 900, "body_size": 3.5, "returns_s": 1200
+    "loot": {"raw_meat": 40, "hide": 24, "thumb_claw": 1}, "body_s": 900, "body_size": 3.5, "returns_s": 1200,
+    "apart": 6.0, "bar_height": 4.6,
+    "ability": {"id": "hold", "name": "Claw hold", "text": "Pins an enemy with its thumb claw for a few seconds. Bosses are only slowed.", "every": 12, "seconds": 4.0, "boss_slow": 0.6, "windup": 0.5},
+    "tame": {"torpor": 800, "sleep_s": 180, "diet": "meat", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 70, "reach": 3.5, "stay": 8.0},
+    "saddle": {"pad": [-1.38, -0.54], "drape": 74, "seat": -0.96, "size": 1.35, "girths": [-1.16, -0.90], "stirrup": -1.04, "leg": 0.95,
+      "middle": 2.35, "from": -1.62, "step": 0.22, "rings": [
+      [0.744, 0.655, 0.601, 0.592, 0.549, 0.540, 0.560, 0.598, 0.639, 0.680, 0.721, 0.762, 0.786],
+      [0.801, 0.711, 0.648, 0.619, 0.582, 0.584, 0.590, 0.591, 0.630, 0.693, 0.756, 0.819, 0.813],
+      [0.832, 0.727, 0.686, 0.695, 0.657, 0.666, 0.676, 0.673, 0.680, 0.730, 0.756, 0.839, 0.875],
+      [0.840, 0.736, 0.691, 0.693, 0.658, 0.666, 0.685, 0.710, 0.730, 0.796, 0.836, 0.912, 0.919],
+      [0.836, 0.725, 0.681, 0.686, 0.615, 0.593, 0.609, 0.639, 0.701, 0.776, 0.851, 0.925, 0.975],
+      [0.800, 0.700, 0.662, 0.671, 0.613, 0.547, 0.517, 0.506, 0.506, 0.506, 0.506, 0.506, 0.506]]}
+  },
+  "borealopelta": {
+    "name": "Borealopelta", "health": 520, "heal": 1.0,
+    "walk": 1.1, "run": 4.6, "turn": 1.4, "hop": 1.2, "roam": 30, "apart": 3.4, "middle": 1.07,
+    "herd": {"grown": [1, 1], "young": [0, 0], "spread": 9, "young_size": [0.45, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
+    "scare": 7, "scare_crouched": 3.5, "scare_lying": 2.0, "scare_hunter": 8, "notice": 2.1, "alert_s": 4.0,
+    "run_s": 5, "limp_below": 0.25, "limp": 0.7,
+    "tail": {"near": 3.2, "reach": 3.8, "not_ahead": 0.45, "damage": 16, "damage_hunters": 30, "windup": 0.6, "every": 3.0},
+    "parts": [[0.35, 0.97, 0.58], [1.15, 0.93, 0.56], [1.9, 0.85, 0.34], [2.45, 0.8, 0.26], [-0.4, 0.98, 0.5], [-1.15, 0.87, 0.3], [-2.0, 0.8, 0.2]],
+    "bar_height": 1.95, "body_size": 1.4,
+    "loot": {"raw_meat": 12, "hide": 12}, "body_s": 240,
+    "most_herds": 3, "spawn_near": 50, "spawn_far": 100, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
+    "ability": {"id": "reflect", "name": "Reflect", "text": "Half of the damage it takes goes back to the attacker.", "near": 5, "share": 0.5},
+    "tame": {"torpor": 240, "sleep_s": 180, "diet": "plants", "food": 10, "trust": 12, "trust_every_s": 8, "damage": 24, "reach": 2.4, "stay": 4.5},
+    "saddle": {"pad": [-1.12, -0.52], "drape": 62, "seat": -0.82, "size": 1.10, "girths": [-1.05], "stirrup": -0.87, "leg": 0.72, "wide": 0.76,
+      "middle": 0.96, "from": -1.19, "step": 0.14, "rings": [
+      [0.481, 0.456, 0.470, 0.483, 0.508, 0.532, 0.546, 0.710, 0.553, 0.526, 0.706, 0.495, 0.459],
+      [0.484, 0.476, 0.478, 0.519, 0.508, 0.596, 0.554, 0.500, 0.540, 0.539, 0.500, 0.493, 0.467],
+      [0.503, 0.504, 0.503, 0.529, 0.483, 0.535, 0.524, 0.700, 0.527, 0.503, 0.481, 0.475, 0.466],
+      [0.525, 0.523, 0.525, 0.554, 0.567, 0.615, 0.667, 0.699, 0.504, 0.464, 0.466, 0.466, 0.466],
+      [0.524, 0.531, 0.530, 0.559, 0.542, 0.647, 0.721, 0.470, 0.466, 0.448, 0.458, 0.460, 0.459],
+      [0.548, 0.536, 0.524, 0.553, 0.520, 0.550, 0.627, 0.519, 0.559, 0.621, 0.583, 0.440, 0.439]]}
+  },
+  "sauroposeidon": {
+    "name": "Sauroposeidon", "health": 800, "heal": 1.0,
+    "walk": 1.3, "run": 4.5, "turn": 0.6, "hop": 2.5, "wade": 2.5, "roam": 45, "apart": 10.0, "middle": 5.0,
+    "herd": {"grown": [1, 2], "young": [0, 1], "spread": 26, "young_size": [0.35, 0.45], "young_health": 0.34, "young_speed": 0.9, "young_loot": 0.3},
+    "scare": 9, "scare_crouched": 5, "scare_lying": 3, "scare_hunter": 8, "notice": 2.5, "alert_s": 5.0,
+    "run_s": 8, "limp_below": 0.25, "limp": 0.7,
+    "tail": {"near": 8.0, "reach": 10.0, "not_ahead": 0.3, "damage": 24, "damage_hunters": 60, "windup": 0.9, "every": 4.0},
+    "parts": [[0.0, 4.4, 1.7], [2.0, 5.1, 1.7], [-2.0, 4.2, 1.6], [3.9, 6.6, 1.1], [5.5, 8.3, 1.0], [7.0, 10.2, 0.9], [8.6, 12.2, 0.7], [10.8, 13.0, 0.6], [-4.0, 4.1, 1.0], [-6.0, 3.7, 0.75], [-8.5, 3.2, 0.5], [-11.0, 2.8, 0.35], [2.1, 1.5, 1.4], [-2.1, 1.5, 1.4]],
+    "bar_height": 8.0, "body_size": 6.0,
+    "loot": {"raw_meat": 50, "hide": 30}, "body_s": 300,
+    "most_herds": 1, "spawn_near": 75, "spawn_far": 120, "spawn_every_s": 30, "leave_beyond": 280, "safe_start": 60,
+    "ability": {"id": "camp", "name": "Moving camp", "text": "Rest beside it to heal. If you die, you wake up beside it.", "near": 14, "heal": 2.0},
+    "tame": {"health": 1200, "torpor": 480, "sleep_s": 180, "diet": "plants", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 36, "reach": 6.0, "stay": 13.0}
+  },
+  "ouranosaurus": {
+    "name": "Ouranosaurus", "health": 700, "heal": 1.0,
+    "walk": 1.7, "run": 6.9, "turn": 1.5, "hop": 1.8, "roam": 36, "apart": 4.2, "middle": 1.55,
+    "herd": {"grown": [2, 3], "young": [0, 1], "spread": 14, "young_size": [0.42, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
+    "scare": 10, "scare_crouched": 4.5, "scare_lying": 2.5, "scare_hunter": 11, "notice": 2.1, "alert_s": 4.0,
+    "run_s": 7, "limp_below": 0.35, "limp": 0.62,
+    "tail": {"near": 4.0, "reach": 4.8, "not_ahead": 0.45, "damage": 20, "damage_hunters": 40, "windup": 0.6, "every": 3.2},
+    "parts": [[0.1, 1.4, 0.62], [1.2, 1.35, 0.62], [0.2, 2.35, 0.46], [1.2, 2.2, 0.42], [2.2, 1.5, 0.38], [3.0, 1.97, 0.28], [-0.9, 1.45, 0.40], [-1.9, 1.3, 0.24]],
+    "bar_height": 3.15, "body_size": 1.8,
+    "loot": {"raw_meat": 20, "hide": 12}, "body_s": 240,
+    "most_herds": 2, "spawn_near": 55, "spawn_far": 105, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
+    "ability": {"id": "climate", "name": "Climate sail", "text": "Near it, nobody freezes or overheats.", "near": 12, "low": 14, "high": 30, "speed": 1.5},
+    "tame": {"torpor": 320, "sleep_s": 160, "diet": "plants", "food": 12, "trust": 14, "trust_every_s": 7, "damage": 30, "reach": 2.8, "stay": 5.5}
   }
 }

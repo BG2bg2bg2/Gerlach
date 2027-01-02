@@ -1,6 +1,8 @@
 extends Node3D
 ## First hunt. Command line options go after "--":
 ##   --boss[=look] --shot=FOLDER   down the cave and through the whole boss fight, or only photos of it
+##   --tame_play[=menu] --shot=FOLDER   tames a raptor and uses the Tames page with real keys, or only the page
+##   --boss=film --fixed-fps 24    films the entrance of the boss picture by picture
 ##   --keys --shot=FOLDER   presses real keys and drags real items
 ##   --scan --shot=FOLDER   tries the scanner at several places
 ##   --look --shot=FOLDER [--seed=N] [--preset=P]   the same views every time, to compare graphics
@@ -21,6 +23,7 @@ var scanner: Scanner
 var grass_views: GrassViews
 var lair_views: LairViews
 var sounds: Sounds
+var movie: MovieScene
 var _swings: int = 0
 var scan_choices: Array[String] = [""]   # in the order of the wheel, "" is all ore
 var target: Dictionary = {}   # what E would do now
@@ -54,7 +57,7 @@ func _ready() -> void:
 		push_error("There is no time period called " + args.pack)
 	presets = GraphicsSettings.load_presets("res://shared/data/graphics_presets.json")
 	# Automatic players always run with the same settings, whatever is chosen on this computer.
-	var by_hand: bool = not _automatic() and not args.has("keys") and not args.has("menu_shot") and DisplayServer.get_name() != "headless"
+	var by_hand: bool = not _automatic() and not args.has("keys") and not args.has("tame_play") and not args.has("menu_shot") and DisplayServer.get_name() != "headless"
 	if by_hand:
 		DisplaySettings.load_all()
 		DisplaySettings.apply(get_window())
@@ -100,6 +103,7 @@ func _ready() -> void:
 	session.life.woke.connect(_on_woke)
 	session.life.changed.connect(func() -> void: hud.show_life(session.life))
 	session.life.moved_to.connect(_on_gate)
+	session.tames.news.connect(func(t: String) -> void: hud.say(t, 5.0))
 	session.creatures.boss_fell.connect(_on_boss_fell)
 	session.life.hurt.connect(_on_hurt)
 	var autoplay: Autoplay = Autoplay.new()
@@ -144,6 +148,13 @@ func _ready() -> void:
 		play.a = autoplay
 		add_child(play)
 		play.run()
+	elif args.has("tame_play"):
+		session.start_solo("round", int(args.get("seed", "7")))
+		var taming: TamePlay = TamePlay.new()
+		taming.m = self
+		taming.a = autoplay
+		add_child(taming)
+		taming.run()
 	elif args.has("hunt"):
 		session.start_solo("round", int(args.get("seed", "7")))
 		autoplay.hunt_test()
@@ -273,6 +284,10 @@ func _on_world_ready() -> void:
 	var lair_sounds: LairSounds = LairSounds.new()
 	add_child(lair_sounds)
 	lair_sounds.setup(sounds, creature_views)
+	movie = MovieScene.new()
+	add_child(movie)
+	movie.setup(self)
+	session.scenes.enabled = args.has("scenes") or not _automatic()
 	outdoor_sounds = OutdoorSounds.new()
 	add_child(outdoor_sounds)
 	outdoor_sounds.setup(sounds, session, player, creature_views, avatars)
@@ -373,8 +388,10 @@ func use_preset(p: String) -> void:
 
 ## In fullscreen the chosen resolution says how finely the world is drawn, on top of the graphics setting.
 func _use_sharpness() -> void:
-	var screen: Vector2i = DisplayServer.screen_get_size(get_window().current_screen)
-	get_viewport().scaling_3d_scale = clampf(float(presets[preset].render_scale) * DisplaySettings.share(screen), 0.25, 2.0)
+	var n: int = get_window().current_screen
+	var screen: Vector2i = DisplayServer.screen_get_size(n)
+	var room: Vector2i = DisplayServer.screen_get_usable_rect(n).size
+	get_viewport().scaling_3d_scale = clampf(float(presets[preset].render_scale) * DisplaySettings.share(screen, room), 0.25, 2.0)
 
 
 ## Alone, the world really stops while the menu is open. With friends it keeps going.
@@ -564,7 +581,7 @@ func _raptor_hint() -> String:
 	var best: float = INF
 	var to: Vector3 = Vector3.ZERO
 	for b: Creatures.Beast in session.creatures.beasts.values():
-		if b.kind == "raptor" and b.state != Creatures.DEAD and b.pos.distance_to(player.global_position) < best:
+		if b.kind == "raptor" and b.owner == 0 and b.state != Creatures.DEAD and b.pos.distance_to(player.global_position) < best:
 			best = b.pos.distance_to(player.global_position)
 			to = b.pos - player.global_position
 	if best > 250.0:
@@ -583,9 +600,9 @@ func _holds_scanner() -> bool:
 func _update_wheel() -> void:
 	if hud.wheel.visible and not (Input.is_physical_key_pressed(KEY_R) and _holds_scanner() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		player.hands.scan_for = scan_choices[hud.wheel.close()]
-	# The wheel covers the middle of the screen.
+	# The wheel or the inventory covers the middle of the screen.
 	for l: Control in [hud.cross, hud.ground, hud.prompt]:
-		l.visible = not hud.wheel.visible
+		l.visible = not hud.wheel.visible and not hud.bag.visible
 
 
 func _doing_text() -> String:
@@ -606,7 +623,15 @@ func find_target() -> Dictionary:
 	var best: Dictionary = {}
 	var best_score: float = 1000.0
 	for b: Creatures.Beast in session.creatures.beasts.values():
-		if b.state == Creatures.DEAD:
+		if b.owner != 0:
+			continue
+		if b.state != Creatures.DEAD:
+			var offer: String = _feeding_text(b)
+			var off: float = here.distance_to(b.pos)
+			if offer != "" and off < session.tames.reach_of(b.kind) - 0.3 and off < best_score:
+				best_score = off
+				best = {"what": "feed", "number": b.id, "text": offer}
+		else:
 			var near: float = _reach_score(here, ahead, b.pos + (here - b.pos).limit_length(float(session.creatures.kinds[b.kind].get("body_size", 0.0))))
 			if near < best_score:
 				best_score = near
@@ -631,6 +656,23 @@ func find_target() -> Dictionary:
 	if best.is_empty() and float(life.stats.get("water", 100.0)) < 99.0 and session.world.near_water(here):
 		best = {"what": "drink", "number": 0, "text": "E   Drink"}
 	return best
+
+
+## What feeding this animal would do: a sleeping one, or an awake one while you hold its food.
+func _feeding_text(b: Creatures.Beast) -> String:
+	var t: Tames = session.tames
+	var held: String = player.hands.held()
+	var food: String = t.food_for(b.kind, held, session.life.inventory)
+	var called: String = str(session.creatures.kinds[b.kind].name)
+	if b.state == Creatures.ASLEEP:
+		var left: int = ceili(t.sleep_left(b))
+		var clock: String = "It sleeps for %d:%02d more" % [left / 60, left % 60]
+		if food == "":
+			return "The %s eats %s  (%d of %d)\n%s" % [called, t.food_name(b.kind), b.fed, t.need(b, "food"), clock]
+		return "E   Feed the %s  (%d of %d)\n%s" % [called, b.fed, t.need(b, "food"), clock]
+	if held != "" and food == held:
+		return "E   Feed the %s by hand  (trust %d of %d)" % [called, b.trust, t.need(b, "trust")]
+	return ""
 
 
 func _reach_score(here: Vector3, ahead: Vector3, at: Vector3) -> float:
@@ -722,6 +764,8 @@ func _update_sky() -> void:
 
 
 func _use_hands(delta: float) -> void:
+	if player.watching:
+		return
 	var left: bool = int(player.auto.get("hold", -1)) == DigRules.DIG
 	var right: bool = int(player.auto.get("hold", -1)) == DigRules.FILL
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

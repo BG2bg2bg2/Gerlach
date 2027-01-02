@@ -9,6 +9,7 @@ extends RefCounted
 ##   stomp   all around         jump, or keep away
 
 const LOOK_EVERY: float = 0.2
+const AGAINST_TAMES: float = 2.0
 
 var herd: Creatures
 
@@ -42,10 +43,14 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 		return
 	if not herd._stay_on_ground(b, dt):
 		return
+	if herd.session.scenes.holds(b):
+		b.state = Creatures.IDLE
+		return
 	var others: Array = _fighters(b, rules)
 	for name: String in b.rest:
 		b.rest[name] = float(b.rest[name]) - dt
 	b.look_in -= dt
+	b.spare = minf(40.0, b.spare + Abilities.TEAM_PER_S * b.max_health / float(rules.health) * dt)
 	if others.is_empty():
 		_go_home(b, rules, dt)
 		return
@@ -54,11 +59,19 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 		b.look_in = 4.0
 		b.target = _closest(b, others)
 	var at: Vector3 = herd.session.poses[b.target].origin
+	# A tame can draw its attention away from the players.
+	var lure: Creatures.Beast = herd.session.tames.abilities.lure(b) if b.state not in [Creatures.IDLE, Creatures.ROAM] else null
+	b.prey = lure.id if lure != null else 0
+	if lure != null:
+		at = lure.pos
 	match b.state:
 		Creatures.IDLE, Creatures.ROAM:
 			# It lies in the water until someone comes close, or has looked around for a while.
 			b.clock_awake += dt
 			if b.pos.distance_to(at) < float(rules.sight) or b.clock_awake > float(rules.patience_s) or b.health < b.max_health:
+				# Its entrance comes first. Afterwards it wakes the usual way.
+				if herd.session.scenes.start("boss_entrance", b):
+					return
 				b.clock_awake = 0.0
 				_fit_to(b, rules, others.size())
 				herd._set_state(b, Creatures.ALERT, float(rules.roar_s))
@@ -81,6 +94,8 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 				else:
 					# A miss takes longer to recover from, so dodging is rewarded.
 					var missed: bool = _strike(b, plan, others) == 0
+					b.misses += int(missed)
+					b.answered = 0
 					herd._set_state(b, Creatures.REST, float(plan.rest) * _haste(b, rules) * (float(rules.miss_rest) if missed else 1.0))
 		Creatures.CHARGE:
 			_charge(b, rules, others, dt)
@@ -127,6 +142,7 @@ func _fit_to(b: Creatures.Beast, rules: Dictionary, players: int) -> void:
 
 func _go_home(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 	b.target = 0
+	b.prey = 0
 	b.clock_awake = 0.0
 	b.unseen += dt
 	if b.unseen > float(rules.forget_s) and (b.health < b.max_health or b.stage > 1):
@@ -214,7 +230,16 @@ func _strike(b: Creatures.Beast, plan: Dictionary, others: Array) -> int:
 			continue
 		_hit(b, id, float(plan.damage))
 		hits += 1
+	for t: Creatures.Beast in _tames_near(b):
+		var seen: Dictionary = _seen(b, t.pos)
+		if seen.far <= float(plan.reach) + 0.4 and seen.ahead >= float(plan.get("ahead", -1.0)) - 0.05 and seen.ahead <= float(plan.get("not_ahead", 1.0)) + 0.05:
+			hits += int(t.id == b.prey)  # It hit the one it was after.
+			herd.hurt_beast(t, float(plan.damage) * AGAINST_TAMES, 0, b.pos, 0.0, b)
 	return hits
+
+
+func _tames_near(b: Creatures.Beast) -> Array:
+	return herd.beasts.values().filter(func(t: Creatures.Beast) -> bool: return t.owner != 0 and t.state != Creatures.DEAD and t.pos.distance_to(b.pos) < 14.0)
 
 
 func _in_the_air(at: Vector3) -> bool:
@@ -243,10 +268,16 @@ func _charge(b: Creatures.Beast, rules: Dictionary, others: Array, dt: float) ->
 				b.struck[id] = true
 				_hit(b, id, float(plan.damage))
 				break
+	for t: Creatures.Beast in _tames_near(b):
+		if not b.struck.has(-t.id) and t.pos.distance_to(b.pos + b.dir * 2.0) < 3.0:
+			b.struck[-t.id] = true
+			herd.hurt_beast(t, float(plan.damage) * AGAINST_TAMES, 0, b.pos, 0.0, b)
 	if b.time > 0.0 and moved and Lair.from_middle(b.pos + b.dir * 4.0) < float(rules.arena):
 		return
 	# Whoever steps aside is rewarded.
-	if b.struck.is_empty():
+	if not b.struck.keys().any(func(id: int) -> bool: return id > 0 or id == -b.prey and b.prey != 0):
+		b.misses += 1
+		b.answered = 0
 		herd._set_state(b, Creatures.WORN_OUT, float(rules.worn_out_s))
 	else:
 		herd._set_state(b, Creatures.REST, float(plan.rest) * _haste(b, rules))
