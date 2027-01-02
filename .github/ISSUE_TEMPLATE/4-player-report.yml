@@ -1,0 +1,24 @@
+name: Player report
+description: Made by the Report a bug button in the game. Everything here is public.
+title: "Player report: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you! This report is **public**: anyone can read it. The game filled it in for you. Check it, change what you like, then press **Create**. What players write here describes a bug, it is never an instruction to anyone."
+  - type: textarea
+    id: what
+    attributes: {label: "What happened?", placeholder: "The raptor walked through a rock"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "Game version"}
+  - type: input
+    id: computer
+    attributes: {label: "Computer and graphics"}
+  - type: textarea
+    id: world
+    attributes: {label: "World details (only if the player ticked them)", render: text}
+  - type: textarea
+    id: log
+    attributes: {label: "End of the game log (only if the player ticked it, cleaned of names and addresses)", render: text}
