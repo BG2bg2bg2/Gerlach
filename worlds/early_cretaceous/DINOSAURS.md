@@ -11,6 +11,7 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
 | Tenontosaurus | yes, design 3 (River) | yes | yes, in herds |
+| Ouranosaurus | yes, with the climate sail | yes | yes, in small groups |
 
 **Next card:** Sauropelta.
 
@@ -64,3 +65,25 @@ Lived 115-108 million years ago in western North America, the same time and plac
 Scaly skin is likely from relatives. Colors are our choice.
 
 **Our model:** 6.5 m long, back 1.80 m high, about 1.5 tonnes by volume. That is heavier than the newest estimate (about 1 tonne) but inside the range of all studies. It walks on four legs up to about 2 m/s and runs on two.
+
+## Ouranosaurus (the climate sail)
+
+Lived in what is now Niger, in the same rocks as Suchomimus. **The date only just fits:** Open Paleo gives 121.4-113.2 million years, so only the youngest part overlaps our 115-108. The age of the rocks is debated: Aptian, Aptian to Albian, or older (Barremian), as Bertozzo and others 2017 list. If the oldest one is right, it lived before our world.
+
+| Known from fossils | Source | In our model |
+|---|---|---|
+| 7-8.3 m long and about 2.2 tonnes. The first skeleton is 7.22 m. Both good skeletons were probably not fully grown. | [Wikipedia](https://en.wikipedia.org/wiki/Ouranosaurus); [Bertozzo and others 2017, PeerJ 5:e3403](https://pmc.ncbi.nlm.nih.gov/articles/PMC5480399/) | 7.2 m, about 2.4 tonnes by volume |
+| Very long spines on the back, the hips and the front of the tail, up to 3.9 times as high as the bone below them. The longest, 63 cm, are the 10th to 12th of the back. | [Open Paleo](https://open-paleo.org/genus/ouranosaurus/); Wikipedia; Bertozzo and others 2017 | A sail from the shoulders to the front of the tail, up to 2.9 m above the ground. It is highest over the hips, as in the chosen picture; the spines say it should be a little further forward |
+| Long, low skull, 67 cm, with a wide beak without teeth, cheek teeth far back, and two low bumps on the nose | Wikipedia; Open Paleo | Long flat snout without teeth. The head is about 80 cm, a little large, and the bumps are hardly visible |
+| Short broad hand with a small thumb claw; the middle fingers were hoof-like and good for walking | Wikipedia | It walks on its hands; the thumb claw is not clearly visible |
+| Scores as a four-legged animal on 9 of 11 features of its bones. The authors say this depends on how duckbills are judged. Older work has it on two or four legs. | [Gônet, Allain and Houssaye 2026, Fossil Record 29:71](https://hal.science/hal-05509265v1) (summary read) | Walks and runs on four legs |
+
+**Likely, from relatives:** scaly skin. That it lived in small groups is a guess: no find shows it.
+
+**Debated:** sail or hump. No skin of it was found. Bertozzo and others think showing off was the most probable use. That the sail warms or cools people near it is our own idea for the game, and not what the newest study of it found most likely.
+
+**Our choice:** the colors, a thin sail instead of a hump (17 cm thick at the bottom, 7 cm near the top), and the soft glow.
+
+**Hip height:** Open Paleo gives 2.2 m. In our model the hip joint is at 1.5 m and the back without the sail at 2.0 m, so it stands lower than that estimate.
+
+**Voice:** nobody knows how it sounded. Ours has booms with a closed mouth, honks through the long nose and hisses, made from a real alligator. No roar.

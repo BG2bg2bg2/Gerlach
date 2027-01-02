@@ -104,6 +104,8 @@ def build():
     g, lo = solid(m.P, m.F, .02); print('  volume %.2f m3, about %.0f kg; hip joint at %.2f m; %s' % (g.sum() * 8e-6, g.sum() * 8e-6 * 950, J[at['thigh0'], 1], sizes(m.P)))
     for a in ('arm0', 'fore0', 'hand0', 'thigh0', 'shin0', 'foot0', 'toes0', 'toes1', 'head'): print('   ', a, J[at[a]].round(2).tolist())
     A.save('ouranosaurus', m, bones, W)
+    # The glow is off in the file itself, so that only the rig can switch it on.
+    b = open(A.OUT + 'ouranosaurus.glb', 'rb').read(); i = b.index(b'"emissiveFactor"'); e = b.index(b']', i); open(A.OUT + 'ouranosaurus.glb', 'wb').write(b[:i] + b[i:e].replace(b'1', b'0') + b[e:])
 
 
 if __name__ == '__main__': build()

@@ -68,7 +68,7 @@ func _light_sail(delta: float) -> void:
 		_shown().set_surface_override_material(0, _skin)
 	_skin.emission_enabled = _glow != 0.0
 	_skin.emission = WARM if _glow > 0.0 else COOL
-	_skin.emission_energy_multiplier = absf(_glow) * (0.55 + 0.10 * sin(_clock * 1.3)) * (1.0 if _glow > 0.0 else 0.6)
+	_skin.emission_energy_multiplier = absf(_glow) * (1.4 + 0.25 * sin(_clock * 1.3))
 
 
 func flinch() -> void:
