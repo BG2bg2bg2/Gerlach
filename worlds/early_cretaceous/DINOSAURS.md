@@ -11,6 +11,7 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Acrocanthosaurus | not as boss | yes | no |
 | Tyrannotitan | not as boss | yes | no |
 | Tenontosaurus | yes, design 3 (River) | yes | yes, in herds |
+| Sauroposeidon | yes | yes | yes, one or two with a young one |
 
 **Next card:** Sauropelta.
 
@@ -64,3 +65,19 @@ Lived 115-108 million years ago in western North America, the same time and plac
 Scaly skin is likely from relatives. Colors are our choice.
 
 **Our model:** 6.5 m long, back 1.80 m high, about 1.5 tonnes by volume. That is heavier than the newest estimate (about 1 tonne) but inside the range of all studies. It walks on four legs up to about 2 m/s and runs on two.
+
+## Sauroposeidon
+
+Lived about 113-110 million years ago in Oklahoma, in the same rocks as Deinonychus and Tenontosaurus. The first find is four neck bones; the rest of the body comes from bones in Texas that were once called Paluxysaurus, and from relatives.
+
+| | Finding | Source | For our model |
+|---|---|---|---|
+| Known | Four very long neck bones, light and full of small air chambers | [Wedel, Cifelli and Sanders 2000](https://app.pan.pl/archive/published/app45/app45-343.pdf) | A long neck, about 11.8 m with the head |
+| Known | Sauropod tracks in Texas of the same age: round hind feet almost a metre long, smaller front feet without claws, a slow walk of about 1.2 m/s, in groups | [Texas Parks and Wildlife](https://tpwd.texas.gov/publications/pwdpubs/media/pwd_br_p4503_0094s.pdf) | It walks at 1.3 m/s on four legs, in a small group. That these tracks are from Sauroposeidon is likely, not certain |
+| Likely | 27-34 m long and 40-60 tonnes, worked out from relatives. The real numbers may differ, because it was closer to the titanosaurs than to Brachiosaurus | [Wikipedia, Sauroposeidon](https://en.wikipedia.org/wiki/Sauroposeidon) | 27.9 m along the body, about 58 tonnes |
+| Likely | Air sacs in the body as in birds, which makes it lighter than it looks | Wedel, Cifelli and Sanders 2000 | Weight counted with 800 kg per cubic metre, our own estimate |
+| Likely | Some large dinosaurs could make deep sounds with the mouth shut | [Riede and others 2016](https://academic.oup.com/evolut/article/70/8/1734/6851892) | Very deep booms made from real alligator bellows, no roar |
+
+**Our choice:** the colors, the scales (no skin of it is known), how high it holds its neck, its run of 4.5 m/s, and striking with its tail.
+
+**Our model:** highest point 13.7 m with the neck raised as in the picture, back 7.2 m high at the shoulders and 6.0 m at the hips. That is a little higher at the shoulders than the 6 m (20 feet) of the Texas guide. The picture was 26.5 m along the body, so neck and tail were made 8% longer.
