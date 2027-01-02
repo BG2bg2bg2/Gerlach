@@ -14,8 +14,9 @@ James is choosing 10 dinosaurs from a list of 50, one scale card at a time (`con
 | Borealopelta | on the working list | yes | yes |
 | Sauroposeidon | yes | yes | yes, one or two with a young one |
 | Ouranosaurus | yes, with the climate sail | yes | yes, in small groups |
+| Sauropelta | yes, design 1 (Rust) | yes | no |
 
-**Next card:** Sauropelta.
+**Next card:** after Sauropelta, still to choose.
 
 ## Deinonychus (first dinosaur)
 
@@ -122,3 +123,20 @@ Lived in what is now Niger, in the same rocks as Suchomimus. **The date only jus
 **Hip height:** Open Paleo gives 2.2 m. In our model the hip joint is at 1.5 m and the back without the sail at 2.0 m, so it stands lower than that estimate.
 
 **Voice:** nobody knows how it sounded. Ours has booms with a closed mouth, honks through the long nose and hisses, made from a real alligator. No roar.
+
+## Sauropelta (scale card 3)
+
+An armored dinosaur (a nodosaurid ankylosaur) from the same rocks as Deinonychus and Tenontosaurus: the Cloverly Formation of Montana and Wyoming, about 108 million years ago.
+
+| Finding | Source | For our model |
+|---|---|---|
+| 5.2-6 m long, 1.5-2 tonnes | Carpenter 1984, Canadian Journal of Earth Sciences 21; Paul 2010, Princeton Field Guide to Dinosaurs (both as summarized by Wikipedia) | 5.5 m on the scale card |
+| Front legs shorter than the hind legs, so the back is arched and highest over the hips. Wide body, stout legs and feet | Carpenter 1984 | Yes |
+| Large pointed spikes along the sides of the neck, growing larger towards the shoulders. First drawn as one row on each side, later as two: the upper row points back and up, the lower row back and out | Carpenter 1984; Carpenter and Kirkland 1998, New Mexico Museum of Natural History and Science Bulletin 14 | Two rows on each side, the newer reading |
+| Two rows of domed plates on top of the neck; rows of larger cone-shaped plates with small bony pebbles between them on the back; the body spikes stop before the hips | Carpenter 1984 | Yes, no spikes on the back |
+| A solid shield of tightly fitted plates over the hips | Carpenter 2001, in The Armored Dinosaurs; Vickaryous and others 2004 (as summarized by Wikipedia) | Yes |
+| The tail is nearly half the length of the animal (40 tail bones found, probably more than 50 in life), stiffened by bony tendons, with flat triangular plates along both sides. No tail club | Carpenter 1984 | Yes |
+| Narrow snout and leaf-shaped teeth: it picked plants rather than grazing. The front of the skull is not known; a horny beak is likely | Carpenter 1984; Vickaryous and others 2004, The Dinosauria | Beak, mouth closed on the card |
+| Its close relative Borealopelta kept its skin: horn over every plate and spike, and reddish brown color that was paler underneath | Brown and others 2017, Current Biology 27:2514 | Horn on all plates. James picked design 1 (Rust), which uses these colors |
+
+Colors are our choice, guided by Borealopelta.
