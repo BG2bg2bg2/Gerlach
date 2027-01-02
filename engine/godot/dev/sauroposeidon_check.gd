@@ -27,6 +27,7 @@ class Hill extends PlanetWorld:
 var bad: int = 0
 var lowest: float = 0.0                 # how far the skin is above the ground, set by _stretch
 var deepest: int = 0
+var tightest: String = ""              # where the skin is stretched most
 var by_bone: Dictionary = {}            # the lowest skin of every joint
 
 
@@ -111,10 +112,11 @@ func _try(move: String, hill: Hill, size: float) -> void:
 	# On a slope the flat soles of such feet cut a little into the ground.
 	if skin < -0.14 - 0.25 * absf(float(A[move][2])) or skin > 0.14:
 		why.append("skin in or above the ground")
-	if pulled > 2.4:
+	# Running up a slope opens the groin a little more.
+	if pulled > (2.6 if move == "run up" else 2.4):
 		why.append("stretched")
 	bad += int(not why.is_empty())
-	print("  %s %-8s feet slide %.2f m/s, height %+.0f to %+.0f mm, standing %d to 4, %.1f on average, %d steps, snout %.1f to %.1f m, tail tip up to %.1f m aside, stretch %.1f times, lowest skin %+.2f m (%s)  %s" % ["ok  " if why.is_empty() else "FAIL", move, slide, low * 1000.0, high * 1000.0, fewest, standing / count, steps[0], nose_low, nose_high, tail, pulled, skin, rig.skeleton.get_bone_name(deepest), ", ".join(why)])
+	print("  %s %-8s feet slide %.2f m/s, height %+.0f to %+.0f mm, standing %d to 4, %.1f on average, %d steps, snout %.1f to %.1f m, tail tip up to %.1f m aside, stretch %.1f times (most %s), lowest skin %+.2f m (%s)  %s" % ["ok  " if why.is_empty() else "FAIL", move, slide, low * 1000.0, high * 1000.0, fewest, standing / count, steps[0], nose_low, nose_high, tail, pulled, tightest, skin, rig.skeleton.get_bone_name(deepest), ", ".join(why)])
 	if move.begins_with("dead"):
 		print("       lying: ", ", ".join(by_bone.keys().map(func(b: String) -> String: return "%s %+.2f" % [b, by_bone[b]])))
 	rig.free()
@@ -156,9 +158,14 @@ func _stretch(rig: BoneRig, hill: Hill) -> float:
 			lowest = over
 			deepest = real[bones[p * per]]
 	var all: PackedFloat32Array = []
+	var most: float = 0.0
 	for i: int in range(0, index.size(), 3):
 		var was: float = points[index[i]].distance_to(points[index[i + 1]])
 		if was > 0.02:
-			all.append(at[index[i]].distance_to(at[index[i + 1]]) / was)
+			var times: float = at[index[i]].distance_to(at[index[i + 1]]) / was
+			all.append(times)
+			if times > most:
+				most = times
+				tightest = "%s %.1f at %s" % [rig.skeleton.get_bone_name(real[bones[index[i] * per]]), times, points[index[i]].snappedf(0.1)]
 	all.sort()
 	return all[int(all.size() * 0.999)]

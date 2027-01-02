@@ -1,13 +1,14 @@
 extends SceneTree
 ## Takes pictures of a character model file, without the rest of the game.
 ## usage: godot --path engine/godot -s dev/model_view.gd -- FILE.glb OUTPUT.png [view,view...]
-## Instead of a file: man:POSE, woman:POSE, raptor:POSE or tenontosaurus:POSE, several with a comma, "+saddle" behind a pose puts a saddle on, one picture of each pose from each view.
+## Instead of a file: man:POSE, woman:POSE, raptor:POSE, tenontosaurus:POSE or sauroposeidon:POSE (views giant...), several with a comma, "+saddle" behind a pose puts a saddle on, one picture of each pose from each view.
 ## A view is NAME or x:y:z:tx:ty:tz:fov, camera place and where it looks. Pictures go side by side on one sheet.
 
 const VIEWS: Dictionary = {
 	"front": "0:1.0:-4.2:0:0.93:0:28", "back": "0:1.0:4.2:0:0.93:0:28", "side": "4.2:1.0:0:0:0.93:0:28", "three": "-2.6:1.35:-3.1:0:0.93:0:28",
 	"face": "0:1.70:-1.0:0:1.68:0:26", "face3": "-0.62:1.73:-0.85:0:1.68:0:26", "faceside": "1.05:1.70:0:0:1.68:0:26", "chest": "-0.35:1.35:-1.5:0:1.25:0:30",
 	"feet": "-0.7:0.45:-1.3:0:0.18:0:30", "hand": "1.0:1.0:-0.75:0.42:0.9:0:22",
+	"giant": "-30:7:-0.5:0:6.3:-0.5:48", "giant3": "-17:5:-24:0:6.6:-0.5:48", "giantfront": "0:6:-34:0:6.5:0:34", "gianthead": "-3.4:13.4:-13.2:0:12.9:-10.9:34", "giantback": "18:8:22:0:5.5:0.5:48", "giantlegs": "-11:1.7:-5:0:2.9:0:54", "giantlow": "-10:3:-15:0:2.5:-5:54",
 	"big": "-15:4:-0.5:0:1.9:-0.2:42", "big3": "-8.5:3.6:-10.5:0:1.9:-0.5:44", "bigfront": "0:2.6:-13:0:1.9:0:36", "bighead": "-3.6:3.9:-7.2:0:3.1:-4.2:36", "bigtop": "0:16:0.01:0:0:0:44", "bigback": "9:4.5:10:0:1.8:0.5:44",
 	"raptor": "-4.6:1.5:-0.6:0:1.0:0.2:36", "raptor3": "-2.9:1.7:-3.6:0:1.05:0:36", "raptorfront": "0:1.5:-4.4:0:1.15:0:30", "raptorhead": "-1.5:1.75:-1.7:0:1.66:-0.95:28", "raptorback": "2.8:2.3:3.4:0:0.95:0.2:36", "raptorfeet": "-1.5:0.5:-1.3:0:0.2:0:30",
 }
@@ -93,6 +94,14 @@ func _poses(args: PackedStringArray) -> void:
 			var way: Array = {"stand": [0.0, act.NONE, 1.5], "walk": [1.2, act.NONE, 4.1], "run": [6.5, act.NONE, 4.05], "graze": [0.0, act.GRAZE, 4.0], "alert": [0.0, act.ALERT, 2.0], "swipe": [0.0, act.SWIPE, 0.58], "dead": [0.0, act.DEAD, 2.5]}[pose]
 			for i: int in int(way[2] / 0.02):
 				rig.move(0.02, way[0], way[1])
+		elif who == "sauroposeidon":
+			rig = SauroposeidonRig.new()
+			rig.setup(1)
+			root.add_child(rig)
+			var act: Dictionary = SauroposeidonRig.Act
+			var way: Array = {"stand": [0.0, act.NONE, 1.5], "walk": [1.3, act.NONE, 6.2], "run": [4.5, act.NONE, 6.1], "high": [0.0, act.HIGH, 9.0], "low": [0.0, act.LOW, 16.0], "alert": [0.0, act.ALERT, 5.0], "swipe": [0.0, act.SWIPE, 0.95], "dead": [0.0, act.DEAD, 5.0]}[pose]
+			for i: int in int(way[2] / 0.02):
+				rig.move(0.02, way[0], way[1])
 		else:
 			rig = BodyRig.new()
 			rig.setup(1, who == "woman")
@@ -108,6 +117,11 @@ func _poses(args: PackedStringArray) -> void:
 		if saddled:
 			Saddle.put_on(rig, WorldPack.read("creatures")[who].saddle)
 		rigs.append(rig)
+	if args[0].contains("sauroposeidon"):
+		var sun: DirectionalLight3D = root.find_children("*", "DirectionalLight3D", true, false)[0]
+		sun.directional_shadow_max_distance = 90.0
+		for m: MeshInstance3D in root.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D):
+			(m.mesh as PlaneMesh).size = Vector2(200, 200)
 	await _shoot(args[1], args[2].split(","), rigs)
 	quit()
 

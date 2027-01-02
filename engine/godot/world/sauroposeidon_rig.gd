@@ -22,8 +22,8 @@ const LEGS: Array[Dictionary] = [
 ]
 const BEND_LOW: Array[float] = [0.25, 0.19, 0.16, 0.14, 0.11, 0.08, 0.07]  # how the neck shares the way down to the ground
 const WHIP: Array[float] = [0.16, 0.17, 0.18, 0.17, 0.16, 0.15, 0.14]
-const LIE_NECK: Array[float] = [0.33, -0.20, -0.06, -0.03, -0.02, 0.0, 0.0]
-const LIE_TAIL: Array[float] = [-0.36, 0.21, 0.08, 0.02, 0.02, 0.0, 0.0]
+const LIE_NECK: Array[float] = [0.37, -0.21, -0.09, -0.05, -0.02, 0.0, 0.0]
+const LIE_TAIL: Array[float] = [-0.41, 0.24, 0.07, 0.03, 0.02, 0.0, 0.0]
 
 var act: int = Act.NONE
 var _clock: float = 0.0
@@ -309,7 +309,7 @@ func _pose_body(delta: float) -> void:
 	for i: int in 7:
 		var late: float = i * 0.35
 		var up: float = lift * (1.3 - 0.1 * i) - _deep * BEND_LOW[i] * low + sin(beat * 2.0 - late) * 0.007 * going + sin(_clock * 0.6 - late) * 0.004 * alive
-		up -= _fallen * (0.05 if i < 4 else 0.02)
+		up -= _fallen * [0.16, 0.15, 0.14, 0.12, 0.08, 0.02, 0.0][i]
 		var side: float = gaze * (0.055 * calm + 0.02 * low) + sin(_clock * 0.33 - late) * 0.012 * alive - sin(beat - late) * 0.006 * going
 		turn("neck%d" % i, Vector3(up, side + LIE_NECK[i] * smoothstep(0.5, 1.0, _fallen), 0))
 	# Pulling at leaves, a few times and then a pause
@@ -377,7 +377,7 @@ func _pose_legs() -> void:
 		if over > 0.0:
 			# On its side: the lower legs lie on the ground, the upper ones sink down in front of them.
 			var hip: Vector3 = rest(leg.up)
-			var flat: Vector3 = Vector3(hip.x + 0.18 * signf(-hip.x), hip.y - 3.25, hip.z + (0.75 if leg.hind else -0.55)) if i % 2 == 0 else Vector3(hip.x - 1.55, hip.y - 2.75, hip.z + (-0.25 if leg.hind else 0.45))
+			var flat: Vector3 = Vector3(hip.x + 0.18 * signf(-hip.x), hip.y - 3.25, hip.z + (0.75 if leg.hind else -0.55)) if i % 2 == 0 else Vector3(hip.x - 1.12, hip.y - 2.85, hip.z + (-0.25 if leg.hind else 0.45))
 			goal = goal.lerp(flat, over)
 		_reach(leg, goal, (turned * _sole(i)).get_rotation_quaternion(), over)
 

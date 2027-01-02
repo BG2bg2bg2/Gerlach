@@ -86,8 +86,8 @@
     "scare": 9, "scare_crouched": 5, "scare_lying": 3, "scare_hunter": 8, "notice": 2.5, "alert_s": 5.0,
     "run_s": 8, "limp_below": 0.25, "limp": 0.7,
     "tail": {"near": 8.0, "reach": 10.0, "not_ahead": 0.3, "damage": 24, "damage_hunters": 60, "windup": 0.9, "every": 4.0},
-    "parts": [[0.0, 4.6, 1.7], [2.6, 5.2, 1.6], [-2.4, 4.4, 1.4], [5.5, 7.4, 0.8], [8.5, 9.6, 0.6], [-5.5, 4.0, 0.7], [2.6, 2.0, 0.8], [-1.8, 2.0, 0.8]],
-    "bar_height": 8.5, "body_size": 6.0,
+    "parts": [[0.0, 4.4, 1.7], [2.0, 5.1, 1.7], [-2.0, 4.2, 1.6], [3.9, 6.6, 1.1], [5.5, 8.3, 1.0], [7.0, 10.2, 0.9], [8.6, 12.2, 0.7], [10.8, 13.0, 0.6], [-4.0, 4.1, 1.0], [-6.0, 3.7, 0.75], [-8.5, 3.2, 0.5], [-11.0, 2.8, 0.35], [2.1, 1.5, 1.4], [-2.1, 1.5, 1.4]],
+    "bar_height": 8.0, "body_size": 6.0,
     "loot": {"raw_meat": 50, "hide": 30}, "body_s": 300,
     "most_herds": 1, "spawn_near": 75, "spawn_far": 120, "spawn_every_s": 30, "leave_beyond": 280, "safe_start": 60,
     "tame": {"health": 1200, "torpor": 480, "sleep_s": 180, "diet": "plants", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 36, "reach": 6.0, "stay": 13.0}

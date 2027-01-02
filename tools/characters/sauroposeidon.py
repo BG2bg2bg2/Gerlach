@@ -2,7 +2,7 @@
 adds scales and real eyes, and fits the joints. Everything is measured on the raw body at RAW_WIDE metres, as wide as it is in the picture with the neck raised.    usage: sauroposeidon.py"""
 import numpy as np
 from PIL import Image
-from scipy import ndimage
+from scipy import sparse
 from meshes import Mesh, load, face_front, stand, solid
 import assemble as A
 import raptor_parts as R
@@ -76,6 +76,13 @@ def finer(m, where, times):
     return m
 
 
+def softer(P, F, W, times):
+    """Spreads the weights over the skin around each point, more often where "times" is higher."""
+    _, first, same = np.unique(np.round(P / 1e-5).astype(np.int64), axis=0, return_index=True, return_inverse=True); same = same.ravel(); n = len(first); f = same[F]; e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); N = sparse.csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)); N.data[:] = 1; N = sparse.diags(1 / np.maximum(np.asarray(N.sum(1)).ravel(), 1)) @ N; W = W[first]; times = times[first]
+    for i in range(int(times.max())): k = (times > i)[:, None] * .5; W = W * (1 - k) + (N @ W) * k
+    return W[same]
+
+
 def eyes(m, patch, half):
     """raptor_eyes.py is made for a small eye, so the animal shrinks for a moment."""
     k = .034 / EYE_R; E.R, E.PLACE, E.TILT, E.PUPIL, E.INNER, E.OUTER = .034, tuple(np.array(EYE_PLACE) * k), 2, (.46, .44), (150, 96, 44.), (84, 48, 24.)
@@ -109,7 +116,8 @@ def build(seed='s11'):
     for i, s in (('0', -1), ('1', 1)):
         for a in ('hand', 'foot'):
             t = A.ramp(y, 1.0, .5) * ((m.P[:, 0] * s > 0) & ((z > -.5) == (a == 'foot'))); W = W * (1 - t)[:, None]; W[:, at[a + i]] += t
-    up = A.ramp(z, -9.95, -10.35) * (y > 11.5); W = W * (1 - up)[:, None]; W[:, at['head']] += up
+    for a in LEGS: W[:, at[a]] *= A.ramp(m.P[:, 0] * (-1 if a[-1] == '0' else 1), 0, .6)  # the skin between two legs belongs to the trunk, or it tears when they part
+    W = softer(m.P, m.F, W / W.sum(1, keepdims=True), 14 * (np.abs(m.P[:, 0]) < .9) * (y < 4.5) * (y > 1.2)); up = A.ramp(z, -9.95, -10.35) * (y > 11.5); W = W * (1 - up)[:, None]; W[:, at['head']] += up
     Q = np.zeros((len(q), len(names))); Q[:, at['head']] = 1; m.P = np.concatenate([m.P, q]); W = np.concatenate([W, Q]); W /= W.sum(1, keepdims=True); m.F = np.concatenate([m.F, f + n])
     P, new = even_out(m.P, W, names); P = proportions(P); J = proportions(np.array([new[a] for a in names])); floor = np.percentile(P[P[:, 1] < .5, 1], 1); P[:, 1] -= floor; J[:, 1] -= floor; middle = (J[at['hand0'], 2] + J[at['foot0'], 2]) / 2; P[:, 2] -= middle; J[:, 2] -= middle; m.P = P
     sheets = {}
@@ -127,7 +135,7 @@ def build(seed='s11'):
         sl = np.nonzero(g[:, :, int((zz - lo[2]) / .06)]) if 0 <= int((zz - lo[2]) / .06) < g.shape[2] else ([], [])
         if len(sl[0]): mid = np.abs(lo[0] + sl[0] * .06) < .25; yy = lo[1] + sl[1] * .06; print('    at %+.0f m: %.2f to %.2f m high in the middle, %.2f m wide' % (-zz, yy[mid].min() if mid.any() else 0, yy[mid].max() if mid.any() else 0, (np.ptp(sl[0]) + 1) * .06))
     for a in names: print('   ', a, J[at[a]].round(2).tolist(), end='')
-    print('\n  saddle rings', rings(m.P, m.F, 5.0, -1.5, .45, 6)); A.save('sauroposeidon', m, bones, W)
+    print('\n  saddle rings', rings(m.P, m.F, 5.0, -1.1, .36, 5)); A.save('sauroposeidon', m, bones, W)
 
 
 if __name__ == '__main__': build()
