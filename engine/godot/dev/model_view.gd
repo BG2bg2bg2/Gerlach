@@ -1,7 +1,7 @@
 extends SceneTree
 ## Takes pictures of a character model file, without the rest of the game.
 ## usage: godot --path engine/godot -s dev/model_view.gd -- FILE.glb OUTPUT.png [view,view...]
-## Instead of a file: man:POSE, woman:POSE, raptor:POSE or tenontosaurus:POSE, several with a comma, "+saddle" behind a pose puts a saddle on, one picture of each pose from each view.
+## Instead of a file: man:POSE, woman:POSE, raptor:POSE, tenontosaurus:POSE or borealopelta:POSE, several with a comma, "+saddle" behind a pose puts a saddle on, one picture of each pose from each view.
 ## A view is NAME or x:y:z:tx:ty:tz:fov, camera place and where it looks. Pictures go side by side on one sheet.
 
 const VIEWS: Dictionary = {
@@ -91,6 +91,14 @@ func _poses(args: PackedStringArray) -> void:
 			root.add_child(rig)
 			var act: Dictionary = TenontosaurusRig.Act
 			var way: Array = {"stand": [0.0, act.NONE, 1.5], "walk": [1.2, act.NONE, 4.1], "run": [6.5, act.NONE, 4.05], "graze": [0.0, act.GRAZE, 4.0], "alert": [0.0, act.ALERT, 2.0], "swipe": [0.0, act.SWIPE, 0.58], "dead": [0.0, act.DEAD, 2.5]}[pose]
+			for i: int in int(way[2] / 0.02):
+				rig.move(0.02, way[0], way[1])
+		elif who == "borealopelta":
+			rig = BorealopeltaRig.new()
+			rig.setup(0)
+			root.add_child(rig)
+			var deed: Dictionary = BorealopeltaRig.Act
+			var way: Array = {"stand": [0.0, deed.NONE, 1.5], "walk": [1.1, deed.NONE, 4.2], "run": [4.6, deed.NONE, 4.1], "graze": [0.0, deed.GRAZE, 4.0], "alert": [0.0, deed.ALERT, 2.0], "swipe": [0.0, deed.SWIPE, 0.62], "brace": [0.0, deed.BRACE, 1.0], "dead": [0.0, deed.DEAD, 2.5]}[pose]
 			for i: int in int(way[2] / 0.02):
 				rig.move(0.02, way[0], way[1])
 		else:

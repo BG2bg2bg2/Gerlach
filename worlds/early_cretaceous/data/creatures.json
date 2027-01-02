@@ -67,7 +67,7 @@
       [0.800, 0.700, 0.662, 0.671, 0.613, 0.547, 0.517, 0.506, 0.506, 0.506, 0.506, 0.506, 0.506]]}
   },
   "borealopelta": {
-    "name": "Borealopelta", "rig": "tenontosaurus", "health": 520, "heal": 1.0,
+    "name": "Borealopelta", "health": 520, "heal": 1.0,
     "walk": 1.1, "run": 4.6, "turn": 1.4, "hop": 1.2, "roam": 30, "apart": 3.4, "middle": 0.9,
     "herd": {"grown": [1, 1], "young": [0, 0], "spread": 9, "young_size": [0.45, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
     "scare": 7, "scare_crouched": 3.5, "scare_lying": 2.0, "scare_hunter": 8, "notice": 2.1, "alert_s": 4.0,
