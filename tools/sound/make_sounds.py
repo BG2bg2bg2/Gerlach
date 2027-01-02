@@ -309,6 +309,32 @@ def last_call():
 def claw_step(i): return mix((level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.30), 0.9), 120, 5000)), 0.7, 0), (thump(100, 55, 0.16, 18), 0.6, 0))
 
 
+# --- Borealopelta: a heavy plant-eater that keeps its mouth shut: deep soft booms, grunts and long hisses. No roar. ---
+
+def shut(x, hi=420): return level(band(x, 45, hi, 2))
+
+
+def low_boom(i):
+    """Two long booms with the mouth closed, the second one softer and a little lower."""
+    return mix((shut(bellow(i, 0.64, 0.75, 1.5, 0.05)), 1.0, 0), (shut(bellow(i, 0.60, 0.65, 1.5, 0.05), 360), 0.7, 1.35 + 0.1 * i))
+
+
+def warn(i):
+    """Air pushed out hard through the nose, over a short grunt."""
+    a = (4.8, 9.2)[i - 1]; return mix((hiss(a, a + 1.0, 0.72), 0.75, 0.05), (shut(bellow(i, 0.85, 0.34, 1.8, 0.10), 700), 0.9, 0))
+
+
+def grunt(i): return shut(bellow((0, 3, 2)[i - 1], 0.98 - 0.07 * i, 0.30, 2.0, 0.12), 900)
+
+
+def last_groan():
+    x = shut(bellow(4, 0.66, 1.3, 1.6, 0.10), 600); n = np.arange(len(x)) / len(x); x = np.interp(np.cumsum(1.0 - 0.38 * n), np.arange(len(x)), x)
+    return mix((fade(x, 0.01, 0.5), 1.0, 0), (level(breath_out(2)), 0.30, len(x) / SR * 0.7))
+
+
+def pad_step(i): return mix((warm(thump(88 - 3 * i, 46, 0.34, 10), 1.8), 0.8, 0), (level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.34), 0.62), 90, 3200)), 0.55, 0.01))
+
+
 # name: (folder, maker, loudest peak)
 ALL = {
     'suchomimus_roar_1': (WORLD, lambda: roar(0, 0.50), .95), 'suchomimus_roar_2': (WORLD, lambda: roar(2, 0.47), .95), 'suchomimus_roar_3': (WORLD, lambda: roar(3, 0.53), .95),
@@ -330,10 +356,11 @@ ALL = {
 }
 for _name, _make, _count, _folder, _peak in (('step_sand', step_sand, 6, SHARED, .8), ('step_grass', step_grass, 6, SHARED, .8), ('step_stone', step_stone, 4, SHARED, .8), ('step_water', step_water, 4, SHARED, .8),
         ('chop', chop, 4, SHARED, .9), ('mine', mine, 3, SHARED, .9), ('dig', dig_earth, 4, SHARED, .85), ('land', land, 2, SHARED, .9),
-        ('raptor_call', boom, 3, WORLD, .9), ('raptor_alert', alarm, 2, WORLD, .9), ('raptor_bite', jaws, 2, WORLD, .9), ('raptor_step', claw_step, 4, WORLD, .8)):
+        ('raptor_call', boom, 3, WORLD, .9), ('raptor_alert', alarm, 2, WORLD, .9), ('raptor_bite', jaws, 2, WORLD, .9), ('raptor_step', claw_step, 4, WORLD, .8),
+        ('borealopelta_call', low_boom, 3, WORLD, .9), ('borealopelta_alert', warn, 2, WORLD, .9), ('borealopelta_hurt', grunt, 3, WORLD, .9), ('borealopelta_step', pad_step, 4, WORLD, .85)):
     for _i in range(1, _count + 1): ALL['%s_%d' % (_name, _i)] = (_folder, lambda f=_make, i=_i: f(i), _peak)
 ALL.update({'tree_falls': (SHARED, tree_falls, .95), 'rock_breaks': (SHARED, rock_breaks, .95), 'plunge': (SHARED, plunge, .9), 'wind_loop': (SHARED, wind, .7), 'sea_loop': (SHARED, sea, .8),
-    'raptor_hurt_1': (WORLD, lambda: small_bellow(0, 1.75, 0.45), .9), 'raptor_hurt_2': (WORLD, lambda: small_bellow(3, 1.6, 0.42), .9), 'raptor_death': (WORLD, last_call, .9)})
+    'raptor_hurt_1': (WORLD, lambda: small_bellow(0, 1.75, 0.45), .9), 'raptor_hurt_2': (WORLD, lambda: small_bellow(3, 1.6, 0.42), .9), 'raptor_death': (WORLD, last_call, .9), 'borealopelta_death': (WORLD, last_groan, .9)})
 
 
 def save(name):

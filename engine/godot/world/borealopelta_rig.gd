@@ -7,7 +7,7 @@ enum Act { NONE, GRAZE, ALERT, SWIPE, DEAD, BRACE }
 
 const TROT_FROM: float = 2.6            # faster than this, legs move in diagonal pairs
 const BEAK: Vector3 = Vector3(0, -0.13, -0.56)  # the tip of the beak, seen from the head joint
-const SINK: float = 0.47                # how far the body goes down until the belly lies on the ground
+const SINK: float = 0.43                # how far the body goes down until the belly lies on the ground
 const LEGS: Array[Dictionary] = [
 	{"up": "thigh0", "low": "shin0", "end": "foot0", "flat": "toes0", "from": "body", "hind": true, "at": 0.0, "trot": 0.0},
 	{"up": "thigh1", "low": "shin1", "end": "foot1", "flat": "toes1", "from": "body", "hind": true, "at": 0.5, "trot": 0.5},
