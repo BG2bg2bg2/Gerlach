@@ -20,6 +20,7 @@ const FASTEST: float = 9.8           # a little faster than a running player
 
 var session: Session
 var mine: Array = []                 # my tames: {id, kind, size, saddle, bonus, out}
+var abilities: Abilities = Abilities.new(self)
 var _returning: Dictionary = {}      # peer id -> seconds until their tames step out again after loading
 
 
@@ -207,12 +208,14 @@ func call_back(peer: int, tame: int) -> void:
 		line.out = false
 
 
-## All of them go back into the inventory, for example when their owner dies.
-func call_back_all(peer: int) -> void:
+## All of them go back into the inventory, for example when their owner dies. A camp stays where it is then.
+func call_back_all(peer: int, but_camp: bool = false) -> void:
 	if not session.life.players.has(peer) or session.life.players[peer].tames.is_empty():
 		return
+	var camp: Creatures.Beast = abilities.camp_of(peer) if but_camp else null
 	for t: Dictionary in session.life.players[peer].tames:
-		call_back(peer, int(t.id))
+		if camp == null or int(t.id) != camp.tame:
+			call_back(peer, int(t.id))
 	_send(peer)
 
 
@@ -360,10 +363,16 @@ func _serve(b: Creatures.Beast, kind: Dictionary, dt: float) -> void:
 		return
 	if not session.poses.has(b.owner):
 		return
+	if not session.life.is_alive(b.owner):
+		if b.state != Creatures.IDLE:
+			c._set_state(b, Creatures.IDLE)  # A camp waits for its owner.
+		return
 	var my: Dictionary = rules(b.kind)
 	var master: Vector3 = session.poses[b.owner].origin
 	var far: float = b.pos.distance_to(master)
 	b.health = minf(b.max_health, b.health + maxf(2.0, b.max_health * 0.01) * dt)
+	if far <= KEEP_NEAR and abilities.kite(b, kind, dt):
+		return
 	b.look_in -= dt
 	if b.look_in <= 0.0:
 		b.look_in = 0.3
@@ -553,12 +562,12 @@ func _can_fight(b: Creatures.Beast, foe: Creatures.Beast, master: Vector3) -> bo
 	return foe != null and foe.owner == 0 and foe.torpor <= 0.0 and foe.state not in [Creatures.DEAD, Creatures.ASLEEP] and foe.pos.distance_to(master) < 40.0 and b.pos.distance_to(foe.pos) < 50.0
 
 
-## Whatever hunts its owner or itself.
+## Whatever hunts its owner, itself or another tame of its owner.
 func _find_foe(b: Creatures.Beast, master: Vector3) -> int:
 	var best: float = INF
 	var found: int = 0
 	for o: Creatures.Beast in session.creatures.beasts.values():
-		if (o.target == b.owner or o.prey == b.id) and o.state not in [Creatures.IDLE, Creatures.ROAM, Creatures.FLEE] and _can_fight(b, o, master) and o.pos.distance_to(b.pos) < best:
+		if (o.target == b.owner or o.prey == b.id or (o.prey != 0 and session.creatures.beasts.has(o.prey) and session.creatures.beasts[o.prey].owner == b.owner)) and o.state not in [Creatures.IDLE, Creatures.ROAM, Creatures.FLEE] and _can_fight(b, o, master) and o.pos.distance_to(b.pos) < best:
 			best = o.pos.distance_to(b.pos)
 			found = o.id
 	return found
@@ -572,7 +581,10 @@ func help(peer: int, foe: Creatures.Beast) -> void:
 
 
 func _fight(b: Creatures.Beast, foe: Creatures.Beast, kind: Dictionary, my: Dictionary, dt: float) -> void:
+	if abilities.flank(b, foe, kind, my, dt):
+		return
 	var c: Creatures = session.creatures
+	b.whip_in -= dt
 	var gap: float = INF
 	for part: Array in c.part_places(foe):
 		gap = minf(gap, (c.middle(b)).distance_to(part[0]) - float(part[1]))
@@ -584,15 +596,25 @@ func _fight(b: Creatures.Beast, foe: Creatures.Beast, kind: Dictionary, my: Dict
 			if b.time <= 0.0:
 				c._set_state(b, Creatures.REST, 0.8)
 				if gap <= float(my.reach) + 1.0:
-					c.hurt_beast(foe, float(my.damage) * (AGAINST_BOSS if c.kinds[foe.kind].has("attacks") else 1.0) * (1.0 + float(line_of(b.owner, b.tame).get("bonus", 0.0))), 0, b.pos, 0.0, b)
-		Creatures.REST:
+					c.hurt_beast(foe, abilities.strength(b, foe), 0, b.pos, 0.0, b)
+		Creatures.CLAW:
+			# The thumb claw holds on to its foe.
+			c._turn(b, toward, 5.0, dt)
+			if b.time <= 0.0:
+				c._set_state(b, Creatures.REST, 0.4)
+				if gap <= float(my.reach) + 1.0:
+					abilities.grab(b, foe)
+		Creatures.REST, Creatures.BRACE:
 			if b.time <= 0.0:
 				c._set_state(b, Creatures.CHASE)
 		_:
 			if gap <= float(my.reach):
 				b.mark_s = 0.0
 				b.around = 0.0
-				c._set_state(b, Creatures.WINDUP, 0.45)
+				if abilities.wants_to_grab(b, foe):
+					c._set_state(b, Creatures.CLAW, float(abilities.of(b.kind).windup))
+				else:
+					c._set_state(b, Creatures.WINDUP, 0.45)
 			else:
 				c._set_state(b, Creatures.CHASE)
 				var master: Vector3 = session.poses[b.owner].origin
@@ -605,12 +627,14 @@ func _fight(b: Creatures.Beast, foe: Creatures.Beast, kind: Dictionary, my: Dict
 
 
 ## Server: something hurt a tame. Players cannot. When its body dies, the tame is back in the inventory at once.
-func hurt(b: Creatures.Beast, damage: float, by: int) -> void:
+func hurt(b: Creatures.Beast, damage: float, by: int, attacker: Creatures.Beast = null) -> void:
 	if by != 0 or b.state == Creatures.DEAD:
 		return
 	var c: Creatures = session.creatures
-	var left: float = maxf(0.0, b.health - damage)
+	var lost: float = minf(b.health, damage)
+	var left: float = b.health - lost
 	c._was_hit.rpc(b.id, left)
+	abilities.reflect(b, lost, attacker)
 	if left > 0.0:
 		return
 	c._set_state(b, Creatures.DEAD, 5.0)

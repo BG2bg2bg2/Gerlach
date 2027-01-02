@@ -57,6 +57,15 @@ class Beast:
 	var heading: Vector3
 	var mark: Vector3              # the last place where it had clearly come closer to its owner
 	var mark_s: float = 0.0        # seconds since then
+	# Abilities of tames, see abilities.gd
+	var circle: Vector3            # the middle of the circle a taunting tame runs in, ZERO if it does not
+	var tired: float = 0.0         # seconds it has been running from its hunters; below 0 it catches its breath
+	var held_s: float = 0.0        # seconds it is still held by a claw
+	var held_pace: float = 0.0     # how fast it can act meanwhile
+	var misses: int = 0            # attacks of a boss that hit nobody
+	var misses_seen: int = 0       # how many of those a flanker has answered
+	var answered: int = 0          # bites for the last miss
+	var spare: float = 40.0        # how much damage all tames together may still do to this boss right now
 	# Bosses
 	var stage: int = 1
 	var doing: String = ""         # the last attack
@@ -247,6 +256,11 @@ func _think(b: Beast, dt: float) -> void:
 	var rules: Dictionary = kinds[b.kind]
 	if session.tames.think(b, rules, dt):
 		return
+	var pace: float = session.tames.abilities.pace(b, dt)
+	if pace == 0.0 and b.state != DEAD:
+		_stay_on_ground(b, dt)
+		return
+	dt *= pace if b.state != DEAD else 1.0
 	if rules.has("attacks"):
 		boss.think(b, rules, dt)
 		return
@@ -265,6 +279,16 @@ func _think(b: Beast, dt: float) -> void:
 		return
 	b.look_in -= dt
 	b.full_s -= dt
+	if b.state != FLEE and (b.target != 0 or _after_tame(b)):
+		# Some tames draw everybody's attention.
+		var lure: Beast = session.tames.abilities.lure(b)
+		if lure != null:
+			b.target = 0
+			if b.prey != lure.id:
+				b.prey = lure.id
+				if b.state in [IDLE, ROAM, ALERT]:
+					_set_state(b, CHASE)
+			b.hunt_s = float(rules.prey_patience_s)
 	if b.prey != 0:
 		_hunt_prey(b, rules, dt)
 		return
@@ -345,6 +369,11 @@ func _chase(b: Beast, pose: Transform3D, rules: Dictionary, dt: float) -> void:
 
 # --- Hunting other animals ---
 
+func _after_tame(b: Beast) -> bool:
+	return b.prey != 0 and beasts.has(b.prey) and beasts[b.prey].owner != 0
+
+
+
 ## Deinonychus goes for young plant-eaters, never for grown ones: that is what the fossils suggest.
 func _find_prey(b: Beast, rules: Dictionary) -> void:
 	var best: float = float(rules.prey_sight)
@@ -371,7 +400,7 @@ func _hunt_prey(b: Beast, rules: Dictionary, dt: float) -> void:
 		_stop_hunt(b, 50.0, 3.0)
 		return
 	# A player close by is more interesting.
-	if b.look_in <= 0.0:
+	if b.look_in <= 0.0 and not (p.owner != 0 and session.tames.abilities.lure(b) == p):
 		b.look_in = 0.25
 		for id: int in _living():
 			if b.pos.distance_to(session.poses[id].origin) < float(rules.sight_lying) * 1.6 and _sees(b, session.poses[id]):
@@ -396,7 +425,7 @@ func _hunt_prey(b: Beast, rules: Dictionary, dt: float) -> void:
 			if b.time <= 0.0:
 				_set_state(b, REST, float(rules.bite_rest_s) * 0.6)
 				if gap <= float(rules.bite_reach) + 0.6:
-					hurt_beast(p, float(rules.prey_damage), 0, b.pos)
+					hurt_beast(p, float(rules.prey_damage), 0, b.pos, 0.0, b)
 					if p.state == DEAD:
 						# It stays with its meal for a while.
 						_stop_hunt(b, 240.0, 20.0)
@@ -408,9 +437,9 @@ func _hunt_prey(b: Beast, rules: Dictionary, dt: float) -> void:
 
 
 ## Server: a big tail hit this hunter. It loses its appetite, or tries again.
-func whipped(b: Beast, damage: float, from: Vector3) -> void:
+func whipped(b: Beast, damage: float, from: Vector3, by: Beast = null) -> void:
 	var hunted: int = b.prey
-	hurt_beast(b, damage, 0, from)
+	hurt_beast(b, damage, 0, from, 0.0, by)
 	if b.state in [DEAD, ASLEEP] or b.owner != 0:
 		return
 	if hunted != 0 and b.health > b.max_health * 0.4 and _rng.randf() < float(kinds[b.kind].get("brave", 0.0)):
@@ -625,12 +654,12 @@ func touching(pos: Vector3) -> Beast:
 	return null
 
 
-## "from" is where the hit came from, when it was not a player. "helper" is the tame that struck, if one did.
+## "from" is where the hit came from, when it was not a player. "helper" is the animal that struck, if one did.
 func hurt_beast(b: Beast, damage: float, by: int, from: Vector3 = Vector3.INF, torpor: float = 0.0, helper: Beast = null) -> void:
 	if session.scenes.safe(b.pos):
 		return
 	if b.owner != 0:
-		session.tames.hurt(b, damage, by)
+		session.tames.hurt(b, damage, by, helper)
 		return
 	var rules: Dictionary = kinds[b.kind]
 	b.trust = 0
@@ -657,7 +686,7 @@ func hurt_beast(b: Beast, damage: float, by: int, from: Vector3 = Vector3.INF, t
 		return
 	if big:
 		return  # Nothing interrupts a boss.
-	if helper != null and not rules.has("herd"):
+	if helper != null and helper.owner != 0 and not rules.has("herd"):
 		# It turns on the tame that bit it.
 		if rules.has("prey_sight") and b.prey == 0 and b.state != FLEE:
 			b.target = 0

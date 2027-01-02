@@ -233,7 +233,7 @@ func _swing(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 		if d.has("player"):
 			_c.session.life.hurt_player(d.player, float(rules.tail.damage), b.kind)
 		else:
-			_c.whipped(d.beast, float(rules.tail.damage_hunters), b.pos)
+			_c.whipped(d.beast, float(rules.tail.damage_hunters), b.pos, b)
 	_c._set_state(b, Creatures.FLEE, 0.0)
 
 

@@ -128,5 +128,10 @@ func _process(delta: float) -> void:
 			_followers[id].jump(rig, goal)
 			continue
 		_followers[id].move(rig, goal, delta)
+		if b.owner != 0 and "warming" in rig:
+			# The climate sail glows a little while it warms or cools its surroundings.
+			var skill: Dictionary = creatures.kinds[b.kind].get("ability", {})
+			var air: float = creatures.session.world.temperature(b.pos)
+			rig.set("warming", move_toward(float(rig.get("warming")), float(air < float(skill.get("low", -INF))) - float(air > float(skill.get("high", INF))), delta * 0.5))
 		# Asleep it lies on its side.
 		rig.animate(delta, _followers[id].speed, Creatures.DEAD if b.state == Creatures.ASLEEP else int(acting.get(id, b.state)))

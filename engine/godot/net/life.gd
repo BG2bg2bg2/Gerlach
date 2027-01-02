@@ -342,7 +342,13 @@ func _tick_player(id: int, dt: float) -> void:
 		"head_under": session.world.is_water(at + up * eye),
 		"env_temp": session.world.temperature(at),
 	}
+	var sail: Dictionary = session.tames.abilities.sail_at(at)
+	if not sail.is_empty():
+		input.env_temp = clampf(input.env_temp, float(sail.low), float(sail.high))
+		p.stats.warmth = Abilities.warmed(float(p.stats.warmth), sail, dt)
 	p.stats = SurvivalRules.tick(p.stats, input, dt, cfg)
+	if float(p.stats.health) > 0.0:
+		p.stats.health = minf(100.0, float(p.stats.health) + session.tames.abilities.rest_heal(at, full_speed) * dt)
 	if float(p.stats.health) <= 0.0:
 		var why: PackedStringArray = SurvivalRules.causes(p.stats, cfg)
 		_die(id, why[0] if why.size() > 0 else "injury")
@@ -356,7 +362,7 @@ func _die(id: int, cause: String) -> void:
 	p.stats.health = 0.0
 	_vitals.rpc_id(id, p.stats)
 	_you_died.rpc_id(id, cause)
-	session.tames.call_back_all(id)
+	session.tames.call_back_all(id, true)
 
 
 # --- Asking the server ---
@@ -382,7 +388,8 @@ func _request(what: String, number: int, item: String) -> void:
 			_give_kit(id)
 			_send_items(id)
 			_vitals.rpc_id(id, p.stats)
-			_wake_up.rpc_id(id, session.world.find_spawn())
+			var camp: Vector3 = session.tames.abilities.wake_place(id)
+			_wake_up.rpc_id(id, camp if camp.is_finite() else session.world.find_spawn())
 		return
 	if not p.alive:
 		return

@@ -51,8 +51,12 @@ func _initialize() -> void:
 	_pack()
 	_routes()
 	_helping()
+	# Flankers wait for a miss (tests/abilities_test.gd). Here the player never dodges, and it is about finding the way, so without abilities.
+	var skill: Dictionary = c.kinds.raptor.ability
+	c.kinds.raptor.erase("ability")
 	_boss_hits()
 	_reach_it()
+	c.kinds.raptor["ability"] = skill
 	await _again()
 	print("TAMING %s" % ("ALL GOOD" if bad == 0 else "%d PROBLEMS" % bad))
 	quit(bad)

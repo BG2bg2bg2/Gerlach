@@ -9,6 +9,7 @@
     "near_player": 3, "spawn_near": 45, "spawn_far": 80, "smell": 120, "spawn_every_s": 15, "leave_beyond": 230,
     "safe_start": 60, "most": 16,
     "prey_sight": 42, "prey_patience_s": 30, "prey_damage": 16, "brave": 0.40,
+    "ability": {"id": "flank", "name": "Boss flanker", "text": "Waits behind a boss and bites after every attack that misses.", "wait": 8.2, "run": 9.5, "dash": 12.0, "windup": 0.2, "most": 3, "bite": 0.5},
     "tame": {"torpor": 100, "sleep_s": 120, "diet": "meat", "food": 5, "trust": 8, "trust_every_s": 6, "damage": 18, "reach": 1.8, "stay": 3.0},
     "saddle": {"pad": [-0.50, -0.05], "drape": 86, "seat": -0.28, "size": 0.85, "girths": [-0.43], "tuck": 0.030, "stirrup": -0.38, "leg": 0.46, "wide": 0.41,
       "middle": 1.02, "from": -0.56, "step": 0.1, "rings": [
@@ -30,6 +31,7 @@
     "bar_height": 2.35, "body_size": 1.4,
     "loot": {"raw_meat": 14, "hide": 9}, "body_s": 240,
     "most_herds": 3, "spawn_near": 50, "spawn_far": 95, "spawn_every_s": 15, "leave_beyond": 240, "safe_start": 42,
+    "ability": {"id": "taunt", "name": "Taunt", "text": "Enemies attack it first. It runs in circles just ahead of them and hits them with its tail.", "far": 35, "circle": 11, "run": 8.2, "turn": 2.4, "gap": 2.7, "reach": 4.6, "every": 3.0, "runs": 13, "rests": 4, "slow": 0.62},
     "tame": {"torpor": 160, "sleep_s": 150, "diet": "plants", "food": 8, "trust": 10, "trust_every_s": 6, "damage": 30, "reach": 2.6, "stay": 5.0},
     "saddle": {"pad": [-1.68, -1.06], "drape": 84, "seat": -1.38, "size": 1.10, "girths": [-1.53, -1.32], "stirrup": -1.43, "leg": 0.72,
       "middle": 1.28, "from": -1.85, "step": 0.17, "rings": [
@@ -56,6 +58,7 @@
     },
     "loot": {"raw_meat": 40, "hide": 24, "thumb_claw": 1}, "body_s": 900, "body_size": 3.5, "returns_s": 1200,
     "apart": 6.0, "bar_height": 4.6,
+    "ability": {"id": "hold", "name": "Claw hold", "text": "Pins an enemy with its thumb claw for a few seconds. Bosses are only slowed.", "every": 12, "seconds": 4.0, "boss_slow": 0.6, "windup": 0.5},
     "tame": {"torpor": 800, "sleep_s": 180, "diet": "meat", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 70, "reach": 3.5, "stay": 8.0},
     "saddle": {"pad": [-1.38, -0.54], "drape": 74, "seat": -0.96, "size": 1.35, "girths": [-1.16, -0.90], "stirrup": -1.04, "leg": 0.95,
       "middle": 2.35, "from": -1.62, "step": 0.22, "rings": [
@@ -77,6 +80,7 @@
     "bar_height": 1.95, "body_size": 1.4,
     "loot": {"raw_meat": 12, "hide": 12}, "body_s": 240,
     "most_herds": 3, "spawn_near": 50, "spawn_far": 100, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
+    "ability": {"id": "reflect", "name": "Reflect", "text": "Half of the damage it takes goes back to the attacker.", "near": 5, "share": 0.5},
     "tame": {"torpor": 240, "sleep_s": 180, "diet": "plants", "food": 10, "trust": 12, "trust_every_s": 8, "damage": 24, "reach": 2.4, "stay": 4.5}
   },
   "sauroposeidon": {
@@ -90,6 +94,7 @@
     "bar_height": 8.5, "body_size": 6.0,
     "loot": {"raw_meat": 50, "hide": 30}, "body_s": 300,
     "most_herds": 1, "spawn_near": 75, "spawn_far": 120, "spawn_every_s": 30, "leave_beyond": 280, "safe_start": 60,
+    "ability": {"id": "camp", "name": "Moving camp", "text": "Rest beside it to heal. If you die, you wake up beside it.", "near": 14, "heal": 2.0},
     "tame": {"health": 1200, "torpor": 480, "sleep_s": 180, "diet": "plants", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 36, "reach": 6.0, "stay": 13.0}
   },
   "ouranosaurus": {
@@ -103,6 +108,7 @@
     "bar_height": 3.2, "body_size": 1.8,
     "loot": {"raw_meat": 20, "hide": 12}, "body_s": 240,
     "most_herds": 2, "spawn_near": 55, "spawn_far": 105, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
+    "ability": {"id": "climate", "name": "Climate sail", "text": "Near it, nobody freezes or overheats.", "near": 12, "low": 14, "high": 30, "speed": 1.5},
     "tame": {"torpor": 320, "sleep_s": 160, "diet": "plants", "food": 12, "trust": 14, "trust_every_s": 7, "damage": 30, "reach": 2.8, "stay": 5.5}
   }
 }

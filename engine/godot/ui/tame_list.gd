@@ -56,6 +56,9 @@ func show_tames(all: Array, kinds: Dictionary, saddles: int) -> void:
 		if not _by_id.has(id):
 			_by_id[id] = _make_row(id)
 		_fill(_by_id[id], t, str(kinds.get(t.kind, {}).get("name", t.kind)), saddles)
+		var skill: Dictionary = kinds.get(t.kind, {}).get("ability", {})
+		_by_id[id].skill.visible = not skill.is_empty()
+		_by_id[id].skill.text = "%s: %s" % [skill.get("name", ""), skill.get("text", "")]
 	for id: int in _by_id.keys():
 		if not here.has(id):
 			_by_id[id].box.queue_free()
@@ -101,7 +104,12 @@ func _make_row(id: int) -> Dictionary:
 	var notes: Label = Label.new()
 	notes.add_theme_font_size_override("font_size", 14)
 	words.add_child(notes)
-	var row: Dictionary = {"box": box, "title": title, "notes": notes, "out": false, "since": -CALM_MS}
+	var skill: Label = Label.new()
+	skill.add_theme_font_size_override("font_size", 13)
+	skill.add_theme_color_override("font_color", Color("ffd98a"))
+	skill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(skill)
+	var row: Dictionary = {"skill": skill, "box": box, "title": title, "notes": notes, "out": false, "since": -CALM_MS}
 	row.saddle = _button("Saddle", func() -> void: wanted.emit("saddle", id))
 	row.go = _button("Summon", func() -> void:
 		if Time.get_ticks_msec() - int(row.since) >= CALM_MS:
