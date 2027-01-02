@@ -11,6 +11,8 @@ const SIZES: Array[Vector2i] = [
 	Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(1920, 1200), Vector2i(2560, 1080),
 	Vector2i(2560, 1440), Vector2i(2560, 1600), Vector2i(3440, 1440), Vector2i(3840, 2160), Vector2i(5120, 1440),
 ]
+## Always offered, on every screen and in every mode.
+const UHD: Vector2i = Vector2i(3840, 2160)
 
 static var mode: String = "windowed"
 static var size: Vector2i = Vector2i(1280, 720)
@@ -42,8 +44,16 @@ static func save_all() -> void:
 		f.store_string(JSON.stringify({"mode": mode, "width": size.x, "height": size.y, "preset": preset, "volume": volume}))
 
 
-## The sizes that make sense: a window has to fit on the screen with its title bar; fullscreen ends with the screen's own size.
+## The sizes to pick from. 4K is always there: where it does not fit, the world is drawn finer than the screen or window shows.
 static func choices(for_mode: String, screen: Vector2i, room: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = fitting(for_mode, screen, room)
+	if not out.has(UHD):
+		out.append(UHD)
+	return out
+
+
+## The sizes that fit: a window with its title bar on the screen; fullscreen ends with the screen's own size.
+static func fitting(for_mode: String, screen: Vector2i, room: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for s: Vector2i in SIZES:
 		if for_mode == "windowed":
@@ -65,9 +75,23 @@ static func closest(want: Vector2i, from: Array[Vector2i]) -> Vector2i:
 	return best
 
 
-## How finely the 3D world is drawn compared with the screen. Always 1 in a window.
-static func share(screen: Vector2i) -> float:
-	return 1.0 if mode == "windowed" or screen.y <= 0 else clampf(float(size.y) / screen.y, 0.25, 1.0)
+## The real size of a window: what was asked, or the largest of the same shape that fits with its title bar.
+static func window_size(want: Vector2i, room: Vector2i) -> Vector2i:
+	var fit: float = minf(1.0, minf(float(room.x) / want.x, float(room.y - 40) / want.y))
+	return want if fit >= 1.0 or fit <= 0.0 else Vector2i(Vector2(want) * fit)
+
+
+## How finely the 3D world is drawn compared with the screen or the window. The engine can do at most 2.
+static func share(screen: Vector2i, room: Vector2i = Vector2i.ZERO) -> float:
+	var shown: int = window_size(size, room).y if mode == "windowed" else screen.y
+	return 1.0 if shown <= 0 else clampf(float(size.y) / shown, 0.25, 2.0)
+
+
+## Where to start after a change of mode: the screen's own size in fullscreen, a window that really fits otherwise.
+static func start_size(window: Window) -> Vector2i:
+	var n: int = window.current_screen
+	var screen: Vector2i = DisplayServer.screen_get_size(n)
+	return screen if mode != "windowed" else closest(size, fitting(mode, screen, DisplayServer.screen_get_usable_rect(n).size))
 
 
 static func choices_now(window: Window) -> Array[Vector2i]:
@@ -90,6 +114,7 @@ static func apply(window: Window) -> void:
 			if mode != "windowed":
 				return
 			window.borderless = false
-			window.size = size
 			var room: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
-			window.position = room.position + Vector2i((room.size.x - size.x) / 2, maxi(32, (room.size.y - size.y) / 2))
+			var real: Vector2i = window_size(size, room.size)
+			window.size = real
+			window.position = room.position + Vector2i((room.size.x - real.x) / 2, maxi(32, (room.size.y - real.y) / 2))
