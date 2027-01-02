@@ -95,7 +95,7 @@ func move(delta: float, speed: float, doing: int) -> void:
 	_trot = lerpf(_trot, smoothstep(TROT_FROM - 0.8, TROT_FROM + 0.8, _pace), 1.0 - exp(-delta * 2.0))
 	# Length of a full step grows with speed, as in real animals.
 	var size: float = model.scale.x
-	var stride: float = (0.62 + 0.33 * _pace) * size
+	var stride: float = (0.66 + 0.27 * _pace) * size
 	if fast > 0.05:
 		_phase = fposmod(_phase + delta * fast / stride, 1.0)
 		_step += TAU * delta * fast / stride
@@ -134,11 +134,11 @@ func _pose_body() -> void:
 	var calm: float = (1.0 - going) * (1.0 - alarm) * (1.0 - graze) * (1.0 - brace) * alive
 	var gaze: float = sin(_clock * 0.31) * sin(_clock * 0.83) * 0.45 * calm + sin(_clock * 0.5) * 0.30 * graze
 	var nod: float = sin(beat * 2.0) * 0.020 * going
-	turn("neck", Vector3(0.16 * alarm - 0.46 * graze + 0.02 * brace + nod + breath * 0.010 + _pain * 0.16 * alive - fallen * 0.14, gaze * 0.4 - sway * 0.6, 0))
-	turn("neck2", Vector3(0.12 * alarm - 0.36 * graze + nod * 0.5 - fallen * 0.14, gaze * 0.35, 0))
-	turn("head", Vector3(-0.16 * alarm + 0.22 * graze - 0.14 * brace - nod * 1.5 + 0.20 * fallen, gaze * 0.35, sin(_clock * 0.37) * 0.05 * calm))
+	turn("neck", Vector3(0.16 * alarm - 0.46 * graze + 0.02 * brace + nod + breath * 0.010 + _pain * 0.16 * alive - fallen * 0.20, gaze * 0.4 - sway * 0.6, 0))
+	turn("neck2", Vector3(0.12 * alarm - 0.36 * graze + nod * 0.5 - fallen * 0.20, gaze * 0.35, 0))
+	turn("head", Vector3(-0.16 * alarm + 0.22 * graze - 0.14 * brace - nod * 1.5 + 0.32 * fallen, gaze * 0.35, sin(_clock * 0.37) * 0.05 * calm))
 	# Chewing goes in rounds with pauses in between.
-	var chew: float = maxf(0.0, sin(_clock * 4.6)) * smoothstep(-0.2, 0.4, sin(_clock * 0.55)) * maxf(graze, 0.8 * calm)
+	var chew: float = maxf(0.0, sin(_clock * 4.6)) * smoothstep(-0.2, 0.4, sin(_clock * 0.55)) * maxf(graze, 0.3 * calm)
 	turn("jaw", Vector3(-(0.13 * chew + 0.14 * _pain * alive + 0.07 * alarm * maxf(0.0, sin(_clock * 2.0)) + 0.09 * fallen), 0, 0))
 	for i: int in 5:
 		var late: float = i * 0.45
@@ -146,9 +146,9 @@ func _pose_body() -> void:
 		turn("tail%d" % i, Vector3(-dip * (0.7 if i == 0 else 0.0) + 0.05 * brace * float(i == 0) + 0.012 * sin(beat * 2.0 - late) * going + breath * 0.004 + fallen * [0.17, 0.02, -0.03, -0.06, -0.05][i], side + whip * [0.50, 0.42, 0.36, 0.30, 0.24][i] + fallen * 0.07, 0))
 
 
-## How long a foot stays on the ground: long in a walk, short in a trot.
+## How long a foot stays on the ground: long in a walk, short in a trot. In that time the body moves 0.64 m, as far as the short legs reach.
 func _stay() -> float:
-	return lerpf(0.66, 0.36, smoothstep(1.2, 4.6, _pace))
+	return clampf(0.64 / (0.66 + 0.27 * _pace), 0.30, 0.66)
 
 
 func _at(leg: Dictionary) -> float:
