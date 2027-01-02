@@ -16,7 +16,7 @@
 - [ ] Beach, wind and forest
 
 ## Step 3. The first hour
-- [ ] From empty hands to stone tools, then a first house
+- [ ] From empty hands to stone tools, then a first house (stone tools: about 1 minute for a test player that knows the recipes, was under 20 seconds)
 - [ ] James and Brett find it well paced
 
 ## Step 4. The smaller bosses
