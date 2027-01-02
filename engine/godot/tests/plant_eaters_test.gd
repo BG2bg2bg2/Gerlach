@@ -201,12 +201,13 @@ func _appear() -> void:
 		_clear()
 		_player(at)
 		h._populate()
-		var them: Array = h.beasts.values().filter(func(b: Creatures.Beast) -> bool: return b.herd != 0)
+		var them: Array = h.beasts.values().filter(func(b: Creatures.Beast) -> bool: return b.herd != 0 and b.kind == KIND)
 		found += int(them.size() >= 3)
 		for b: Creatures.Beast in them:
 			close = minf(close, b.pos.distance_to(h._start))
 		for k: int in 5:
 			h._populate()
-		if h.herds.all.size() > 1:
-			ok(false, "one player gets only one herd")
+		for kind: String in h.kinds:
+			if h.herds.all.values().filter(func(o: HerdMind.Herd) -> bool: return o.kind == kind).size() > 1:
+				ok(false, "one player gets only one herd of each kind")
 	ok(found >= 24 and close > 25.0, "a herd appears near %d of 40 places, never closer than %.0f m to the start" % [found, close])

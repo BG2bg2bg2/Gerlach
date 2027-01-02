@@ -618,7 +618,7 @@ func may_swing(peer: int, weapon: Dictionary) -> bool:
 ## The living creature at this place, or null.
 func touching(pos: Vector3) -> Beast:
 	for b: Beast in beasts.values():
-		if b.state != DEAD and b.owner == 0 and b.pos.distance_to(pos) < 9.0:
+		if b.state != DEAD and b.owner == 0 and b.pos.distance_to(pos) < 9.0 + float(kinds[b.kind].get("body_size", 0.0)):
 			for part: Array in part_places(b):
 				if pos.distance_to(part[0]) < float(part[1]):
 					return b

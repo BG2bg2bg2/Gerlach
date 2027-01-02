@@ -65,5 +65,44 @@
       [0.840, 0.736, 0.691, 0.693, 0.658, 0.666, 0.685, 0.710, 0.730, 0.796, 0.836, 0.912, 0.919],
       [0.836, 0.725, 0.681, 0.686, 0.615, 0.593, 0.609, 0.639, 0.701, 0.776, 0.851, 0.925, 0.975],
       [0.800, 0.700, 0.662, 0.671, 0.613, 0.547, 0.517, 0.506, 0.506, 0.506, 0.506, 0.506, 0.506]]}
+  },
+  "borealopelta": {
+    "name": "Borealopelta", "rig": "tenontosaurus", "health": 520, "heal": 1.0,
+    "walk": 1.1, "run": 4.6, "turn": 1.4, "hop": 1.2, "roam": 30, "apart": 3.4, "middle": 0.9,
+    "herd": {"grown": [1, 1], "young": [0, 0], "spread": 9, "young_size": [0.45, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
+    "scare": 7, "scare_crouched": 3.5, "scare_lying": 2.0, "scare_hunter": 8, "notice": 2.1, "alert_s": 4.0,
+    "run_s": 5, "limp_below": 0.25, "limp": 0.7,
+    "tail": {"near": 3.2, "reach": 3.8, "not_ahead": 0.45, "damage": 16, "damage_hunters": 30, "windup": 0.6, "every": 3.0},
+    "parts": [[0.0, 0.85, 0.72], [0.9, 0.85, 0.66], [1.8, 0.8, 0.38], [-0.9, 0.85, 0.60], [-1.9, 0.75, 0.30]],
+    "bar_height": 1.95, "body_size": 1.4,
+    "loot": {"raw_meat": 12, "hide": 12}, "body_s": 240,
+    "most_herds": 3, "spawn_near": 50, "spawn_far": 100, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
+    "tame": {"torpor": 240, "sleep_s": 180, "diet": "plants", "food": 10, "trust": 12, "trust_every_s": 8, "damage": 24, "reach": 2.4, "stay": 4.5}
+  },
+  "sauroposeidon": {
+    "name": "Sauroposeidon", "rig": "tenontosaurus", "health": 800, "heal": 1.0,
+    "walk": 1.3, "run": 4.5, "turn": 0.6, "hop": 2.5, "wade": 2.5, "roam": 45, "apart": 10.0, "middle": 5.0,
+    "herd": {"grown": [1, 2], "young": [0, 1], "spread": 26, "young_size": [0.35, 0.45], "young_health": 0.34, "young_speed": 0.9, "young_loot": 0.3},
+    "scare": 9, "scare_crouched": 5, "scare_lying": 3, "scare_hunter": 8, "notice": 2.5, "alert_s": 5.0,
+    "run_s": 8, "limp_below": 0.25, "limp": 0.7,
+    "tail": {"near": 8.0, "reach": 10.0, "not_ahead": 0.3, "damage": 24, "damage_hunters": 60, "windup": 0.9, "every": 4.0},
+    "parts": [[0.0, 4.6, 1.7], [2.6, 5.2, 1.6], [-2.4, 4.4, 1.4], [5.5, 7.4, 0.8], [8.5, 9.6, 0.6], [-5.5, 4.0, 0.7], [2.6, 2.0, 0.8], [-1.8, 2.0, 0.8]],
+    "bar_height": 8.5, "body_size": 6.0,
+    "loot": {"raw_meat": 50, "hide": 30}, "body_s": 300,
+    "most_herds": 1, "spawn_near": 75, "spawn_far": 120, "spawn_every_s": 30, "leave_beyond": 280, "safe_start": 60,
+    "tame": {"health": 1200, "torpor": 480, "sleep_s": 180, "diet": "plants", "food": 20, "trust": 20, "trust_every_s": 8, "damage": 36, "reach": 6.0, "stay": 13.0}
+  },
+  "ouranosaurus": {
+    "name": "Ouranosaurus", "rig": "tenontosaurus", "health": 700, "heal": 1.0,
+    "walk": 1.7, "run": 6.9, "turn": 1.5, "hop": 1.8, "roam": 36, "apart": 4.2, "middle": 1.7,
+    "herd": {"grown": [2, 3], "young": [0, 1], "spread": 14, "young_size": [0.42, 0.55], "young_health": 0.34, "young_speed": 0.8, "young_loot": 0.3},
+    "scare": 10, "scare_crouched": 4.5, "scare_lying": 2.5, "scare_hunter": 11, "notice": 2.1, "alert_s": 4.0,
+    "run_s": 7, "limp_below": 0.35, "limp": 0.62,
+    "tail": {"near": 4.0, "reach": 4.8, "not_ahead": 0.45, "damage": 20, "damage_hunters": 40, "windup": 0.6, "every": 3.2},
+    "parts": [[0.0, 1.6, 0.85], [1.1, 1.5, 0.80], [2.1, 1.7, 0.45], [2.9, 1.9, 0.38], [-1.2, 1.6, 0.65], [-2.3, 1.5, 0.35]],
+    "bar_height": 3.2, "body_size": 1.8,
+    "loot": {"raw_meat": 20, "hide": 12}, "body_s": 240,
+    "most_herds": 2, "spawn_near": 55, "spawn_far": 105, "spawn_every_s": 20, "leave_beyond": 240, "safe_start": 42,
+    "tame": {"torpor": 320, "sleep_s": 160, "diet": "plants", "food": 12, "trust": 14, "trust_every_s": 7, "damage": 30, "reach": 2.8, "stay": 5.5}
   }
 }

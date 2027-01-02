@@ -5,6 +5,7 @@ extends RefCounted
 ## Whoever gets too close behind a grown one is hit by its tail (James, 1 January 2027: run with the herd, but whip).
 
 class Herd:
+	var kind: String
 	var middle: Vector3            # the herd grazes around this place
 	var goal: Vector3
 	var move_in: float = 40.0      # seconds until it goes to another place
@@ -70,7 +71,9 @@ func _side(up: Vector3) -> Vector3:
 func populate(kind: String, rules: Dictionary, living: Array) -> void:
 	for id: int in living:
 		var near: Vector3 = _c.session.poses[id].origin
-		if all.size() >= int(rules.most_herds) or all.values().any(func(h: Herd) -> bool: return h.middle.distance_to(near) < float(rules.spawn_far) + 60.0):
+		# Each kind counts for itself, or the first one would keep all others away.
+		var same: Array = all.values().filter(func(h: Herd) -> bool: return h.kind == kind)
+		if same.size() >= int(rules.most_herds) or same.any(func(h: Herd) -> bool: return h.middle.distance_to(near) < float(rules.spawn_far) + 60.0):
 			continue
 		var spot: Vector3 = _c._spawn_spot(near, rules)
 		if spot != Vector3.INF:
@@ -80,6 +83,7 @@ func populate(kind: String, rules: Dictionary, living: Array) -> void:
 func call_herd(kind: String, at: Vector3) -> int:
 	var rules: Dictionary = _c.kinds[kind]
 	var h: Herd = Herd.new()
+	h.kind = kind
 	h.middle = at
 	var number: int = _next
 	_next += 1
@@ -119,6 +123,7 @@ func think(b: Creatures.Beast, rules: Dictionary, dt: float) -> void:
 	if not all.has(b.herd):
 		all[b.herd] = Herd.new()
 		all[b.herd].middle = b.pos
+		all[b.herd].kind = b.kind
 	var h: Herd = all[b.herd]
 	b.whip_in -= dt
 	b.look_in -= dt

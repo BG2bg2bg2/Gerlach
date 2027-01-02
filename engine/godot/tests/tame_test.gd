@@ -160,7 +160,7 @@ func _hard(kind: String) -> void:
 	for i: int in need:
 		b.fed_at = 0
 		s.life.ask("feed", b.id)
-	ok(b.owner == 1 and is_equal_approx(b.max_health, float(c.kinds[kind].health) * 1.25), "%s trusts you after %d meals and is stronger, %.0f health" % [kind, need, b.max_health])
+	ok(b.owner == 1 and is_equal_approx(b.max_health, float(c.kinds[kind].tame.get("health", c.kinds[kind].health)) * 1.25), "%s trusts you after %d meals and is stronger, %.0f health" % [kind, need, b.max_health])
 	c.boss_back_s = 0.0
 
 

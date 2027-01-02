@@ -153,7 +153,7 @@ func _free_id(all: Array) -> int:
 
 func _health(line: Dictionary) -> float:
 	var kind: Dictionary = session.creatures.kinds[line.kind]
-	return float(kind.health) * (float(kind.herd.young_health) if float(line.size) < 1.0 and kind.has("herd") else 1.0) * (1.0 + float(line.bonus))
+	return float(kind.get("tame", {}).get("health", kind.health)) * (float(kind.herd.young_health) if float(line.size) < 1.0 and kind.has("herd") else 1.0) * (1.0 + float(line.bonus))
 
 
 func _tag(peer: int, kind: String) -> String:
