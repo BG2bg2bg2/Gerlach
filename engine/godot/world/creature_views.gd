@@ -13,7 +13,7 @@ var acting: Dictionary = {}        # id -> the state shown instead of the real o
 
 ## The body and way of moving of each creature: "rig" in creatures.json, or else its own name.
 ## A rig is a BoneRig with setup(id), animate(delta, speed, state) and flinch().
-const RIGS: Dictionary = {"raptor": preload("res://world/raptor_rig.gd"), "suchomimus": preload("res://world/suchomimus_rig.gd"), "tenontosaurus": preload("res://world/tenontosaurus_rig.gd"), "borealopelta": preload("res://world/borealopelta_rig.gd"), "sauroposeidon": preload("res://world/sauroposeidon_rig.gd")}
+const RIGS: Dictionary = {"raptor": preload("res://world/raptor_rig.gd"), "suchomimus": preload("res://world/suchomimus_rig.gd"), "tenontosaurus": preload("res://world/tenontosaurus_rig.gd"), "borealopelta": preload("res://world/borealopelta_rig.gd"), "sauroposeidon": preload("res://world/sauroposeidon_rig.gd"), "ouranosaurus": preload("res://world/ouranosaurus_rig.gd")}
 
 
 func setup(p_creatures: Creatures) -> void:

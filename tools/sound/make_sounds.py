@@ -367,6 +367,30 @@ def sauro_step(i):
     return mix((warm(thump(78 - 4 * i, 38, 0.85, 5.0), 4.0), 0.75, 0), (earth, 0.95, 0), (level(band(slow(load(S2 + 'hit_02.ogg'), 0.34), 60, 1200)), 0.55, 0), (grit, 0.24, 0.05), (thump(58, 30, 0.6, 6), 0.30, 0.10))
 
 
+# --- Ouranosaurus: about two tonnes, a plant-eater. Booms with the mouth shut, honks through the long nose and hisses. Never a roar. ---
+
+def deep_boom(i):
+    """Two or three slow pulses behind closed lips, as ostriches and alligators make them."""
+    x = level(band(small_bellow(i, 0.78 - 0.04 * i, 0.60, 1.2), 45, 480)); n = len(x) / SR
+    return mix((x, 0.8, 0), (x, 1.0, n * 0.86), *([(slow(x, 0.93), 0.7, n * 1.75)] if i == 2 else []))
+
+
+def honk(i, k, cut):
+    """A short call through a long nose: the middle tones ring, the rough top is taken off."""
+    x = small_bellow(i, k, cut, 1.7); return mix((level(band(x, 90, 900)), 0.7, 0), (level(band(x, 260, 620, 2)), 0.55, 0))
+
+
+def honk_alarm(i): return mix((honk(i, 1.02, 0.34), 1.0, 0), (honk(i, 1.10, 0.42), 0.9, 0.42), (hiss(*((4.8, 5.8), (9.2, 10.2))[i - 1], 0.85), 0.45, 0.70))
+
+
+def honk_last():
+    x = honk(4, 0.72, 1.3); n = np.arange(len(x)) / len(x); x = np.interp(np.cumsum(1.0 - 0.38 * n), np.arange(len(x)), x)
+    return mix((fade(x, 0.01, 0.5), 1.0, 0), (level(breath_out(1)), 0.40, len(x) / SR * 0.7), (thump(80, 40, 0.8, 5), 0.5, len(x) / SR * 0.95))
+
+
+def heavy_step(i): return mix((warm(thump(88 - 4 * i, 46, 0.40, 9), 2.0), 0.8, 0), (level(band(slow(load(SAND, SAND_AT[i] - 0.03, SAND_AT[i] + 0.34), 0.62), 90, 3500)), 0.45, 0))
+
+
 # name: (folder, maker, loudest peak)
 ALL = {
     'suchomimus_roar_1': (WORLD, lambda: roar(0, 0.50), .95), 'suchomimus_roar_2': (WORLD, lambda: roar(2, 0.47), .95), 'suchomimus_roar_3': (WORLD, lambda: roar(3, 0.53), .95),
@@ -396,6 +420,9 @@ ALL.update({'tree_falls': (SHARED, tree_falls, .95), 'rock_breaks': (SHARED, roc
 for _name, _make, _count, _folder, _peak in (('sauroposeidon_call', sauro_call, 3, WORLD, .95), ('sauroposeidon_alert', sauro_alert, 2, WORLD, .95), ('sauroposeidon_hurt', sauro_hurt, 2, WORLD, .9), ('sauroposeidon_step', sauro_step, 3, WORLD, .9),):
     for _i in range(1, _count + 1): ALL['%s_%d' % (_name, _i)] = (_folder, lambda f=_make, i=_i: f(i), _peak)
 ALL.update({'sauroposeidon_death': (WORLD, sauro_death, .95)})
+for _name, _make, _count, _folder, _peak in (('ouranosaurus_call', deep_boom, 3, WORLD, .9), ('ouranosaurus_alert', honk_alarm, 2, WORLD, .9), ('ouranosaurus_step', heavy_step, 4, WORLD, .85),):
+    for _i in range(1, _count + 1): ALL['%s_%d' % (_name, _i)] = (_folder, lambda f=_make, i=_i: f(i), _peak)
+ALL.update({'ouranosaurus_death': (WORLD, honk_last, .9)})
 
 
 def save(name):
